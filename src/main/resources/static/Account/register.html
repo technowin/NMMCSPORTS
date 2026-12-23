@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>नोंदणी करा - नवी मुंबई महानगरपालिका</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary-dark: #062b5b;
+            --primary: #0b3d7a;
+            --primary-light: #1256a3;
+            --accent: #ff8c3a;
+            --border-soft: #dce3ec;
+            --bg-input: #fbfdff;
+        }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before, body::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(13, 71, 161, 0.05);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before { width: 420px; height: 420px; top: -120px; right: -120px; }
+        body::after { width: 340px; height: 340px; bottom: -100px; left: -100px; }
+
+        .register-card {
+            width: 1100px;
+            max-width: 100%;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(6, 43, 91, 0.18);
+            background: #fff;
+            display: flex;
+            z-index: 1;
+        }
+
+        .register-left {
+            width: 34%;
+            background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 58%, var(--primary-light) 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 45px 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .register-left::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            bottom: -110px;
+            left: -70px;
+        }
+        .logo-circle {
+            width: 98px;
+            height: 98px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+            padding: 8px;
+        }
+        .logo-circle img { width: 100%; height: 100%; object-fit: contain; }
+        .register-left h2 { font-weight: 700; font-size: 1.35rem; margin-bottom: 8px; line-height: 1.35; }
+        .register-left .tagline { color: var(--accent); font-weight: 600; font-size: 0.96rem; margin-bottom: 10px; }
+        .register-left .dept { font-size: 0.85rem; opacity: 0.92; }
+
+        .register-right {
+            width: 66%;
+            padding: 34px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+        }
+        .register-right h3 { color: var(--primary); font-weight: 700; font-size: 1.55rem; margin-bottom: 4px; }
+        .register-right .sub { color: #6c757d; font-size: 0.88rem; margin-bottom: 18px; }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+            border-bottom: 1.5px solid #e5ecf5;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Label style */
+        .form-label-custom {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            display: block;
+        }
+        .req-star { color: #dc3545; margin-left: 2px; }
+
+        .input-group-box {
+            border: 1.5px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .input-group-box:focus-within {
+            border-color: var(--primary-light);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(18, 86, 163, 0.12);
+        }
+        .input-group-box.invalid { border-color: #dc3545; background: #fff5f5; }
+        .input-group-box.valid { border-color: #198754; background: #f6fff9; }
+        .input-group-box.readonly-box { background: #eef4fb; border-style: dashed; }
+        .input-group-box i { color: var(--primary); margin-right: 9px; font-size: 0.92rem; flex-shrink: 0; }
+        .input-group-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            font-size: 0.88rem;
+            color: #212529;
+        }
+        .input-group-box input::placeholder { color: #8b98a8; }
+        .password-toggle { cursor: pointer; color: var(--primary); margin-left: 8px; }
+
+        .field-note {
+            font-size: 0.74rem;
+            margin: 3px 0 8px 2px;
+            min-height: 14px;
+        }
+        .field-note.error { color: #dc3545; }
+        .field-note.ok { color: #198754; }
+
+        .btn-register {
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-weight: 600;
+            width: 100%;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 6px 16px rgba(11, 61, 122, 0.25);
+        }
+        .btn-register:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(11, 61, 122, 0.35);
+            color: #fff;
+        }
+        .btn-register:disabled {
+            background: #9aaec4;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .login-prompt { text-align: center; font-size: 0.88rem; color: #6c757d; margin-top: 12px; }
+        .login-prompt a { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .login-prompt a:hover { text-decoration: underline; }
+
+        @media (max-width: 992px) {
+            .register-card { flex-direction: column; }
+            .register-left, .register-right { width: 100%; }
+            .register-left { padding: 28px 20px; }
+            .register-right { padding: 28px 24px; }
+        }
+        @media (max-width: 576px) {
+            .register-right { padding: 22px 16px; }
+            .register-right h3 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <!-- Left Branding -->
+    <div class="register-left">
+        <div class="logo-circle">
+            <img src="/images/download.png" alt="NMMC Logo"
+                onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#0b3d7a;font-weight:bold;font-size:0.8rem;\'>NMMC</span>'">
+        </div>
+        <h2>नवी मुंबई महानगरपालिका</h2>
+        <div class="tagline">आपले स्वागत आहे.</div>
+        <div class="dept">क्रीडा विभाग / Sports Department</div>
+    </div>
+
+    <!-- Right Form -->
+    <div class="register-right">
+        <h3>नवीन खाते तयार करा</h3>
+        <div class="sub">कृपया तुमची वैयक्तिक माहिती भरा / Please enter your details</div>
+
+        <div id="registerMessage"></div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="section-title">
+                <i class="bi bi-person-vcard"></i> Personal Details / वैयक्तिक तपशील
+            </div>
+
+            <div class="row g-3">
+                <!-- 1. Username -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="username">1. Username / वापरकर्ता नाव <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxUsername">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <input type="text" id="username" placeholder="Enter unique username" required oninput="checkUsername()">
+                    </div>
+                    <div class="field-note" id="usernameNote">Must be unique (min 3 chars).</div>
+                </div>
+
+                <!-- 2. First Name -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="firstName">2. First Name / पहिले नाव <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxFirstName">
+                        <i class="bi bi-person-fill"></i>
+                        <input type="text" id="firstName" placeholder="Enter first name" required oninput="updateBeneficiaryAndValidate()">
+                    </div>
+                    <div class="field-note"></div>
+                </div>
+
+                <!-- 3. Middle Name -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="middleName">3. Middle Name / वडिलांचे नाव</label>
+                    <div class="input-group-box" id="boxMiddleName">
+                        <i class="bi bi-person-fill"></i>
+                        <input type="text" id="middleName" placeholder="Enter middle name" oninput="updateBeneficiaryAndValidate()">
+                    </div>
+                    <div class="field-note"></div>
+                </div>
+
+                <!-- 4. Last Name -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="lastName">4. Last Name / आडनाव <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxLastName">
+                        <i class="bi bi-person-fill"></i>
+                        <input type="text" id="lastName" placeholder="Enter last name" required oninput="updateBeneficiaryAndValidate()">
+                    </div>
+                    <div class="field-note"></div>
+                </div>
+
+                <!-- Beneficiary Name (readonly, auto-generated) -->
+                <div class="col-12">
+                    <label class="form-label-custom" for="beneficiaryName">Beneficiary Name / लाभार्थ्याचे नाव (Auto)</label>
+                    <div class="input-group-box readonly-box">
+                        <i class="bi bi-person-check-fill"></i>
+                        <input type="text" id="beneficiaryName" placeholder="Auto-generated from First + Middle + Last Name" readonly>
+                    </div>
+                    <div class="field-note">Same value is stored in Full Name.</div>
+                </div>
+
+                <!-- 5. Email -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="email">5. Email / ईमेल <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxEmail">
+                        <i class="bi bi-envelope-fill"></i>
+                        <input type="email" id="email" placeholder="name@example.com" required oninput="validateEmail()">
+                    </div>
+                    <div class="field-note" id="emailNote"></div>
+                </div>
+
+                <!-- 6. Mobile -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="phone">6. Mobile No / मोबाईल क्रमांक <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxPhone">
+                        <i class="bi bi-phone-fill"></i>
+                        <input type="tel" id="phone" maxlength="10" placeholder="10-digit mobile number" required oninput="validatePhone()">
+                    </div>
+                    <div class="field-note" id="phoneNote"></div>
+                </div>
+
+                <!-- 7. Aadhar -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="aadhar">7. Aadhar No / आधार क्रमांक <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxAadhar">
+                        <i class="bi bi-credit-card-2-front-fill"></i>
+                        <input type="text" id="aadhar" maxlength="12" placeholder="12-digit Aadhar number" required oninput="validateAadhar()">
+                    </div>
+                    <div class="field-note" id="aadharNote"></div>
+                </div>
+
+                <!-- 8. Password -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="password">8. Enter Password / पासवर्ड <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxPassword">
+                        <i class="bi bi-lock-fill"></i>
+                        <input type="password" id="password" placeholder="Minimum 8 characters" required oninput="validatePassword()" autocomplete="new-password">
+                        <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('password', this)"></i>
+                    </div>
+                    <div class="field-note" id="passwordNote">Minimum 8 characters.</div>
+                </div>
+
+                <!-- 9. Confirm Password -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="confirmPassword">9. Confirm Password / पासवर्ड पुन्हा <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxConfirmPassword">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" required oninput="validateConfirmPassword()" autocomplete="new-password">
+                        <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('confirmPassword', this)"></i>
+                    </div>
+                    <div class="field-note" id="confirmPasswordNote"></div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-register mt-2" disabled>
+                <i class="bi bi-person-plus-fill me-1"></i> Register / नोंदणी करा
+            </button>
+
+            <div class="login-prompt">
+                आधीचे खाते आहे? <a href="/login">लॉगिन करा</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let usernameAvailable = false;
+    let usernameTimer = null;
+
+    function updateBeneficiaryAndValidate() {
+        const first = document.getElementById("firstName").value.trim();
+        const middle = document.getElementById("middleName").value.trim();
+        const last = document.getElementById("lastName").value.trim();
+        const parts = [first, middle, last].filter(p => p.length > 0);
+        document.getElementById("beneficiaryName").value = parts.join(" ");
+        updateSubmitState();
+    }
+
+    function checkUsername() {
+        const username = document.getElementById("username").value.trim();
+        const note = document.getElementById("usernameNote");
+        const box = document.getElementById("boxUsername");
+
+        box.classList.remove("invalid", "valid");
+        usernameAvailable = false;
+        updateSubmitState();
+
+        if (username.length < 3) {
+            note.className = "field-note";
+            note.textContent = "Username must be at least 3 characters.";
+            return;
+        }
+
+        clearTimeout(usernameTimer);
+        usernameTimer = setTimeout(async () => {
+            try {
+                const res = await fetch("/api/auth/check-username?username=" + encodeURIComponent(username));
+                const data = await res.json();
+
+                if (data.exists) {
+                    box.classList.add("invalid");
+                    note.className = "field-note error";
+                    note.textContent = "Username already exists! Choose another.";
+                    usernameAvailable = false;
+                } else {
+                    box.classList.add("valid");
+                    note.className = "field-note ok";
+                    note.textContent = "Username is available.";
+                    usernameAvailable = true;
+                }
+            } catch (e) {
+                note.className = "field-note error";
+                note.textContent = "Could not check username.";
+                usernameAvailable = false;
+            }
+            updateSubmitState();
+        }, 350);
+    }
+
+    function validateEmail() {
+        const email = document.getElementById("email").value.trim();
+        const note = document.getElementById("emailNote");
+        const box = document.getElementById("boxEmail");
+        const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        box.classList.remove("invalid", "valid");
+        if (email.length === 0) { note.textContent = ""; updateSubmitState(); return; }
+
+        if (pattern.test(email)) {
+            box.classList.add("valid");
+            note.className = "field-note ok";
+            note.textContent = "Valid email.";
+        } else {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Enter a valid email address.";
+        }
+        updateSubmitState();
+    }
+
+    function validatePhone() {
+        const phone = document.getElementById("phone").value.trim();
+        const note = document.getElementById("phoneNote");
+        const box = document.getElementById("boxPhone");
+        const pattern = /^[6-9]\d{9}$/;
+
+        box.classList.remove("invalid", "valid");
+        if (phone.length === 0) { note.textContent = ""; updateSubmitState(); return; }
+
+        if (pattern.test(phone)) {
+            box.classList.add("valid");
+            note.className = "field-note ok";
+            note.textContent = "Valid mobile number.";
+        } else {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Enter valid 10-digit mobile (starts with 6-9).";
+        }
+        updateSubmitState();
+    }
+
+    function validateAadhar() {
+        const aadhar = document.getElementById("aadhar").value.trim();
+        const note = document.getElementById("aadharNote");
+        const box = document.getElementById("boxAadhar");
+        const pattern = /^\d{12}$/;
+
+        box.classList.remove("invalid", "valid");
+        if (aadhar.length === 0) { note.textContent = ""; updateSubmitState(); return; }
+
+        if (pattern.test(aadhar)) {
+            box.classList.add("valid");
+            note.className = "field-note ok";
+            note.textContent = "Valid Aadhar number.";
+        } else {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Aadhar must be exactly 12 digits.";
+        }
+        updateSubmitState();
+    }
+
+    function validatePassword() {
+        const password = document.getElementById("password").value;
+        const note = document.getElementById("passwordNote");
+        const box = document.getElementById("boxPassword");
+
+        box.classList.remove("invalid", "valid");
+        if (password.length === 0) {
+            note.className = "field-note";
+            note.textContent = "Minimum 8 characters.";
+            updateSubmitState();
+            return;
+        }
+
+        if (password.length >= 8) {
+            box.classList.add("valid");
+            note.className = "field-note ok";
+            note.textContent = "Password looks good.";
+        } else {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Password must be at least 8 characters.";
+        }
+        validateConfirmPassword();
+        updateSubmitState();
+    }
+
+    function validateConfirmPassword() {
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+        const note = document.getElementById("confirmPasswordNote");
+        const box = document.getElementById("boxConfirmPassword");
+
+        box.classList.remove("invalid", "valid");
+        if (confirm.length === 0) { note.textContent = ""; updateSubmitState(); return; }
+
+        if (confirm === password) {
+            box.classList.add("valid");
+            note.className = "field-note ok";
+            note.textContent = "Passwords match.";
+        } else {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Passwords do not match.";
+        }
+        updateSubmitState();
+    }
+
+    function togglePassword(id, icon) {
+        const field = document.getElementById(id);
+        if (field.type === "password") {
+            field.type = "text";
+            icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+        } else {
+            field.type = "password";
+            icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+        }
+    }
+
+    function isFormValid() {
+        const first = document.getElementById("firstName").value.trim();
+        const last = document.getElementById("lastName").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const aadhar = document.getElementById("aadhar").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+
+        return usernameAvailable &&
+            first.length > 0 &&
+            last.length > 0 &&
+            /^[6-9]\d{9}$/.test(phone) &&
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+            /^\d{12}$/.test(aadhar) &&
+            password.length >= 8 &&
+            password === confirm;
+    }
+
+    function updateSubmitState() {
+        document.getElementById("submitBtn").disabled = !isFormValid();
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        if (!isFormValid()) return;
+
+        const firstName = document.getElementById("firstName").value.trim();
+        const middleName = document.getElementById("middleName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const beneficiaryName = document.getElementById("beneficiaryName").value.trim();
+
+        const payload = {
+            username: document.getElementById("username").value.trim(),
+            firstName: firstName,
+            middleName: middleName,
+            lastName: lastName,
+            fullName: beneficiaryName,
+            beneficiaryName: beneficiaryName,
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            aadhar: document.getElementById("aadhar").value.trim(),
+            password: document.getElementById("password").value,
+            roleId: 2
+        };
+
+        // Show loading
+        Swal.fire({
+            title: 'Registering...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        try {
+            const res = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Registration Successful!',
+                    text: 'Redirecting to login page...',
+                    timer: 1800,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = "/login";
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Failed',
+                    text: data.message || 'Something went wrong'
+                });
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Server Error',
+                text: 'Please try again later.'
+            });
+        }
+    }
+</script>
+</body>
+</html>
