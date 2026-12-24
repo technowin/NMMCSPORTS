@@ -38,13 +38,6 @@ public class DocumentMaster {
     @Column(name = "updated_by")
     private String updatedBy;
 
-    @Column(name = "username")
-    private String username;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
-
     // getters and setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -66,8 +59,4 @@ public class DocumentMaster {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public String getUpdatedBy() { return updatedBy; }
     public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
 }

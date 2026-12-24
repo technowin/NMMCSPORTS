@@ -33,6 +33,10 @@ public class DocumentDetails {
     @JoinColumn(name = "doc_id", nullable = false)
     private DocumentMaster documentMaster;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     // getters and setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -50,4 +54,6 @@ public class DocumentDetails {
     public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
     public DocumentMaster getDocumentMaster() { return documentMaster; }
     public void setDocumentMaster(DocumentMaster documentMaster) { this.documentMaster = documentMaster; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

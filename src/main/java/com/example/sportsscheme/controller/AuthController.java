@@ -3,6 +3,9 @@ package com.example.sportsscheme.controller;
 import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
+
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -80,18 +83,36 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> body) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body,
+                                    jakarta.servlet.http.HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         try {
             User user = authService.login(body.get("username"), body.get("password"));
+
+            // Store session attributes
+            session.setAttribute("userId", user.getId());
+            session.setAttribute("username", user.getUsername());
+            session.setAttribute("fullName", user.getFullName());
+            session.setAttribute("roleId", user.getRoleId());
+
             response.put("success", true);
             response.put("message", "Login successful");
             response.put("userId", user.getId());
             response.put("username", user.getUsername());
+            response.put("fullName", user.getFullName());
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
         }
         return response;
+    }
+
+    @GetMapping("/me")
+    public Map<String, Object> me(HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        res.put("loggedIn", session.getAttribute("userId") != null);
+        res.put("fullName", session.getAttribute("fullName"));
+        res.put("username", session.getAttribute("username"));
+        return res;
     }
 }

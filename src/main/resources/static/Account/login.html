@@ -345,8 +345,15 @@
             const data = await res.json();
 
             if (data.success) {
-                msgDiv.innerHTML = '<div class="alert alert-success py-2">Login successful! Redirecting...</div>';
-                // window.location.href = "/dashboard.html";
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Login Successful!',
+                    text: `Welcome, ${data.fullName || data.username}`,
+                    timer: 1800,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = "/dashboard";
+                });
             } else {
                 msgDiv.innerHTML = `<div class="alert alert-danger py-2">${data.message}</div>`;
                 generateCaptcha();
