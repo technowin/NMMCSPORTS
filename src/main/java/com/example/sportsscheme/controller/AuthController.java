@@ -3,10 +3,12 @@ package com.example.sportsscheme.controller;
 import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,6 +18,9 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserRepository userRepository;
+    private static final String CAPTCHA_CHARS =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public AuthController(AuthService authService, UserRepository userRepository) {
         this.authService = authService;
@@ -79,14 +84,45 @@ public class AuthController {
         }
     }
 
+    // ---- SERVER-SIDE CAPTCHA ----
+    @GetMapping("/captcha")
+    public Map<String, Object> getCaptcha(HttpSession session) {
+        String code = generateCaptchaCode();
+        session.setAttribute("captcha", code);
+        Map<String, Object> response = new HashMap<>();
+        response.put("captcha", code);
+        return response;
+    }
+
+    private String generateCaptchaCode() {
+        StringBuilder sb = new StringBuilder(6);
+        for (int i = 0; i < 6; i++) {
+            sb.append(CAPTCHA_CHARS.charAt(RANDOM.nextInt(CAPTCHA_CHARS.length())));
+        }
+        return sb.toString();
+    }
+
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> body,
-                                    jakarta.servlet.http.HttpSession session) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         try {
+            // 1. Verify captcha from session
+            String sessionCaptcha = (String) session.getAttribute("captcha");
+            String inputCaptcha = body.get("captcha");
+
+            if (sessionCaptcha == null || inputCaptcha == null
+                    || !sessionCaptcha.equals(inputCaptcha.trim())) {
+                response.put("success", false);
+                response.put("message", "Invalid captcha. Please try again.");
+                return response;
+            }
+
+            // Captcha is one-time use
+            session.removeAttribute("captcha");
+
+            // 2. Validate credentials
             User user = authService.login(body.get("username"), body.get("password"));
 
-            // Store session attributes
             session.setAttribute("userId", user.getId());
             session.setAttribute("username", user.getUsername());
             session.setAttribute("fullName", user.getFullName());
@@ -104,5 +140,32 @@ public class AuthController {
         return response;
     }
 
-    
+    @GetMapping("/me")
+    public Map<String, Object> me(HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        res.put("loggedIn", session.getAttribute("userId") != null);
+        res.put("fullName", session.getAttribute("fullName"));
+        res.put("username", session.getAttribute("username"));
+        res.put("roleId", session.getAttribute("roleId"));
+        return res;
+    }
+
+    @PostMapping("/logout")
+    public Map<String, Object> logout(HttpSession session) {
+        Integer userId = (Integer) session.getAttribute("userId");
+        if (userId != null) {
+            // optional: update users.is_logged_in = 0
+            userRepository.findById(userId).ifPresent(u -> {
+                u.setIsLoggedIn(false);
+                u.setLastActivity(java.time.LocalDateTime.now());
+                userRepository.save(u);
+            });
+        }
+        session.invalidate();
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Logged out successfully");
+        return response;
+    }
+
 }
