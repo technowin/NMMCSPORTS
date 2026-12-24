@@ -80,18 +80,29 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> body) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body,
+                                    jakarta.servlet.http.HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         try {
             User user = authService.login(body.get("username"), body.get("password"));
+
+            // Store session attributes
+            session.setAttribute("userId", user.getId());
+            session.setAttribute("username", user.getUsername());
+            session.setAttribute("fullName", user.getFullName());
+            session.setAttribute("roleId", user.getRoleId());
+
             response.put("success", true);
             response.put("message", "Login successful");
             response.put("userId", user.getId());
             response.put("username", user.getUsername());
+            response.put("fullName", user.getFullName());
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
         }
         return response;
     }
+
+    
 }

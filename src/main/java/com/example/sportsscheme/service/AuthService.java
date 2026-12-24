@@ -118,6 +118,7 @@ public class AuthService {
             details.setFilename(originalFilename);
             details.setFilepath(relativePath);
             details.setDocumentMaster(docMaster);
+            details.setUser(user);
             details.setCreatedAt(LocalDateTime.now());
             details.setCreatedBy(user.getUsername());
             details.setUpdatedAt(LocalDateTime.now());

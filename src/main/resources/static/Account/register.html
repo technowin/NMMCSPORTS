@@ -115,7 +115,6 @@
             gap: 6px;
         }
 
-        /* Label style */
         .form-label-custom {
             font-size: 0.8rem;
             font-weight: 600;
@@ -150,6 +149,10 @@
             width: 100%;
             font-size: 0.88rem;
             color: #212529;
+        }
+        .input-group-box input[type="file"] {
+            padding: 2px 0;
+            font-size: 0.82rem;
         }
         .input-group-box input::placeholder { color: #8b98a8; }
         .password-toggle { cursor: pointer; color: var(--primary); margin-left: 8px; }
@@ -202,23 +205,19 @@
 <body>
 
 <div class="register-card">
-    <!-- Left Branding -->
     <div class="register-left">
         <div class="logo-circle">
             <img src="/images/download.png" alt="NMMC Logo"
-                onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#0b3d7a;font-weight:bold;font-size:0.8rem;\'>NMMC</span>'">
+                 onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#0b3d7a;font-weight:bold;font-size:0.8rem;\'>NMMC</span>'">
         </div>
         <h2>नवी मुंबई महानगरपालिका</h2>
         <div class="tagline">आपले स्वागत आहे.</div>
         <div class="dept">क्रीडा विभाग / Sports Department</div>
     </div>
 
-    <!-- Right Form -->
     <div class="register-right">
         <h3>नवीन खाते तयार करा</h3>
         <div class="sub">कृपया तुमची वैयक्तिक माहिती भरा / Please enter your details</div>
-
-        <div id="registerMessage"></div>
 
         <form id="registerForm" onsubmit="handleRegister(event)">
             <div class="section-title">
@@ -226,7 +225,7 @@
             </div>
 
             <div class="row g-3">
-                <!-- 1. Username -->
+                <!-- Username -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="username">1. Username / वापरकर्ता नाव <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxUsername">
@@ -236,7 +235,7 @@
                     <div class="field-note" id="usernameNote">Must be unique (min 3 chars).</div>
                 </div>
 
-                <!-- 2. First Name -->
+                <!-- First Name -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="firstName">2. First Name / पहिले नाव <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxFirstName">
@@ -246,7 +245,7 @@
                     <div class="field-note"></div>
                 </div>
 
-                <!-- 3. Middle Name -->
+                <!-- Middle Name -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="middleName">3. Middle Name / वडिलांचे नाव</label>
                     <div class="input-group-box" id="boxMiddleName">
@@ -256,7 +255,7 @@
                     <div class="field-note"></div>
                 </div>
 
-                <!-- 4. Last Name -->
+                <!-- Last Name -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="lastName">4. Last Name / आडनाव <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxLastName">
@@ -266,17 +265,17 @@
                     <div class="field-note"></div>
                 </div>
 
-                <!-- Beneficiary Name (readonly, auto-generated) -->
+                <!-- Beneficiary auto -->
                 <div class="col-12">
                     <label class="form-label-custom" for="beneficiaryName">Beneficiary Name / लाभार्थ्याचे नाव (Auto)</label>
                     <div class="input-group-box readonly-box">
                         <i class="bi bi-person-check-fill"></i>
-                        <input type="text" id="beneficiaryName" placeholder="Auto-generated from First + Middle + Last Name" readonly>
+                        <input type="text" id="beneficiaryName" placeholder="Auto from First + Middle + Last" readonly>
                     </div>
                     <div class="field-note">Same value is stored in Full Name.</div>
                 </div>
 
-                <!-- 5. Email -->
+                <!-- Email -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="email">5. Email / ईमेल <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxEmail">
@@ -286,29 +285,29 @@
                     <div class="field-note" id="emailNote"></div>
                 </div>
 
-                <!-- 6. Mobile -->
+                <!-- Mobile -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="phone">6. Mobile No / मोबाईल क्रमांक <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxPhone">
                         <i class="bi bi-phone-fill"></i>
-                        <input type="tel" id="phone" maxlength="10" placeholder="10-digit mobile number" required oninput="validatePhone()">
+                        <input type="tel" id="phone" maxlength="10" placeholder="10-digit mobile" required oninput="validatePhone()">
                     </div>
                     <div class="field-note" id="phoneNote"></div>
                 </div>
 
-                <!-- 7. Aadhar -->
+                <!-- Aadhar -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="aadhar">7. Aadhar No / आधार क्रमांक <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxAadhar">
                         <i class="bi bi-credit-card-2-front-fill"></i>
-                        <input type="text" id="aadhar" maxlength="12" placeholder="12-digit Aadhar number" required oninput="validateAadhar()">
+                        <input type="text" id="aadhar" maxlength="12" placeholder="12-digit Aadhar" required oninput="validateAadhar()">
                     </div>
                     <div class="field-note" id="aadharNote"></div>
                 </div>
 
-                <!-- 8. Password -->
+                <!-- Password -->
                 <div class="col-12 col-md-6">
-                    <label class="form-label-custom" for="password">8. Enter Password / पासवर्ड <span class="req-star">*</span></label>
+                    <label class="form-label-custom" for="password">8. Password / पासवर्ड <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxPassword">
                         <i class="bi bi-lock-fill"></i>
                         <input type="password" id="password" placeholder="Minimum 8 characters" required oninput="validatePassword()" autocomplete="new-password">
@@ -317,7 +316,7 @@
                     <div class="field-note" id="passwordNote">Minimum 8 characters.</div>
                 </div>
 
-                <!-- 9. Confirm Password -->
+                <!-- Confirm Password -->
                 <div class="col-12 col-md-6">
                     <label class="form-label-custom" for="confirmPassword">9. Confirm Password / पासवर्ड पुन्हा <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxConfirmPassword">
@@ -326,6 +325,28 @@
                         <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('confirmPassword', this)"></i>
                     </div>
                     <div class="field-note" id="confirmPasswordNote"></div>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="photo">Applicant Photo / अर्जदाराचा फोटो <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxPhoto">
+                        <i class="bi bi-image-fill"></i>
+                        <input type="file" id="photo" accept="image/jpeg,image/jpg,image/png"
+                               required onchange="validateFile('photo', 'photoNote', 'boxPhoto', 5)">
+                    </div>
+                    <div class="field-note" id="photoNote">JPG/JPEG/PNG only, max 5MB.</div>
+                </div>
+
+                <!-- Signature Upload -->
+                <div class="col-12 col-md-6">
+                    <label class="form-label-custom" for="signature">Applicant Signature / अर्जदाराची स्वाक्षरी <span class="req-star">*</span></label>
+                    <div class="input-group-box" id="boxSignature">
+                        <i class="bi bi-pen-fill"></i>
+                        <input type="file" id="signature" accept="image/jpeg,image/jpg,image/png"
+                               required onchange="validateFile('signature', 'signatureNote', 'boxSignature', 5)">
+                    </div>
+                    <div class="field-note" id="signatureNote">JPG/JPEG/PNG only, max 5MB.</div>
                 </div>
             </div>
 
@@ -504,6 +525,47 @@
         updateSubmitState();
     }
 
+    // File validation (image type + size)
+    function validateFile(inputId, noteId, boxId, maxMB) {
+        const input = document.getElementById(inputId);
+        const note = document.getElementById(noteId);
+        const box = document.getElementById(boxId);
+        const file = input.files[0];
+
+        box.classList.remove("invalid", "valid");
+        if (!file) {
+            note.className = "field-note";
+            note.textContent = "Please choose a file.";
+            updateSubmitState();
+            return false;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
+        if (!allowedTypes.includes(file.type)) {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = "Only JPG, JPEG, PNG allowed.";
+            input.value = "";
+            updateSubmitState();
+            return false;
+        }
+
+        if (file.size > maxMB * 1024 * 1024) {
+            box.classList.add("invalid");
+            note.className = "field-note error";
+            note.textContent = `Max size ${maxMB}MB allowed.`;
+            input.value = "";
+            updateSubmitState();
+            return false;
+        }
+
+        box.classList.add("valid");
+        note.className = "field-note ok";
+        note.textContent = "File looks good.";
+        updateSubmitState();
+        return true;
+    }
+
     function togglePassword(id, icon) {
         const field = document.getElementById(id);
         if (field.type === "password") {
@@ -523,6 +585,13 @@
         const aadhar = document.getElementById("aadhar").value.trim();
         const password = document.getElementById("password").value;
         const confirm = document.getElementById("confirmPassword").value;
+        const photo = document.getElementById("photo").files[0];
+        const signature = document.getElementById("signature").files[0];
+
+        const allowed = ["image/jpeg", "image/jpg", "image/png"];
+
+        const photoOk = photo && allowed.includes(photo.type) && photo.size <= 5 * 1024 * 1024;
+        const signOk = signature && allowed.includes(signature.type) && signature.size <= 5 * 1024 * 1024;
 
         return usernameAvailable &&
             first.length > 0 &&
@@ -531,7 +600,8 @@
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
             /^\d{12}$/.test(aadhar) &&
             password.length >= 8 &&
-            password === confirm;
+            password === confirm &&
+            photoOk && signOk;
     }
 
     function updateSubmitState() {
@@ -547,21 +617,21 @@
         const lastName = document.getElementById("lastName").value.trim();
         const beneficiaryName = document.getElementById("beneficiaryName").value.trim();
 
-        const payload = {
-            username: document.getElementById("username").value.trim(),
-            firstName: firstName,
-            middleName: middleName,
-            lastName: lastName,
-            fullName: beneficiaryName,
-            beneficiaryName: beneficiaryName,
-            email: document.getElementById("email").value.trim(),
-            phone: document.getElementById("phone").value.trim(),
-            aadhar: document.getElementById("aadhar").value.trim(),
-            password: document.getElementById("password").value,
-            roleId: 2
-        };
+        const formData = new FormData();
+        formData.append("username", document.getElementById("username").value.trim());
+        formData.append("firstName", firstName);
+        formData.append("middleName", middleName);
+        formData.append("lastName", lastName);
+        formData.append("fullName", beneficiaryName);
+        formData.append("benefecieryName", beneficiaryName);
+        formData.append("email", document.getElementById("email").value.trim());
+        formData.append("phone", document.getElementById("phone").value.trim());
+        formData.append("aadhar", document.getElementById("aadhar").value.trim());
+        formData.append("password", document.getElementById("password").value);
+        formData.append("roleId", 2);
+        formData.append("photo", document.getElementById("photo").files[0]);
+        formData.append("signature", document.getElementById("signature").files[0]);
 
-        // Show loading
         Swal.fire({
             title: 'Registering...',
             allowOutsideClick: false,
@@ -571,8 +641,7 @@
         try {
             const res = await fetch("/api/auth/register", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
+                body: formData
             });
             const data = await res.json();
 
