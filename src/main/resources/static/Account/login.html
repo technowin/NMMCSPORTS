@@ -1,369 +1,382 @@
 <!DOCTYPE html>
 <html lang="mr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>सामायिक लॉगिन - नवी मुंबई महानगरपालिका</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        :root {
-            --primary-dark: #062b5b;
-            --primary: #0b3d7a;
-            --primary-light: #1256a3;
-            --accent: #ff8c3a;
-            --border-soft: #dce3ec;
-            --bg-input: #fbfdff;
-        }
-        body {
-            min-height: 100vh;
-            margin: 0;
-            background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            padding: 20px;
-            position: relative;
-            overflow-x: hidden;
-        }
-        body::before, body::after {
-            content: "";
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(13, 71, 161, 0.05);
-            z-index: 0;
-            pointer-events: none;
-        }
-        body::before { width: 420px; height: 420px; top: -120px; right: -120px; }
-        body::after { width: 340px; height: 340px; bottom: -100px; left: -100px; }
-
-        .login-card {
-            width: 980px;
-            max-width: 100%;
-            border-radius: 22px;
-            overflow: hidden;
-            box-shadow: 0 25px 60px rgba(6, 43, 91, 0.18);
-            background: #fff;
-            display: flex;
-            z-index: 1;
-            min-height: 580px;
-        }
-
-        .login-left {
-            width: 40%;
-            background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 58%, var(--primary-light) 100%);
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 40px 25px;
-            position: relative;
-            overflow: hidden;
-        }
-        .login-left::after {
-            content: "";
-            position: absolute;
-            width: 270px;
-            height: 270px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.06);
-            bottom: -105px;
-            left: -65px;
-        }
-        .logo-circle {
-            width: 98px;
-            height: 98px;
-            border-radius: 50%;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 22px;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.28);
-            padding: 8px;
-        }
-        .logo-circle img { width: 100%; height: 100%; object-fit: contain; }
-        .login-left h2 { font-weight: 700; font-size: 1.45rem; margin-bottom: 8px; }
-        .login-left .tagline { color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
-        .login-left .dept { font-size: 0.85rem; opacity: 0.92; }
-
-        .login-right {
-            width: 60%;
-            padding: 42px 48px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .login-right h3 { color: var(--primary); font-weight: 700; font-size: 1.6rem; margin-bottom: 4px; }
-        .login-right .sub { color: #6c757d; font-size: 0.9rem; margin-bottom: 24px; }
-
-        /* Label style */
-        .form-label-custom {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--primary-dark);
-            margin-bottom: 5px;
-            display: block;
-        }
-
-        .input-group-box {
-            border: 1.5px solid var(--border-soft);
-            border-radius: 10px;
-            padding: 10px 13px;
-            display: flex;
-            align-items: center;
-            background: var(--bg-input);
-            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-            margin-bottom: 16px;
-        }
-        .input-group-box:focus-within {
-            border-color: var(--primary-light);
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(18, 86, 163, 0.12);
-        }
-        .input-group-box i { color: var(--primary); margin-right: 10px; font-size: 0.98rem; }
-        .input-group-box input {
-            border: none;
-            outline: none;
-            background: transparent;
-            width: 100%;
-            font-size: 0.92rem;
-            color: #212529;
-        }
-        .input-group-box input::placeholder { color: #8b98a8; }
-        .password-toggle { cursor: pointer; color: var(--primary); margin-left: 8px; }
-
-        .captcha-box {
-            background: #f4f7fb;
-            border: 1.5px solid var(--border-soft);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 14px;
-        }
-        .captcha-display {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-        .captcha-code {
-            font-family: 'Courier New', monospace;
-            font-weight: 700;
-            font-size: 1.15rem;
-            letter-spacing: 2.5px;
-            color: var(--primary);
-            border: 1.5px solid var(--primary);
-            border-radius: 6px;
-            padding: 4px 16px;
-            background: #fff;
-            user-select: none;
-        }
-        .captcha-refresh {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .captcha-input-box {
-            border: 1.5px solid var(--border-soft);
-            border-radius: 9px;
-            padding: 8px 12px;
-            background: #fff;
-            display: flex;
-            align-items: center;
-        }
-        .captcha-input-box input {
-            border: none;
-            outline: none;
-            width: 100%;
-            font-size: 0.9rem;
-        }
-
-        .forgot-link {
-            font-size: 0.85rem;
-            color: var(--primary);
-            text-decoration: none;
-            margin-bottom: 14px;
-            display: inline-block;
-        }
-        .forgot-link:hover { text-decoration: underline; }
-
-        .btn-login {
-            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: 600;
-            width: 100%;
-            transition: transform 0.15s, box-shadow 0.2s;
-            box-shadow: 0 6px 16px rgba(11, 61, 122, 0.25);
-        }
-        .btn-login:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(11, 61, 122, 0.35);
-            color: #fff;
-        }
-
-        .register-prompt {
-            text-align: center;
-            font-size: 0.88rem;
-            color: #6c757d;
-            margin-top: 15px;
-        }
-        .register-prompt a { color: var(--primary); font-weight: 600; text-decoration: none; }
-        .register-prompt a:hover { text-decoration: underline; }
-
-        @media (max-width: 768px) {
-            .login-card { flex-direction: column; }
-            .login-left, .login-right { width: 100%; }
-            .login-left { padding: 28px 20px; }
-            .login-right { padding: 28px 24px; }
-        }
-        @media (max-width: 576px) {
-            .login-right { padding: 22px 16px; }
-            .login-right h3 { font-size: 1.35rem; }
-        }
-    </style>
-</head>
-<body>
-
-<div class="login-card">
-    <!-- Left Branding -->
-    <div class="login-left">
-        <div class="logo-circle">
-            <img src="/images/download.png" alt="NMMC Logo"
-                onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#0b3d7a;font-weight:bold;font-size:0.8rem;\'>NMMC</span>'">
-        </div>
-        <h2>नवी मुंबई महानगरपालिका</h2>
-        <div class="tagline">आपले स्वागत आहे.</div>
-        <div class="dept">क्रीडा विभाग / Sports Department</div>
-    </div>
-
-    <!-- Right Form -->
-    <div class="login-right">
-        <h3>सामायिक लॉगिन</h3>
-        <div class="sub">कृपया तुमच्या खात्यात लॉगिन करा</div>
-
-        <div id="loginMessage"></div>
-
-        <form id="loginForm" onsubmit="handleLogin(event)">
-            <!-- Username with label -->
-            <label class="form-label-custom" for="username">Username / वापरकर्ता नाव</label>
-            <div class="input-group-box">
-                <i class="bi bi-person-fill"></i>
-                <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
-            </div>
-
-            <!-- Password with label -->
-            <label class="form-label-custom" for="password">Password / पासवर्ड</label>
-            <div class="input-group-box">
-                <i class="bi bi-lock-fill"></i>
-                <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
-                <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('password', this)"></i>
-            </div>
-
-            <!-- Captcha with label -->
-            <label class="form-label-custom">Captcha Verification / कॅप्चा</label>
-            <div class="captcha-box">
-                <div class="captcha-display">
-                    <span class="captcha-code" id="captchaCode">NH3jhL</span>
-                    <button type="button" class="captcha-refresh" onclick="generateCaptcha()" title="Refresh Captcha">
-                        <i class="bi bi-arrow-clockwise"></i>
-                    </button>
-                </div>
-                <label class="form-label-custom" for="captchaInput" style="font-size:0.75rem;">Enter the text above / वरील मजकूर टाका</label>
-                <div class="captcha-input-box">
-                    <input type="text" id="captchaInput" placeholder="Type captcha here" required>
-                </div>
-            </div>
-
-            <a href="#" class="forgot-link"><i class="bi bi-key-fill me-1"></i> पासवर्ड विसरलात?</a>
-
-            <button type="submit" class="btn-login">
-                <i class="bi bi-box-arrow-in-right me-1"></i> Login / लॉगिन
-            </button>
-
-            <div class="register-prompt">
-                अकाउंट नाही? <a href="/register">नोंदणी करा</a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script>
-    function generateCaptcha() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-        let code = "";
-        for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-        document.getElementById("captchaCode").textContent = code;
-        document.getElementById("captchaInput").value = "";
-    }
-
-    function togglePassword(id, icon) {
-        const field = document.getElementById(id);
-        if (field.type === "password") {
-            field.type = "text";
-            icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
-        } else {
-            field.type = "password";
-            icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
-        }
-    }
-
-    async function handleLogin(e) {
-        e.preventDefault();
-        const username = document.getElementById("username").value.trim();
-        const password = document.getElementById("password").value;
-        const captchaInput = document.getElementById("captchaInput").value.trim();
-        const captchaCode = document.getElementById("captchaCode").textContent.trim();
-        const msgDiv = document.getElementById("loginMessage");
-
-        if (captchaInput !== captchaCode) {
-            msgDiv.innerHTML = '<div class="alert alert-danger py-2">Invalid captcha. Please try again.</div>';
-            generateCaptcha();
-            return;
-        }
-
-        try {
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password })
-            });
-            const data = await res.json();
-
-            if (data.success) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Login Successful!',
-                    text: `Welcome, ${data.fullName || data.username}`,
-                    timer: 1800,
-                    showConfirmButton: false
-                }).then(() => {
-                    window.location.href = "/dashboard";
-                });
-            } else {
-                msgDiv.innerHTML = `<div class="alert alert-danger py-2">${data.message}</div>`;
-                generateCaptcha();
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>सामायिक लॉगिन - नवी मुंबई महानगरपालिका</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <style>
+            :root {
+                --primary-dark: #062b5b;
+                --primary: #0b3d7a;
+                --primary-light: #1256a3;
+                --accent: #ff8c3a;
+                --border-soft: #dce3ec;
+                --bg-input: #fbfdff;
             }
-        } catch (err) {
-            msgDiv.innerHTML = '<div class="alert alert-danger py-2">Server error. Please try again.</div>';
-        }
-    }
+            body {
+                min-height: 100vh;
+                margin: 0;
+                background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                padding: 20px;
+                position: relative;
+                overflow-x: hidden;
+            }
+            body::before, body::after {
+                content: "";
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(13, 71, 161, 0.05);
+                z-index: 0;
+                pointer-events: none;
+            }
+            body::before { width: 420px; height: 420px; top: -120px; right: -120px; }
+            body::after { width: 340px; height: 340px; bottom: -100px; left: -100px; }
 
-    generateCaptcha();
-</script>
-</body>
+            .login-card {
+                width: 980px;
+                max-width: 100%;
+                border-radius: 22px;
+                overflow: hidden;
+                box-shadow: 0 25px 60px rgba(6, 43, 91, 0.18);
+                background: #fff;
+                display: flex;
+                z-index: 1;
+                min-height: 580px;
+            }
+
+            .login-left {
+                width: 40%;
+                background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 58%, var(--primary-light) 100%);
+                color: #fff;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 40px 25px;
+                position: relative;
+                overflow: hidden;
+            }
+            .login-left::after {
+                content: "";
+                position: absolute;
+                width: 270px;
+                height: 270px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.06);
+                bottom: -105px;
+                left: -65px;
+            }
+            .logo-circle {
+                width: 98px;
+                height: 98px;
+                border-radius: 50%;
+                background: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 22px;
+                box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+                padding: 8px;
+            }
+            .logo-circle img { width: 100%; height: 100%; object-fit: contain; }
+            .login-left h2 { font-weight: 700; font-size: 1.45rem; margin-bottom: 8px; }
+            .login-left .tagline { color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
+            .login-left .dept { font-size: 0.85rem; opacity: 0.92; }
+
+            .login-right {
+                width: 60%;
+                padding: 42px 48px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            .login-right h3 { color: var(--primary); font-weight: 700; font-size: 1.6rem; margin-bottom: 4px; }
+            .login-right .sub { color: #6c757d; font-size: 0.9rem; margin-bottom: 24px; }
+
+            /* Label style */
+            .form-label-custom {
+                font-size: 0.82rem;
+                font-weight: 600;
+                color: var(--primary-dark);
+                margin-bottom: 5px;
+                display: block;
+            }
+
+            .input-group-box {
+                border: 1.5px solid var(--border-soft);
+                border-radius: 10px;
+                padding: 10px 13px;
+                display: flex;
+                align-items: center;
+                background: var(--bg-input);
+                transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+                margin-bottom: 16px;
+            }
+            .input-group-box:focus-within {
+                border-color: var(--primary-light);
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(18, 86, 163, 0.12);
+            }
+            .input-group-box i { color: var(--primary); margin-right: 10px; font-size: 0.98rem; }
+            .input-group-box input {
+                border: none;
+                outline: none;
+                background: transparent;
+                width: 100%;
+                font-size: 0.92rem;
+                color: #212529;
+            }
+            .input-group-box input::placeholder { color: #8b98a8; }
+            .password-toggle { cursor: pointer; color: var(--primary); margin-left: 8px; }
+
+            .captcha-box {
+                background: #f4f7fb;
+                border: 1.5px solid var(--border-soft);
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+            .captcha-display {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+            .captcha-code {
+                font-family: 'Courier New', monospace;
+                font-weight: 700;
+                font-size: 1.15rem;
+                letter-spacing: 2.5px;
+                color: var(--primary);
+                border: 1.5px solid var(--primary);
+                border-radius: 6px;
+                padding: 4px 16px;
+                background: #fff;
+                user-select: none;
+            }
+            .captcha-refresh {
+                background: var(--accent);
+                color: #fff;
+                border: none;
+                border-radius: 6px;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+            .captcha-input-box {
+                border: 1.5px solid var(--border-soft);
+                border-radius: 9px;
+                padding: 8px 12px;
+                background: #fff;
+                display: flex;
+                align-items: center;
+            }
+            .captcha-input-box input {
+                border: none;
+                outline: none;
+                width: 100%;
+                font-size: 0.9rem;
+            }
+
+            .forgot-link {
+                font-size: 0.85rem;
+                color: var(--primary);
+                text-decoration: none;
+                margin-bottom: 14px;
+                display: inline-block;
+            }
+            .forgot-link:hover { text-decoration: underline; }
+
+            .btn-login {
+                background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                padding: 12px;
+                font-weight: 600;
+                width: 100%;
+                transition: transform 0.15s, box-shadow 0.2s;
+                box-shadow: 0 6px 16px rgba(11, 61, 122, 0.25);
+            }
+            .btn-login:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(11, 61, 122, 0.35);
+                color: #fff;
+            }
+
+            .register-prompt {
+                text-align: center;
+                font-size: 0.88rem;
+                color: #6c757d;
+                margin-top: 15px;
+            }
+            .register-prompt a { color: var(--primary); font-weight: 600; text-decoration: none; }
+            .register-prompt a:hover { text-decoration: underline; }
+
+            @media (max-width: 768px) {
+                .login-card { flex-direction: column; }
+                .login-left, .login-right { width: 100%; }
+                .login-left { padding: 28px 20px; }
+                .login-right { padding: 28px 24px; }
+            }
+            @media (max-width: 576px) {
+                .login-right { padding: 22px 16px; }
+                .login-right h3 { font-size: 1.35rem; }
+            }
+        </style>
+    </head>
+    <body>
+
+        <div class="login-card">
+            <!-- Left Branding -->
+            <div class="login-left">
+                <div class="logo-circle">
+                    <img src="/images/download.png" alt="NMMC Logo"
+                        onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#0b3d7a;font-weight:bold;font-size:0.8rem;\'>NMMC</span>'">
+                </div>
+                <h2>नवी मुंबई महानगरपालिका</h2>
+                <div class="tagline">आपले स्वागत आहे.</div>
+                <div class="dept">क्रीडा विभाग / Sports Department</div>
+            </div>
+
+            <!-- Right Form -->
+            <div class="login-right">
+                <h3>सामायिक लॉगिन</h3>
+                <div class="sub">कृपया तुमच्या खात्यात लॉगिन करा</div>
+
+                <div id="loginMessage"></div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <!-- Username with label -->
+                    <label class="form-label-custom" for="username">Username / वापरकर्ता नाव</label>
+                    <div class="input-group-box">
+                        <i class="bi bi-person-fill"></i>
+                        <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+
+                    <!-- Password with label -->
+                    <label class="form-label-custom" for="password">Password / पासवर्ड</label>
+                    <div class="input-group-box">
+                        <i class="bi bi-lock-fill"></i>
+                        <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                        <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('password', this)"></i>
+                    </div>
+
+                    <!-- Captcha with label -->
+                    <label class="form-label-custom">Captcha Verification / कॅप्चा</label>
+                    <div class="captcha-box">
+                        <div class="captcha-display">
+                            <span class="captcha-code" id="captchaCode">NH3jhL</span>
+                            <button type="button" class="captcha-refresh" onclick="generateCaptcha()" title="Refresh Captcha">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div>
+                        <label class="form-label-custom" for="captchaInput" style="font-size:0.75rem;">Enter the text above / वरील मजकूर टाका</label>
+                        <div class="captcha-input-box">
+                            <input type="text" id="captchaInput" placeholder="Type captcha here" required>
+                        </div>
+                    </div>
+
+                    <a href="#" class="forgot-link"><i class="bi bi-key-fill me-1"></i> पासवर्ड विसरलात?</a>
+
+                    <button type="submit" class="btn-login">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login / लॉगिन
+                    </button>
+
+                    <div class="register-prompt">
+                        अकाउंट नाही? <a href="/register">नोंदणी करा</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+            // Load captcha from server
+            function generateCaptcha() {
+                $.ajax({
+                    url: "/api/auth/captcha",
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data) {
+                        $("#captchaCode").text(data.captcha);
+                        $("#captchaInput").val("");
+                    },
+                    error: function () {
+                        $("#captchaCode").text("ERROR");
+                    }
+                });
+            }
+
+            function togglePassword(id, icon) {
+                const field = document.getElementById(id);
+                if (field.type === "password") {
+                    field.type = "text";
+                    icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+                } else {
+                    field.type = "password";
+                    icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+                }
+            }
+
+            function handleLogin(e) {
+                e.preventDefault();
+
+                const username = $("#username").val().trim();
+                const password = $("#password").val();
+                const captchaInput = $("#captchaInput").val().trim();
+                const msgDiv = $("#loginMessage");
+
+                $.ajax({
+                    url: "/api/auth/login",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        username: username,
+                        password: password,
+                        captcha: captchaInput
+                    }),
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Login Successful!',
+                                text: `Welcome, ${data.fullName || data.username}`,
+                                timer: 1800,
+                                showConfirmButton: false
+                            }).then(() => {
+                                window.location.href = "/dashboard";
+                            });
+                        } else {
+                            msgDiv.html(`<div class="alert alert-danger py-2">${data.message}</div>`);
+                            generateCaptcha();
+                        }
+                    },
+                    error: function () {
+                        msgDiv.html('<div class="alert alert-danger py-2">Server error. Please try again.</div>');
+                        generateCaptcha();
+                    }
+                });
+            }
+
+            $(document).ready(function () {
+                generateCaptcha();
+            });
+        </script>
+    </body>
 </html>
