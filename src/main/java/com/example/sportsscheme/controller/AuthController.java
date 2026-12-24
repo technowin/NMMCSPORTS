@@ -3,9 +3,6 @@ package com.example.sportsscheme.controller;
 import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
-
-import jakarta.servlet.http.HttpSession;
-
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -107,12 +104,5 @@ public class AuthController {
         return response;
     }
 
-    @GetMapping("/me")
-    public Map<String, Object> me(HttpSession session) {
-        Map<String, Object> res = new HashMap<>();
-        res.put("loggedIn", session.getAttribute("userId") != null);
-        res.put("fullName", session.getAttribute("fullName"));
-        res.put("username", session.getAttribute("username"));
-        return res;
-    }
+    
 }
