@@ -3,7 +3,9 @@ package com.example.sportsscheme.controller;
 import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,23 +29,31 @@ public class AuthController {
         return response;
     }
 
-    @PostMapping("/register")
-    public Map<String, Object> register(@RequestBody Map<String, Object> body) {
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, Object> register(
+            @RequestParam("username") String username,
+            @RequestParam("firstName") String firstName,
+            @RequestParam(value = "middleName", required = false) String middleName,
+            @RequestParam("lastName") String lastName,
+            @RequestParam("fullName") String fullName,
+            @RequestParam("benefecieryName") String benefecieryName,
+            @RequestParam("email") String email,
+            @RequestParam("phone") String phone,
+            @RequestParam("aadhar") String aadhar,
+            @RequestParam("password") String password,
+            @RequestParam("roleId") Long roleId,
+            @RequestParam("photo") MultipartFile photo,
+            @RequestParam("signature") MultipartFile signature) {
+
         Map<String, Object> response = new HashMap<>();
         try {
+            validateImage(photo, "Photo");
+            validateImage(signature, "Signature");
+
             User user = authService.register(
-                (String) body.get("username"),
-                (String) body.get("email"),
-                (String) body.get("password"),
-                (String) body.get("fullName"),
-                (String) body.get("firstName"),
-                (String) body.get("middleName"),
-                (String) body.get("lastName"),
-                (String) body.get("phone"),
-                (String) body.get("aadhar"),
-                (String) body.get("beneficiaryName"),
-                body.get("roleId") != null ? Long.valueOf(body.get("roleId").toString()) : 2L
-            );
+                    username, email, password, fullName, firstName, middleName,
+                    lastName, phone, aadhar, benefecieryName, roleId, photo, signature);
+
             response.put("success", true);
             response.put("message", "User registered");
             response.put("userId", user.getId());
@@ -52,6 +62,21 @@ public class AuthController {
             response.put("message", e.getMessage());
         }
         return response;
+    }
+
+    private void validateImage(MultipartFile file, String fieldName) {
+        if (file == null || file.isEmpty()) {
+            throw new RuntimeException(fieldName + " file is required.");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !(contentType.equalsIgnoreCase("image/jpeg")
+                || contentType.equalsIgnoreCase("image/jpg")
+                || contentType.equalsIgnoreCase("image/png"))) {
+            throw new RuntimeException(fieldName + ": Only JPG, JPEG, PNG allowed.");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            throw new RuntimeException(fieldName + ": Max size 5MB allowed.");
+        }
     }
 
     @PostMapping("/login")

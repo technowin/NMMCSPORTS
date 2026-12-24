@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "app.upload.base-dir",
+      "type": "java.lang.String",
+      "description": "Base directory for uploaded user documents (NMMCSports)",
+      "defaultValue": "D:/Java Project/Documents"
+    }
+  ]
+}
