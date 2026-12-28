@@ -8,153 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/layout.css">
     <style>
-        :root {
-            color-scheme: light;
-            --navy: #063b70;
-            --blue: #07549a;
-            --blue-light: #e8f2fc;
-            --orange: #f28c28;
-            --ink: #17324d;
-            --muted: #5a6d80;
-            --line: #dce5ef;
-            --surface: #f4f7fb;
-            --white: #fff;
-            --shadow: 0 18px 45px rgba(6, 59, 112, .12);
-        }
-
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            background: var(--white);
-            color: var(--ink);
-            font-family: "Hind", "Poppins", sans-serif;
-            line-height: 1.6;
-        }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; }
-        :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-        .en { display: none; }
-        body.english .mr { display: none; }
-        body.english .en { display: inline; }
-        .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
-
-        .topbar {
-            background: var(--navy);
-            color: #e8f2fc;
-            font-size: .82rem;
-        }
-        .topbar-inner {
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .topbar a { color: #fff; }
-        .topbar a:hover { color: #ffd3a8; }
-
-        .masthead {
-            background: #fff;
-            border-bottom: 1px solid var(--line);
-        }
-        .brand-row {
-            min-height: 94px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            min-width: 0;
-        }
-        .brand img {
-            width: 62px;
-            height: 62px;
-            object-fit: contain;
-            padding: 5px;
-            border: 1px solid var(--line);
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 0 4px var(--blue-light);
-        }
-        .brand-copy { display: grid; line-height: 1.3; }
-        .brand-copy strong { color: var(--navy); font-size: 1.18rem; }
-        .brand-copy span { color: var(--muted); font-size: .9rem; }
-        .brand-copy small {
-            width: fit-content;
-            margin-top: 5px;
-            padding: 2px 9px;
-            border: 1px solid #f5d5b7;
-            border-radius: 99px;
-            background: #fff8f1;
-            color: #8a4b12;
-            font-size: .72rem;
-            font-weight: 600;
-        }
-        .header-actions { display: flex; align-items: center; gap: 10px; }
-        .button {
-            display: inline-flex;
-            min-height: 42px;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 9px 17px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 700;
-            transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
-        }
-        .button:hover { transform: translateY(-2px); }
-        .button-primary {
-            background: var(--blue);
-            color: #fff;
-            box-shadow: 0 7px 18px rgba(7, 84, 154, .2);
-        }
-        .button-primary:hover { background: var(--navy); }
-        .button-orange { background: var(--orange); color: var(--navy); }
-        .button-orange:hover { background: #ffad5d; }
-        .button-outline { border-color: #b8cce0; background: #fff; color: var(--navy); }
-        .button-outline:hover { background: var(--blue-light); }
-        .language-button {
-            min-height: 40px;
-            padding: 7px 12px;
-            border: 1px solid var(--line);
-            border-radius: 9px;
-            background: #fff;
-            color: var(--navy);
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .nav-bar { background: var(--blue); }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; }
-        .nav-links { display: flex; align-items: center; gap: 5px; }
-        .nav-links a {
-            display: block;
-            padding: 12px 15px;
-            border-radius: 99px;
-            color: #fff;
-            font-size: .95rem;
-            font-weight: 600;
-            transition: background .18s ease, color .18s ease;
-        }
-        .nav-links a:hover, .nav-links a:focus-visible { background: var(--orange); color: var(--navy); }
-        .menu-button {
-            display: none;
-            padding: 8px 12px;
-            border: 1px solid rgba(255,255,255,.35);
-            border-radius: 8px;
-            background: transparent;
-            color: #fff;
-            cursor: pointer;
-        }
-
         .hero {
             position: relative;
             display: grid;
@@ -467,15 +322,6 @@
         .contact-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
         .contact-chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); font-size: .9rem; }
 
-        footer { padding: 30px 0; background: #042f59; color: #e4eef8; }
-        .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-        .footer-brand strong { display: block; color: #fff; }
-        .footer-brand span { font-size: .88rem; }
-        .footer-links { display: flex; flex-wrap: wrap; gap: 17px; }
-        .footer-links a { color: #fff; font-size: .9rem; }
-        .footer-links a:hover { color: #ffc27d; }
-        .copyright { margin: 18px 0 0; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.18); color: #c7d9e9; font-size: .82rem; }
-
         @media (max-width: 900px) {
             .hero { min-height: 390px; grid-template-columns: 1.1fr .9fr; }
             .sports-art { min-height: 250px; }
@@ -484,37 +330,6 @@
             .sports-grid { grid-template-columns: repeat(3, 1fr); }
         }
         @media (max-width: 700px) {
-            .wrap { width: min(100% - 28px, 560px); }
-            .topbar-inner { justify-content: center; text-align: center; }
-            .topbar-inner > :last-child { display: none; }
-            .brand-row { min-height: 78px; gap: 10px; }
-            .brand { gap: 11px; }
-            .brand img { width: 48px; height: 48px; }
-            .brand-copy strong { font-size: 1rem; }
-            .brand-copy span { font-size: .76rem; }
-            .brand-copy small { display: none; }
-            .header-actions { gap: 6px; }
-            .header-actions .button { display: none; }
-            .language-button { min-height: 36px; padding: 5px 9px; font-size: .85rem; }
-            .nav-inner { position: relative; min-height: 48px; justify-content: flex-end; }
-            .menu-button { display: inline-flex; align-items: center; gap: 7px; }
-            .nav-links {
-                position: absolute;
-                z-index: 5;
-                top: calc(100% + 6px);
-                right: 14px;
-                left: 14px;
-                display: none;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 3px;
-                padding: 10px;
-                border-radius: 12px;
-                background: var(--navy);
-                box-shadow: var(--shadow);
-            }
-            .nav-links.open { display: flex; }
-            .nav-links a { padding: 10px 13px; border-radius: 8px; }
             .hero { min-height: 0; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; padding: 28px 22px 18px; border-radius: 18px; }
             .hero h1 { font-size: clamp(1.85rem, 9vw, 2.7rem); }
             .hero-copy > p { font-size: .98rem; }
@@ -537,7 +352,6 @@
             .step { min-height: 0; }
             .about-panel { grid-template-columns: 1fr; gap: 21px; }
             .apply-banner { align-items: flex-start; flex-direction: column; padding: 25px 21px; }
-            .footer-inner { align-items: flex-start; flex-direction: column; }
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
@@ -546,46 +360,7 @@
     </style>
 </head>
 <body>
-    <div class="topbar">
-        <div class="wrap topbar-inner">
-            <span><span class="mr">नवी मुंबई महानगरपालिका · क्रीडा विभाग</span><span class="en">Navi Mumbai Municipal Corporation · Sports Department</span></span>
-            <a href="https://www.nmmc.gov.in" target="_blank" rel="noopener noreferrer"><span class="mr">NMMC अधिकृत संकेतस्थळ ↗</span><span class="en">NMMC official website ↗</span></a>
-        </div>
-    </div>
-
-    <header class="masthead">
-        <div class="wrap brand-row">
-            <a class="brand" href="#home" aria-label="NMMC Sports home">
-                <img src="images/download.png" alt="NMMC emblem">
-                <span class="brand-copy">
-                    <strong><span class="mr">नवी मुंबई महानगरपालिका</span><span class="en">Navi Mumbai Municipal Corporation</span></strong>
-                    <span><span class="mr">क्रीडा विभाग</span><span class="en">Sports Department</span></span>
-                    <small><span class="mr">खेळ · संधी · प्रगती</span><span class="en">SPORT · OPPORTUNITY · PROGRESS</span></small>
-                </span>
-            </a>
-            <div class="header-actions">
-                <button class="language-button" id="language-toggle" type="button" aria-label="Change language" aria-pressed="false"><span class="mr">English</span><span class="en">मराठी</span></button>
-                <a class="button button-outline" href="/login"><span class="mr">लॉगिन</span><span class="en">Login</span></a>
-                <a class="button button-primary" href="/register"><span class="mr">नोंदणी करा</span><span class="en">Register</span></a>
-            </div>
-        </div>
-    </header>
-
-    <div class="nav-bar">
-        <div class="wrap nav-inner">
-            <button class="menu-button" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
-                <span aria-hidden="true">☰</span><span class="mr">मेनू</span><span class="en">Menu</span>
-            </button>
-            <nav class="nav-links" id="site-nav" aria-label="Main navigation">
-                <a href="#home"><span class="mr">मुख्यपृष्ठ</span><span class="en">Home</span></a>
-                <a href="#schemes"><span class="mr">योजना</span><span class="en">Schemes</span></a>
-                <a href="#sports"><span class="mr">खेळ</span><span class="en">Sports</span></a>
-                <a href="#how-to-apply"><span class="mr">अर्ज प्रक्रिया</span><span class="en">How to apply</span></a>
-                <a href="#about"><span class="mr">आमच्याबद्दल</span><span class="en">About</span></a>
-                <a href="#contact"><span class="mr">संपर्क</span><span class="en">Contact</span></a>
-            </nav>
-        </div>
-    </div>
+    <div data-include="/fragments/header.html"></div>
 
     <main id="home">
         <div class="wrap">
@@ -710,40 +485,7 @@
         </section>
     </main>
 
-    <footer>
-        <div class="wrap">
-            <div class="footer-inner">
-                <div class="footer-brand"><strong><span class="mr">नवी मुंबई महानगरपालिका · क्रीडा विभाग</span><span class="en">Navi Mumbai Municipal Corporation · Sports Department</span></strong><span><span class="mr">खेळाडू आणि नागरिकांसाठी माहिती</span><span class="en">Information for athletes and residents</span></span></div>
-                <nav class="footer-links" aria-label="Footer navigation"><a href="#schemes"><span class="mr">योजना</span><span class="en">Schemes</span></a><a href="/login"><span class="mr">लॉगिन</span><span class="en">Login</span></a><a href="/register"><span class="mr">नोंदणी</span><span class="en">Register</span></a><a href="https://www.nmmc.gov.in" target="_blank" rel="noopener noreferrer">NMMC ↗</a></nav>
-            </div>
-            <p class="copyright">© <span id="year"></span> NMMC Sports Department. <span class="mr">सर्व हक्क राखीव.</span><span class="en">All rights reserved.</span></p>
-        </div>
-    </footer>
-
-    <script>
-        const languageToggle = document.getElementById("language-toggle");
-        const menuToggle = document.getElementById("menu-toggle");
-        const siteNav = document.getElementById("site-nav");
-
-        languageToggle.addEventListener("click", () => {
-            const isEnglish = document.body.classList.toggle("english");
-            document.documentElement.lang = isEnglish ? "en" : "mr";
-            languageToggle.setAttribute("aria-pressed", String(isEnglish));
-        });
-
-        menuToggle.addEventListener("click", () => {
-            const isOpen = siteNav.classList.toggle("open");
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-        });
-
-        siteNav.addEventListener("click", (event) => {
-            if (event.target.closest("a")) {
-                siteNav.classList.remove("open");
-                menuToggle.setAttribute("aria-expanded", "false");
-            }
-        });
-
-        document.getElementById("year").textContent = new Date().getFullYear();
-    </script>
+    <div data-include="/fragments/footer.html"></div>
+    <script src="/js/layout.js" defer></script>
 </body>
 </html>
