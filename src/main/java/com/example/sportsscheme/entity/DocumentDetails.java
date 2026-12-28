@@ -17,6 +17,9 @@ public class DocumentDetails {
     @Column(name = "filepath", nullable = false)
     private String filepath;
 
+    @Column(name = "document_verified")
+    private Integer documentVerified;    
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -48,6 +51,8 @@ public class DocumentDetails {
     public void setFilename(String filename) { this.filename = filename; }
     public String getFilepath() { return filepath; }
     public void setFilepath(String filepath) { this.filepath = filepath; }
+    public Integer getDocumentVerified() { return documentVerified; }
+    public void setDocumentVerified(Integer documentVerified) { this.documentVerified = documentVerified; }    
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public String getCreatedBy() { return createdBy; }
