@@ -18,6 +18,7 @@ import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 public class WorkflowController {
@@ -28,6 +29,7 @@ public class WorkflowController {
     private final ApplicationFormRepository appFormRepo;
     private final UserRepository userRepo;
     private final ParameterMasterRepository paramRepo;
+    private final StatusMasterRepository statusRepo;    
 
     @Value("${app.upload.base-dir}")
     private String uploadBaseDir;
@@ -37,13 +39,15 @@ public class WorkflowController {
                           DocumentDetailsRepository docDetailRepo,
                           ApplicationFormRepository appFormRepo,
                           UserRepository userRepo,
-                          ParameterMasterRepository paramRepo) {
+                          ParameterMasterRepository paramRepo,
+                          StatusMasterRepository statusRepo) {
         this.contentRepo = contentRepo;
         this.docMasterRepo = docMasterRepo;
         this.docDetailRepo = docDetailRepo;
         this.appFormRepo = appFormRepo;
         this.userRepo = userRepo;
         this.paramRepo = paramRepo;
+        this.statusRepo = statusRepo;        
     }
 
     @ResponseBody
@@ -238,6 +242,8 @@ public class WorkflowController {
     }
     
 // -------------------  VERIFICATION REGION START -------------------------------
+    // -------- VERIFIER PAGE ROUTES --------
+
     @LoginRequired
     @GetMapping("/verifier/dashboard")
     public String verifierDashboardPage() {
@@ -248,6 +254,70 @@ public class WorkflowController {
     @GetMapping("/verifier/applications")
     public String verifierApplicationsPage() {
         return "forward:/Workflow/Verifier/verification_index.html";
+    }
+
+    // -------- VERIFIER API: list applications by tab --------
+    // tab = to_be_verified | verified | sent_back | all
+    @ResponseBody
+    @GetMapping("/api/verifier/applications")
+    public Map<String, Object> verifierApplications(@RequestParam(defaultValue = "to_be_verified") String tab,
+                                                    HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+
+        // Menu is only assigned to role 3; if any other role hits this, return empty — no error.
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 3) {
+            res.put("success", true);
+            res.put("rows", Collections.emptyList());
+            res.put("counts", tabCounts());
+            return res;
+        }
+
+        List<ApplicationForm> rows;
+        switch (tab) {
+            case "verified"  -> rows = appFormRepo.findByStatusidOrderByIdDesc(4);
+            case "sent_back" -> rows = appFormRepo.findByStatusidOrderByIdDesc(2);
+            case "all"       -> rows = appFormRepo.findAllByOrderByIdDesc();
+            default          -> rows = appFormRepo.findByStatusidOrderByIdDesc(1);
+        }
+
+        // statusId -> StatusMaster (active only)
+        Map<Integer, StatusMaster> statusMap = statusRepo.findAll().stream()
+                .filter(s -> s.getIsActive() != null && s.getIsActive() == 1)
+                .collect(Collectors.toMap(StatusMaster::getStatusId, s -> s, (a, b) -> a));
+
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (ApplicationForm f : rows) {
+            StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
+
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", f.getId());
+            m.put("appNo", f.getAppNo());
+            m.put("schemeLevel", f.getAchievementLevel());
+            m.put("sport", f.getSportType());
+            m.put("age", f.getAgeGroup());
+            m.put("competition", f.getAchievement());
+            m.put("statusId", f.getStatusid());
+            m.put("statusName", sm != null ? sm.getStatus() : "-");
+            m.put("statusColor", sm != null ? sm.getStatusColor() : null);
+            m.put("remark", f.getRemark() != null ? f.getRemark() : "");
+            m.put("financialYear", f.getYear());
+            out.add(m);
+        }
+
+        res.put("success", true);
+        res.put("rows", out);
+        res.put("counts", tabCounts());
+        return res;
+    }
+
+    private Map<String, Object> tabCounts() {
+        Map<String, Object> c = new HashMap<>();
+        c.put("to_be_verified", appFormRepo.findByStatusidOrderByIdDesc(1).size());
+        c.put("verified",       appFormRepo.findByStatusidOrderByIdDesc(4).size());
+        c.put("sent_back",      appFormRepo.findByStatusidOrderByIdDesc(2).size());
+        c.put("all",            appFormRepo.findAllByOrderByIdDesc().size());
+        return c;
     }
 // -------------------  VERIFICATION REGION END -------------------------------
 
