@@ -143,6 +143,7 @@ body.english .en { display: inline; }
 .footer-brand strong { display: block; color: #fff; }
 .footer-brand span { font-size: .88rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 17px; }
+.footer-links[hidden] { display: none; }
 .footer-links a { color: #fff; font-size: .9rem; }
 .footer-links a:hover { color: #ffc27d; }
 .copyright { margin: 18px 0 0; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.18); color: #c7d9e9; font-size: .82rem; }

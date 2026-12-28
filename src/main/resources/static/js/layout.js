@@ -15,6 +15,9 @@ async function updateHeaderAuth() {
     logoutButton.hidden = !isLoggedIn;
     const navigation = document.querySelector(".nav-bar");
     if (navigation) navigation.hidden = isLoggedIn;
+    document.querySelectorAll("[data-hide-when-authenticated]").forEach((element) => {
+        element.hidden = isLoggedIn;
+    });
 }
 
 async function logoutFromHeader() {
