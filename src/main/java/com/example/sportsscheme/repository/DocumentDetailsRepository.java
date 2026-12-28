@@ -13,4 +13,6 @@ public interface DocumentDetailsRepository extends JpaRepository<DocumentDetails
 
     // Optional: get all documents uploaded by a specific user
     List<DocumentDetails> findByUser_Id(Integer userId);
+
+    List<DocumentDetails> findByApplication_Id(Integer applicationId);    
 }

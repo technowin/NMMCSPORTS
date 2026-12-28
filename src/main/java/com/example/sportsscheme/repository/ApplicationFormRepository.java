@@ -2,6 +2,7 @@ package com.example.sportsscheme.repository;
 
 import com.example.sportsscheme.entity.ApplicationForm;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,4 +12,9 @@ public interface ApplicationFormRepository extends JpaRepository<ApplicationForm
 
     List<ApplicationForm> findByStatusidOrderByIdDesc(Integer statusid);
     List<ApplicationForm> findAllByOrderByIdDesc();
+    List<ApplicationForm> findByFullNameIgnoreCaseOrderByIdDesc(String fullName);
+    List<ApplicationForm> findByAadharOrderByIdDesc(String aadhar);
+
+    @Query("SELECT DISTINCT a.remark FROM ApplicationForm a WHERE a.remark IS NOT NULL AND a.remark <> '' ORDER BY a.remark")
+    List<String> findDistinctRemarks();    
 }
