@@ -133,6 +133,7 @@ public class AuthController {
             response.put("userId", user.getId());
             response.put("username", user.getUsername());
             response.put("fullName", user.getFullName());
+            response.put("roleId", user.getRoleId());            
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());

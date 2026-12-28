@@ -380,7 +380,11 @@
                                 timer: 1800,
                                 showConfirmButton: false
                             }).then(() => {
-                                window.location.href = "/dashboard";
+                                if (data.roleId === 3) {
+                                    window.location.href = "/verifier/dashboard";
+                                } else {
+                                    window.location.href = "/dashboard";
+                                }
                             });
                         } else {
                             msgDiv.html(`<div class="alert alert-danger py-2">${data.message}</div>`);
