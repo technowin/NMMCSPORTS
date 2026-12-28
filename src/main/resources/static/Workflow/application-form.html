@@ -475,6 +475,8 @@
     const MAX_PDF_SIZE = 2 * 1024 * 1024; // 2 MB
 
     $(document).ready(function () {
+        loadPrefill();
+        loadDropdowns();
         // PDF validation + preview
         $(document).on("change", ".pdf-input", function () {
             const file = this.files[0];
@@ -533,28 +535,67 @@
             }
         });
 
+        function isValidIFSC(v) {
+            // IFSC: 4 letters + 0 + 6 alphanumeric characters (11 total)
+            return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.trim().toUpperCase());
+        }
+
+        function validateForm() {
+            // collect invalid visible fields
+            const form = document.getElementById("applicationForm");
+            const requiredFields = form.querySelectorAll("[required]");
+            let firstInvalid = null;
+
+            for (const field of requiredFields) {
+                // skip hidden blocks entirely
+                const block = field.closest("#associationBlock, #parishishtABlock");
+                if (block && block.classList.contains("d-none")) continue;
+                if (field.disabled) continue;
+
+                if (field.type === "checkbox") {
+                    if (!field.checked) { firstInvalid = field; break; }
+                } else if (field.type === "file") {
+                    if (!field.files || field.files.length === 0) { firstInvalid = field; break; }
+                } else {
+                    if (!field.value || field.value.trim() === "") { firstInvalid = field; break; }
+                }
+            }
+
+            if (firstInvalid) {
+                Swal.fire("त्रुटी", "कृपया सर्व आवश्यक माहिती भरा.", "error");
+                firstInvalid.focus();
+                return false;
+            }
+            return true;
+        }
+
         // Submit with confirm
         $("#applicationForm").on("submit", function (e) {
             e.preventDefault();
 
-            if ($("#accountNo").val() !== $("#accountNoConfirm").val()) {
-                Swal.fire("त्रुटी", "खाते क्रमांक जुळत नाहीत.", "error");
+            // 1. Check all required fields (includes declaration checkbox)
+            if (!validateForm()) return;
+
+            const ifsc = $("input[name='ifscCode']").val().trim().toUpperCase();
+            if (!isValidIFSC(ifsc)) {
+                Swal.fire("त्रुटी", "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).", "error");
+                $("input[name='ifscCode']").focus();
                 return;
             }
 
-            if (!$("#declarationCheck").is(":checked")) {
-                Swal.fire("त्रुटी", "कृपया घोषणा मान्य करा.", "error");
+            if ($("#accountNo").val().trim() !== $("#accountNoConfirm").val().trim()) {
+                Swal.fire("त्रुटी", "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.", "error");
+                $("#accountNoConfirm").focus();
                 return;
             }
 
-            // Association mandatory check
+            // 3. Association mandatory if authority = Association/Organization
             const orgVal = $("#organisingAuthority").val();
             if (orgVal === "Association/Organization") {
                 const name = $("#associationName").val().trim();
                 const addr = $("#associationAddress").val().trim();
                 const contact = $("#associationContactNo").val().trim();
                 const parishisht = $("#parishishtA")[0].files[0];
-
                 if (!name || !addr || !contact) {
                     Swal.fire("त्रुटी", "कृपया असोसिएशनची माहिती भरा.", "error");
                     return;
@@ -565,6 +606,7 @@
                 }
             }
 
+            // 4. Confirm dialog
             Swal.fire({
                 title: 'अर्ज सबमिट करायचा?',
                 text: 'तुम्ही सर्व माहिती तपासली आहे का?',
@@ -576,8 +618,10 @@
             }).then((result) => {
                 if (!result.isConfirmed) return;
 
+                // enable disabled fields + add declarationAccepted flag
                 $("#firstName, #middleName, #lastName, #fullName, #aadhar, #mobile").prop("disabled", false);
                 let formData = new FormData(this);
+                formData.append("declarationAccepted", $("#declarationCheck").is(":checked") ? "true" : "false");
                 $("#firstName, #middleName, #lastName, #fullName, #aadhar, #mobile").prop("disabled", true);
 
                 Swal.fire({
@@ -606,6 +650,7 @@
                 });
             });
         });
+
     });
 
     function loadPrefill() {
