@@ -94,6 +94,34 @@
             color: #14263b;
             margin: 0 0 14px;
         }
+
+        /* Search toolbar */
+.vi-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.vi-card-head h2 { margin: 0; }
+        .vi-search {
+            width: min(320px, 100%);
+            font: inherit;
+            font-size: .9rem;
+            padding: 8px 16px;
+            border: 1px solid #cfdbe8;
+            border-radius: 20px;
+            background: #f8fbfe;
+            color: #14263b;
+        }
+        .vi-search:focus {
+            outline: none;
+            border-color: #0b4f9c;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 79, 156, .12);
+        }
+
         .tbl-wrap {
             overflow-x: auto;
             border: 1px solid #e3ebf3;
@@ -225,7 +253,12 @@
     </div>
 
     <section class="vi-card">
-        <h2>🏅 Sports Scholarship Applications</h2>
+        <div class="vi-card-head">
+            <h2>🏅 Sports Scholarship Applications</h2>
+            <input type="text" id="viSearch" class="vi-search"
+                placeholder="Search by Application No., Name, Sport, Status…">
+        </div>
+
         <div class="tbl-wrap">
             <table class="vi-table">
                 <thead>
@@ -277,16 +310,29 @@
         }[c]));
     }
 
+    function filteredRows() {
+        const q = ($("#viSearch").val() || "").trim().toLowerCase();
+        if (!q) return allRows;
+        return allRows.filter(r => {
+            const hay = [
+                r.appNo, r.fullName, r.sport, r.schemeLevel,
+                r.competition, r.statusName, r.financialYear, r.remark
+            ].filter(Boolean).join(" ").toLowerCase();
+            return hay.includes(q);
+        });
+    }
+
     function renderTable() {
         const body = $("#viBody");
-        const total = allRows.length;
+        const rows = filteredRows();
+        const total = rows.length;
         const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
         if (currentPage > pages) currentPage = pages;
         const start = (currentPage - 1) * PAGE_SIZE;
-        const slice = allRows.slice(start, start + PAGE_SIZE);
+        const slice = rows.slice(start, start + PAGE_SIZE);
 
         if (slice.length === 0) {
-            body.html('<tr><td colspan="9" class="empty">No applications in this tab.</td></tr>');
+            body.html('<tr><td colspan="9" class="empty">No applications found.</td></tr>');
         } else {
             let html = "";
             for (const r of slice) {
@@ -324,6 +370,7 @@
     function loadTab(tab) {
         currentTab = tab;
         currentPage = 1;
+        $("#viSearch").val("");
         $(".vt").removeClass("on");
         $(`.vt[data-tab="${tab}"]`).addClass("on");
         $("#viBody").html('<tr><td colspan="9" class="empty">Loading…</td></tr>');
@@ -356,7 +403,7 @@
     }
 
     $(document).ready(function () {
-        // Auth + role guard (silent redirect)
+        // Auth + role guard
         $.ajax({
             url: "/api/auth/me",
             type: "GET",
@@ -380,6 +427,12 @@
         // Tab switch
         $(document).on("click", ".vt", function () {
             loadTab($(this).data("tab"));
+        });
+
+        // Search
+        $(document).on("input", "#viSearch", function () {
+            currentPage = 1;
+            renderTable();
         });
 
         // Pagination
