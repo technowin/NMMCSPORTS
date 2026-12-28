@@ -113,13 +113,39 @@ public class WorkflowController {
     @ResponseBody
     @PostMapping(value = "/api/application/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, Object> submit(@RequestParam Map<String, String> params,
-                                      @RequestParam Map<String, MultipartFile> files,
-                                      HttpSession session) {
+                                    @RequestParam Map<String, MultipartFile> files,
+                                    HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
+            // 1. Declaration check
+            String declarationAccepted = params.get("declarationAccepted");
+            if (!"true".equalsIgnoreCase(declarationAccepted)) {
+                throw new RuntimeException("कृपया घोषणा मान्य करा.");
+            }
+
+            // 2. Association check
+            String organisingAuthority = params.get("organisingAuthority");
+            String associationName = params.get("associationName");
+            String associationAddress = params.get("associationAddress");
+            String associationContactNo = params.get("associationContactNo");
+            boolean isAssociation = "Association/Organization".equals(organisingAuthority);
+
+            if (isAssociation) {
+                if (associationName == null || associationName.trim().isEmpty()
+                        || associationAddress == null || associationAddress.trim().isEmpty()
+                        || associationContactNo == null || associationContactNo.trim().isEmpty()) {
+                    throw new RuntimeException("कृपया असोसिएशनची माहिती भरा.");
+                }
+                MultipartFile parishisht = files.get("parishishtA");
+                if (parishisht == null || parishisht.isEmpty()) {
+                    throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
+                }
+            }
+
+            // 3. Load or create application form
             ApplicationForm form = appFormRepo.findByUser_Id(userId).orElse(new ApplicationForm());
             form.setUser(user);
             form.setYear(params.get("year"));
@@ -138,23 +164,36 @@ public class WorkflowController {
             form.setAchievementLevel(params.get("achievementLevel"));
             form.setSportType(params.get("sportType"));
             form.setAchievement(params.get("achievement"));
-            form.setOrganisingAuthority(params.get("organisingAuthority"));
+            form.setOrganisingAuthority(organisingAuthority);
             form.setAgeGroup(params.get("ageGroup"));
             form.setTrackSuitSize(params.get("trackSuitSize"));
             form.setBankName(params.get("bankName"));
             form.setIfscCode(params.get("ifscCode"));
             form.setAccountName(params.get("accountName"));
             form.setAccountNo(params.get("accountNo"));
+            form.setConfirmAccountNo(params.get("confirmAccountNo"));
+            form.setAssociationName(isAssociation ? associationName : null);
+            form.setAssociationAddress(isAssociation ? associationAddress : null);
+            form.setAssociationContactNo(isAssociation ? associationContactNo : null);
+            form.setStatusid(1);
+            form.setCreatedby(userId);
+            form.setUpdatedby(userId);
             form.setUpdatedAt(LocalDateTime.now());
             if (form.getCreatedAt() == null) form.setCreatedAt(LocalDateTime.now());
-            appFormRepo.save(form);
+            ApplicationForm savedForm = appFormRepo.save(form);
 
+            // 4. Save files
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
                 MultipartFile file = entry.getValue();
-                if (file != null && !file.isEmpty()) {
-                    validatePdf(file);
-                    saveOrReplaceDocument(user, file, entry.getKey());
-                }
+                if (file == null || file.isEmpty()) continue;
+
+                String fieldName = entry.getKey();
+                // skip non-file keys (params map contains text values too)
+                if (!isExpectedFileField(fieldName)) continue;
+                if ("parishishtA".equals(fieldName) && !isAssociation) continue;
+
+                validatePdf2MB(file);
+                saveOrReplaceDocument(user, savedForm, file, fieldName);
             }
 
             res.put("success", true);
@@ -166,48 +205,61 @@ public class WorkflowController {
         return res;
     }
 
-    private void validatePdf(MultipartFile file) {
+    private boolean isExpectedFileField(String name) {
+        return name.equals("aadharCard") || name.equals("bankPassbook")
+                || name.equals("sportsCertificate") || name.equals("selfDeclaration")
+                || name.equals("parishishtA");
+    }
+
+    private void validatePdf2MB(MultipartFile file) {
         String ct = file.getContentType();
         String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
         if (ct == null || !ct.equalsIgnoreCase("application/pdf") || !name.endsWith(".pdf")) {
             throw new RuntimeException("Only PDF files are allowed.");
         }
-        if (file.getSize() > 5L * 1024 * 1024) {
-            throw new RuntimeException("Max size 5MB allowed.");
+        if (file.getSize() > 2L * 1024 * 1024) {
+            throw new RuntimeException("Max size 2MB allowed.");
         }
     }
 
-    private void saveOrReplaceDocument(User user, MultipartFile file, String fieldName) throws Exception {
+    private void saveOrReplaceDocument(User user, ApplicationForm form, MultipartFile file, String fieldName) throws Exception {
         String docMasterName = switch (fieldName) {
             case "aadharCard" -> "Aadhar Card";
             case "bankPassbook" -> "Bank Passbook";
             case "sportsCertificate" -> "Sports Certificate";
             case "selfDeclaration" -> "Self Declaration (signed)";
+            case "parishishtA" -> "Parishisht \"A\" (for Association / Organization)";
             default -> fieldName;
         };
 
         DocumentMaster master = docMasterRepo.findByDocName(docMasterName)
                 .orElseThrow(() -> new RuntimeException("Document master not found: " + docMasterName));
 
+        // delete previous if re-upload for same application + doc type
         List<DocumentDetails> existing = docDetailRepo.findByUser_Id(user.getId());
         for (DocumentDetails old : existing) {
-            if (old.getDocumentMaster().getId().equals(master.getId())) {
+            if (old.getApplication() != null && old.getApplication().getId().equals(form.getId())
+                    && old.getDocumentMaster().getId().equals(master.getId())) {
                 Path oldPath = Paths.get(uploadBaseDir, old.getFilepath());
                 Files.deleteIfExists(oldPath);
                 docDetailRepo.delete(old);
             }
         }
 
-        Path folder = Paths.get(uploadBaseDir, "NMMCSports", user.getUsername(), master.getDocSubpath());
+        // folder: NMMCSports/<username>/<app_id>/<doc_subpath>/
+        Path folder = Paths.get(uploadBaseDir, "NMMCSports",
+                user.getUsername(), String.valueOf(form.getId()), master.getDocSubpath());
         Files.createDirectories(folder);
         Path target = folder.resolve(file.getOriginalFilename());
         Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
 
         DocumentDetails details = new DocumentDetails();
         details.setFilename(file.getOriginalFilename());
-        details.setFilepath("NMMCSports/" + user.getUsername() + "/" + master.getDocSubpath() + "/" + file.getOriginalFilename());
+        details.setFilepath("NMMCSports/" + user.getUsername() + "/" + form.getId() + "/"
+                + master.getDocSubpath() + "/" + file.getOriginalFilename());
         details.setDocumentMaster(master);
         details.setUser(user);
+        details.setApplication(form);
         details.setCreatedAt(LocalDateTime.now());
         details.setCreatedBy(user.getUsername());
         details.setUpdatedAt(LocalDateTime.now());
