@@ -1,3 +1,70 @@
+async function updateHeaderAuth() {
+    const logoutButton = document.getElementById("logout-button");
+    if (!logoutButton) return;
+
+    const response = await fetch("/api/auth/me");
+    if (!response.ok) {
+        throw new Error(`Failed to check login status: HTTP ${response.status}`);
+    }
+
+    const user = await response.json();
+    const isLoggedIn = user.loggedIn === true;
+    document.querySelectorAll(".header-actions .auth-link").forEach((link) => {
+        link.hidden = isLoggedIn;
+    });
+    logoutButton.hidden = !isLoggedIn;
+    const navigation = document.querySelector(".nav-bar");
+    if (navigation) navigation.hidden = isLoggedIn;
+}
+
+async function logoutFromHeader() {
+    const confirmed = window.Swal
+        ? (await window.Swal.fire({
+            title: "Logout?",
+            text: "Are you sure you want to logout?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Logout",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#0b3d7a"
+        })).isConfirmed
+        : window.confirm("Are you sure you want to logout?");
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch("/api/auth/logout", { method: "POST" });
+        if (!response.ok) {
+            throw new Error(`Logout failed: HTTP ${response.status}`);
+        }
+        const result = await response.json();
+        if (result.success !== true) {
+            throw new Error(result.message || "Logout failed.");
+        }
+
+        if (window.Swal) {
+            await window.Swal.fire({
+                icon: "success",
+                title: "Logged Out",
+                text: "Redirecting to home page...",
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+        window.location.href = "/index.html";
+    } catch (error) {
+        console.error("Could not log out.", error);
+        if (window.Swal) {
+            window.Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Could not logout. Try again."
+            });
+        } else {
+            window.alert("Could not logout. Try again.");
+        }
+    }
+}
+
 document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
 
@@ -5,6 +72,11 @@ document.addEventListener("click", (event) => {
         const isEnglish = document.body.classList.toggle("english");
         document.documentElement.lang = isEnglish ? "en" : "mr";
         document.getElementById("language-toggle").setAttribute("aria-pressed", String(isEnglish));
+    }
+
+    if (event.target.closest("#logout-button")) {
+        void logoutFromHeader();
+        return;
     }
 
     const menuToggle = event.target.closest("#menu-toggle");
@@ -28,6 +100,12 @@ async function loadFragments() {
         }
         host.innerHTML = await response.text();
     }));
+
+    try {
+        await updateHeaderAuth();
+    } catch (error) {
+        console.error("Could not determine the current login state.", error);
+    }
 
     const year = document.getElementById("year");
     if (year) year.textContent = new Date().getFullYear();
