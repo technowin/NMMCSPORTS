@@ -6,18 +6,59 @@
     <title>अर्जदाराची संमती व सूचना</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="/css/layout.css">
     <style>
+        :root {
+            --primary-dark: #062b5b;
+            --primary: #0b3d7a;
+            --primary-light: #1256a3;
+            --accent: #ff8c3a;
+            --border-soft: #dce3ec;
+            --bg-page: #e9eef6;
+        }
         body {
-            background: linear-gradient(135deg, #e8f0fe, #f5f7fa);
-            min-height: 100vh;
-            padding: 40px 20px;
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #212529;
+            position: relative;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(18, 86, 163, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 88% 78%, rgba(255, 140, 58, 0.07) 0%, transparent 42%),
+                linear-gradient(160deg, #f4f7fc 0%, #e9eef6 55%, #e3ebf5 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('/images/logo.png');
+            background-repeat: no-repeat;
+            background-position: center 62%;
+            background-size: 520px;
+            opacity: 0.035;
+            pointer-events: none;
+            z-index: 0;
+            filter: grayscale(100%);
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(11, 61, 122, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(11, 61, 122, 0.035) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
         }
         .instruction-card {
             max-width: 900px;
             margin: auto;
             background: #fff;
             border-radius: 20px;
+            margin-top:2%;
+            margin-bottom:2%;
             padding: 40px;
             box-shadow: 0 20px 50px rgba(6, 43, 91, 0.12);
         }
@@ -62,6 +103,8 @@
 </head>
 <body>
 
+<div data-include="/fragments/header.html"></div>
+
 <div class="instruction-card">
     <h2>अर्जदाराची संमती व सूचना</h2>
     <p class="text-muted">अर्ज पुढे सुरू करण्यापूर्वी खालील सर्व मुद्दे वाचा:</p>
@@ -82,7 +125,8 @@
         <button class="btn-next" id="nextBtn" disabled onclick="window.location.href='/application-form'">पुढे जा</button>
     </div>
 </div>
-
+<div data-include="/fragments/footer.html"></div>
+<script src="/js/layout.js" defer></script>
 <script>
     $(document).ready(function () {
         $.get("/api/content/applicationform", function (data) {

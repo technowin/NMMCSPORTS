@@ -37,6 +37,10 @@ public class DocumentDetails {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "application_id", nullable = true)
+    private ApplicationForm application;
+
     // getters and setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -56,4 +60,6 @@ public class DocumentDetails {
     public void setDocumentMaster(DocumentMaster documentMaster) { this.documentMaster = documentMaster; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public ApplicationForm getApplication() { return application; }
+    public void setApplication(ApplicationForm application) { this.application = application; }
 }
