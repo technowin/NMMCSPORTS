@@ -12,6 +12,7 @@ public interface ApplicationFormRepository extends JpaRepository<ApplicationForm
 
     List<ApplicationForm> findByStatusidOrderByIdDesc(Integer statusid);
     List<ApplicationForm> findAllByOrderByIdDesc();
+    List<ApplicationForm> findByUser_IdOrderByIdDesc(Integer userId);
     List<ApplicationForm> findByFullNameIgnoreCaseOrderByIdDesc(String fullName);
     List<ApplicationForm> findByAadharOrderByIdDesc(String aadhar);
 
