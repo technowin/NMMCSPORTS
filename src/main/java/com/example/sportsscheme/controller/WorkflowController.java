@@ -237,4 +237,18 @@ public class WorkflowController {
                 .body(resource);
     }
     
+// -------------------  VERIFICATION REGION START -------------------------------
+    @LoginRequired
+    @GetMapping("/verifier/dashboard")
+    public String verifierDashboardPage() {
+        return "forward:/Workflow/Verifier/verifier_dashboard.html";
+    }
+
+    @LoginRequired
+    @GetMapping("/verifier/applications")
+    public String verifierApplicationsPage() {
+        return "forward:/Workflow/Verifier/verification_index.html";
+    }
+// -------------------  VERIFICATION REGION END -------------------------------
+
 }
