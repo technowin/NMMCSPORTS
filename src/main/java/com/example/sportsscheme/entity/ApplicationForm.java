@@ -41,7 +41,47 @@ public class ApplicationForm {
     @Column(name = "ifsc_code") private String ifscCode;
     @Column(name = "account_name") private String accountName;
     @Column(name = "account_no") private String accountNo;
+    @Column(name = "app_no", length = 50)
+    private String appNo;
 
+    @Column(columnDefinition = "TEXT")
+    private String remark;
+
+    @Column(name = "statusid")
+    private Integer statusid;
+
+    @Column(name = "association_name", length = 255)
+    private String associationName;
+
+    @Column(name = "association_address", columnDefinition = "TEXT")
+    private String associationAddress;
+
+    @Column(name = "association_contact_no", length = 15)
+    private String associationContactNo;
+
+    @Column(name = "confirm_account_no", length = 30)
+    private String confirmAccountNo;
+
+    @Column(name = "createdby")
+    private Integer createdby;
+
+    @Column(name = "updatedby")
+    private Integer updatedby;
+
+    @Column(name = "l1name", length = 150)
+    private String l1name;
+
+    @Column(name = "l1date")
+    private LocalDateTime l1date;
+
+    @Column(name = "approveddate")
+    private LocalDateTime approveddate;
+
+    @Column(name = "approvedby")
+    private Integer approvedby;
+
+    @Column(name = "disbursaldate")
+    private LocalDateTime disbursaldate;
     @Column(name = "created_at") private LocalDateTime createdAt;
     @Column(name = "updated_at") private LocalDateTime updatedAt;
 
@@ -95,6 +135,47 @@ public class ApplicationForm {
     public void setAccountName(String accountName) { this.accountName = accountName; }
     public String getAccountNo() { return accountNo; }
     public void setAccountNo(String accountNo) { this.accountNo = accountNo; }
+    public String getAppNo() { return appNo; }
+    public void setAppNo(String appNo) { this.appNo = appNo; }
+
+    public String getRemark() { return remark; }
+    public void setRemark(String remark) { this.remark = remark; }
+
+    public Integer getStatusid() { return statusid; }
+    public void setStatusid(Integer statusid) { this.statusid = statusid; }
+
+    public String getAssociationName() { return associationName; }
+    public void setAssociationName(String associationName) { this.associationName = associationName; }
+
+    public String getAssociationAddress() { return associationAddress; }
+    public void setAssociationAddress(String associationAddress) { this.associationAddress = associationAddress; }
+
+    public String getAssociationContactNo() { return associationContactNo; }
+    public void setAssociationContactNo(String associationContactNo) { this.associationContactNo = associationContactNo; }
+
+    public String getConfirmAccountNo() { return confirmAccountNo; }
+    public void setConfirmAccountNo(String confirmAccountNo) { this.confirmAccountNo = confirmAccountNo; }
+
+    public Integer getCreatedby() { return createdby; }
+    public void setCreatedby(Integer createdby) { this.createdby = createdby; }
+
+    public Integer getUpdatedby() { return updatedby; }
+    public void setUpdatedby(Integer updatedby) { this.updatedby = updatedby; }
+
+    public String getL1name() { return l1name; }
+    public void setL1name(String l1name) { this.l1name = l1name; }
+
+    public LocalDateTime getL1date() { return l1date; }
+    public void setL1date(LocalDateTime l1date) { this.l1date = l1date; }
+
+    public LocalDateTime getApproveddate() { return approveddate; }
+    public void setApproveddate(LocalDateTime approveddate) { this.approveddate = approveddate; }
+
+    public Integer getApprovedby() { return approvedby; }
+    public void setApprovedby(Integer approvedby) { this.approvedby = approvedby; }
+
+    public LocalDateTime getDisbursaldate() { return disbursaldate; }
+    public void setDisbursaldate(LocalDateTime disbursaldate) { this.disbursaldate = disbursaldate; }    
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
