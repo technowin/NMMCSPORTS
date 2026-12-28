@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अर्जदाराची संमती व सूचना</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f0fe, #f5f7fa);
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .instruction-card {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(6, 43, 91, 0.12);
+        }
+        h2 {
+            color: #0b3d7a;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .instruction-list li {
+            margin-bottom: 14px;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+        .agree-box {
+            background: #f4f7fb;
+            border: 1.5px solid #dce3ec;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .btn-next {
+            background: linear-gradient(90deg, #062b5b, #0b3d7a);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-weight: 600;
+        }
+        .btn-next:disabled {
+            background: #9aaec4;
+            cursor: not-allowed;
+        }
+        .btn-cancel {
+            background: #e9eef5;
+            color: #0b3d7a;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="instruction-card">
+    <h2>अर्जदाराची संमती व सूचना</h2>
+    <p class="text-muted">अर्ज पुढे सुरू करण्यापूर्वी खालील सर्व मुद्दे वाचा:</p>
+
+    <ol class="instruction-list" id="instructionList"></ol>
+
+    <div class="agree-box">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="agreeCheck" onchange="toggleButton()">
+            <label class="form-check-label fw-semibold" for="agreeCheck">
+                वरील सर्व सूचना वाचल्या असून त्या मला मान्य आहेत.
+            </label>
+        </div>
+    </div>
+
+    <div class="text-end mt-4">
+        <button class="btn-cancel me-2" onclick="window.location.href='/dashboard'">रद्द करा</button>
+        <button class="btn-next" id="nextBtn" disabled onclick="window.location.href='/application-form'">पुढे जा</button>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $.get("/api/content/applicationform", function (data) {
+            let html = "";
+            if (data && data.length > 0) {
+                data.forEach(c => {
+                    html += `<li>${c.contentText}</li>`;
+                });
+            } else {
+                html = "<li>सूचना उपलब्ध नाहीत.</li>";
+            }
+            $("#instructionList").html(html);
+        }).fail(function () {
+            $("#instructionList").html("<li>सूचना लोड करताना त्रुटी आली.</li>");
+        });
+    });
+
+    function toggleButton() {
+        $("#nextBtn").prop("disabled", !$("#agreeCheck").is(":checked"));
+    }
+</script>
+</body>
+</html>

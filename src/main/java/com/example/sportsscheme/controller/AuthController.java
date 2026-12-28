@@ -3,8 +3,12 @@ package com.example.sportsscheme.controller;
 import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,6 +18,9 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserRepository userRepository;
+    private static final String CAPTCHA_CHARS =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public AuthController(AuthService authService, UserRepository userRepository) {
         this.authService = authService;
@@ -27,23 +34,31 @@ public class AuthController {
         return response;
     }
 
-    @PostMapping("/register")
-    public Map<String, Object> register(@RequestBody Map<String, Object> body) {
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, Object> register(
+            @RequestParam("username") String username,
+            @RequestParam("firstName") String firstName,
+            @RequestParam(value = "middleName", required = false) String middleName,
+            @RequestParam("lastName") String lastName,
+            @RequestParam("fullName") String fullName,
+            @RequestParam("benefecieryName") String benefecieryName,
+            @RequestParam("email") String email,
+            @RequestParam("phone") String phone,
+            @RequestParam("aadhar") String aadhar,
+            @RequestParam("password") String password,
+            @RequestParam("roleId") Long roleId,
+            @RequestParam("photo") MultipartFile photo,
+            @RequestParam("signature") MultipartFile signature) {
+
         Map<String, Object> response = new HashMap<>();
         try {
+            validateImage(photo, "Photo");
+            validateImage(signature, "Signature");
+
             User user = authService.register(
-                (String) body.get("username"),
-                (String) body.get("email"),
-                (String) body.get("password"),
-                (String) body.get("fullName"),
-                (String) body.get("firstName"),
-                (String) body.get("middleName"),
-                (String) body.get("lastName"),
-                (String) body.get("phone"),
-                (String) body.get("aadhar"),
-                (String) body.get("beneficiaryName"),
-                body.get("roleId") != null ? Long.valueOf(body.get("roleId").toString()) : 2L
-            );
+                    username, email, password, fullName, firstName, middleName,
+                    lastName, phone, aadhar, benefecieryName, roleId, photo, signature);
+
             response.put("success", true);
             response.put("message", "User registered");
             response.put("userId", user.getId());
@@ -54,19 +69,103 @@ public class AuthController {
         return response;
     }
 
+    private void validateImage(MultipartFile file, String fieldName) {
+        if (file == null || file.isEmpty()) {
+            throw new RuntimeException(fieldName + " file is required.");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !(contentType.equalsIgnoreCase("image/jpeg")
+                || contentType.equalsIgnoreCase("image/jpg")
+                || contentType.equalsIgnoreCase("image/png"))) {
+            throw new RuntimeException(fieldName + ": Only JPG, JPEG, PNG allowed.");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            throw new RuntimeException(fieldName + ": Max size 5MB allowed.");
+        }
+    }
+
+    // ---- SERVER-SIDE CAPTCHA ----
+    @GetMapping("/captcha")
+    public Map<String, Object> getCaptcha(HttpSession session) {
+        String code = generateCaptchaCode();
+        session.setAttribute("captcha", code);
+        Map<String, Object> response = new HashMap<>();
+        response.put("captcha", code);
+        return response;
+    }
+
+    private String generateCaptchaCode() {
+        StringBuilder sb = new StringBuilder(6);
+        for (int i = 0; i < 6; i++) {
+            sb.append(CAPTCHA_CHARS.charAt(RANDOM.nextInt(CAPTCHA_CHARS.length())));
+        }
+        return sb.toString();
+    }
+
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> body) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         try {
+            // 1. Verify captcha from session
+            String sessionCaptcha = (String) session.getAttribute("captcha");
+            String inputCaptcha = body.get("captcha");
+
+            if (sessionCaptcha == null || inputCaptcha == null
+                    || !sessionCaptcha.equals(inputCaptcha.trim())) {
+                response.put("success", false);
+                response.put("message", "Invalid captcha. Please try again.");
+                return response;
+            }
+
+            // Captcha is one-time use
+            session.removeAttribute("captcha");
+
+            // 2. Validate credentials
             User user = authService.login(body.get("username"), body.get("password"));
+
+            session.setAttribute("userId", user.getId());
+            session.setAttribute("username", user.getUsername());
+            session.setAttribute("fullName", user.getFullName());
+            session.setAttribute("roleId", user.getRoleId());
+
             response.put("success", true);
             response.put("message", "Login successful");
             response.put("userId", user.getId());
             response.put("username", user.getUsername());
+            response.put("fullName", user.getFullName());
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
         }
         return response;
     }
+
+    @GetMapping("/me")
+    public Map<String, Object> me(HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        res.put("loggedIn", session.getAttribute("userId") != null);
+        res.put("fullName", session.getAttribute("fullName"));
+        res.put("username", session.getAttribute("username"));
+        res.put("roleId", session.getAttribute("roleId"));
+        return res;
+    }
+
+    @PostMapping("/logout")
+    public Map<String, Object> logout(HttpSession session) {
+        Integer userId = (Integer) session.getAttribute("userId");
+        if (userId != null) {
+            // optional: update users.is_logged_in = 0
+            userRepository.findById(userId).ifPresent(u -> {
+                u.setIsLoggedIn(false);
+                u.setLastActivity(java.time.LocalDateTime.now());
+                userRepository.save(u);
+            });
+        }
+        session.invalidate();
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Logged out successfully");
+        return response;
+    }
+
 }

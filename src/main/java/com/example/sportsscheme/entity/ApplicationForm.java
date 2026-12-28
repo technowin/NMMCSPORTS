@@ -1,0 +1,102 @@
+package com.example.sportsscheme.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "application_form")
+public class ApplicationForm {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    private String year;
+    @Column(name = "first_name") private String firstName;
+    @Column(name = "middle_name") private String middleName;
+    @Column(name = "last_name") private String lastName;
+    @Column(name = "full_name") private String fullName;
+    private String aadhar;
+    private String mobile;
+    private LocalDate dob;
+    private String gender;
+    @Column(columnDefinition = "LONGTEXT") private String address;
+    @Column(name = "ward_no") private String wardNo;
+    @Column(name = "ward_name") private String wardName;
+    @Column(name = "years_in_ward") private Integer yearsInWard;
+
+    @Column(name = "achievement_level") private String achievementLevel;
+    @Column(name = "sport_type") private String sportType;
+    private String achievement;
+    @Column(name = "organising_authority") private String organisingAuthority;
+    @Column(name = "age_group") private String ageGroup;
+    @Column(name = "track_suit_size") private String trackSuitSize;
+
+    @Column(name = "bank_name") private String bankName;
+    @Column(name = "ifsc_code") private String ifscCode;
+    @Column(name = "account_name") private String accountName;
+    @Column(name = "account_no") private String accountNo;
+
+    @Column(name = "created_at") private LocalDateTime createdAt;
+    @Column(name = "updated_at") private LocalDateTime updatedAt;
+
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public String getYear() { return year; }
+    public void setYear(String year) { this.year = year; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getMiddleName() { return middleName; }
+    public void setMiddleName(String middleName) { this.middleName = middleName; }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getAadhar() { return aadhar; }
+    public void setAadhar(String aadhar) { this.aadhar = aadhar; }
+    public String getMobile() { return mobile; }
+    public void setMobile(String mobile) { this.mobile = mobile; }
+    public LocalDate getDob() { return dob; }
+    public void setDob(LocalDate dob) { this.dob = dob; }
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getWardNo() { return wardNo; }
+    public void setWardNo(String wardNo) { this.wardNo = wardNo; }
+    public String getWardName() { return wardName; }
+    public void setWardName(String wardName) { this.wardName = wardName; }
+    public Integer getYearsInWard() { return yearsInWard; }
+    public void setYearsInWard(Integer yearsInWard) { this.yearsInWard = yearsInWard; }
+    public String getAchievementLevel() { return achievementLevel; }
+    public void setAchievementLevel(String achievementLevel) { this.achievementLevel = achievementLevel; }
+    public String getSportType() { return sportType; }
+    public void setSportType(String sportType) { this.sportType = sportType; }
+    public String getAchievement() { return achievement; }
+    public void setAchievement(String achievement) { this.achievement = achievement; }
+    public String getOrganisingAuthority() { return organisingAuthority; }
+    public void setOrganisingAuthority(String organisingAuthority) { this.organisingAuthority = organisingAuthority; }
+    public String getAgeGroup() { return ageGroup; }
+    public void setAgeGroup(String ageGroup) { this.ageGroup = ageGroup; }
+    public String getTrackSuitSize() { return trackSuitSize; }
+    public void setTrackSuitSize(String trackSuitSize) { this.trackSuitSize = trackSuitSize; }
+    public String getBankName() { return bankName; }
+    public void setBankName(String bankName) { this.bankName = bankName; }
+    public String getIfscCode() { return ifscCode; }
+    public void setIfscCode(String ifscCode) { this.ifscCode = ifscCode; }
+    public String getAccountName() { return accountName; }
+    public void setAccountName(String accountName) { this.accountName = accountName; }
+    public String getAccountNo() { return accountNo; }
+    public void setAccountNo(String accountNo) { this.accountNo = accountNo; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+}
