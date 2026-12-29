@@ -499,15 +499,17 @@
                 $("#countVerified").text(res.counts.verified);
                 $("#countPending").text(res.counts.submitted);
 
-                // hide "new application" if already submitted
-                if (res.counts.total > 0) {
+                // Disable "new application" only if a submitted (status 1) application exists
+                const rows = res.rows || [];
+                const hasSubmitted = rows.some(r => r.statusId === 1);
+                if (hasSubmitted) {
                     $("#newAppBtn").addClass("disabled").attr("title", "तुम्ही आधीच अर्ज सबमिट केला आहे");
                 } else {
                     $("#newAppBtn").removeClass("disabled").removeAttr("title");
                 }
 
-                // sent-back banner: find a sent back row
-                const sentBackRow = (res.rows || []).find(r => r.statusId === 2);
+                // Sent-back banner
+                const sentBackRow = rows.find(r => r.statusId === 2);
                 if (sentBackRow) {
                     $("#sentBackBanner").removeClass("d-none");
                     $("#sentBackAppNo").text(sentBackRow.appNo || "—");
@@ -516,7 +518,7 @@
                     $("#sentBackBanner").addClass("d-none");
                 }
 
-                renderTable(res.rows);
+                renderTable(rows);
                 renderPagination(res.page, res.totalPages, res.total);
             },
             error: function () {
@@ -535,6 +537,7 @@
         rows.forEach((r, idx) => {
             const rowIndex = (currentPage - 1) * limit + idx + 1;
             const statusId = r.statusId;
+
             let statusClass = "status-badge";
             if (statusId === 2) statusClass += " orange";
             if (statusId === 1 || statusId === 4) statusClass += " green";
@@ -544,10 +547,22 @@
                 ? `<div class="remark-box">${escapeHtml(r.remark)}</div>`
                 : `—`;
 
+            let actionBtn = "";
+            if (statusId === 11) {
+                // Draft → continue editing
+                actionBtn = `<button class="btn btn-view" onclick="window.location.href='/application-form'">
+                    <i class="bi bi-pencil-square"></i> फॉर्म भरा
+                </button>`;
+            } else {
+                actionBtn = `<button class="btn btn-view" onclick="window.location.href='/application/view'">
+                    <i class="bi bi-file-earmark-text"></i> फॉर्म पहा
+                </button>`;
+            }
+
             const correctionBtn = statusId === 2
-                ? `<button class="btn-correction-sm mt-1" onclick="window.location.href='/application'">
-                        <i class="bi bi-pencil"></i> सुधारणा
-                   </button>`
+                ? `<button class="btn-correction-sm mt-1" onclick="window.location.href='/application-form'">
+                    <i class="bi bi-pencil"></i> सुधारणा
+                </button>`
                 : "";
 
             html += `
@@ -561,12 +576,7 @@
                     <td><span class="${statusClass}">${escapeHtml(r.statusName || '—')}</span></td>
                     <td>${remarkHtml}</td>
                     <td>${escapeHtml(r.year || '—')}</td>
-                    <td>
-                        <button class="btn btn-view" onclick="viewApplication(${r.id})">
-                            <i class="bi bi-file-earmark-text"></i> फॉर्म पहा
-                        </button>
-                        ${correctionBtn}
-                    </td>
+                    <td>${actionBtn}${correctionBtn}</td>
                 </tr>
             `;
         });

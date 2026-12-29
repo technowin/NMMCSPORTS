@@ -238,7 +238,7 @@
         </div>
 
         <div class="col-lg-9">
-            <form id="applicationForm" enctype="multipart/form-data">
+            <form id="applicationForm" enctype="multipart/form-data" novalidate>
                 <!-- PERSONAL -->
                 <div class="section-card">
                     <div class="section-head"><i class="bi bi-person-vcard"></i> वैयक्तिक माहिती</div>
@@ -459,9 +459,14 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-submit w-100">
-                    <i class="bi bi-send-check me-1"></i> अर्ज सबमिट करा
-                </button>
+                <div class="d-flex gap-3 mt-2">
+                    <button type="button" id="saveDraftBtn" class="btn btn-outline-secondary w-50 py-2">
+                        <i class="bi bi-save me-1"></i> ड्राफ्ट सेव्ह करा
+                    </button>
+                    <button type="submit" id="submitBtn" class="btn btn-submit w-50">
+                        <i class="bi bi-send-check me-1"></i> Submit (View)
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -555,7 +560,12 @@
                 if (field.type === "checkbox") {
                     if (!field.checked) { firstInvalid = field; break; }
                 } else if (field.type === "file") {
-                    if (!field.files || field.files.length === 0) { firstInvalid = field; break; }
+                    const previewId = "preview-" + field.id;
+                    const hasExisting = !$("#" + previewId).hasClass("d-none") && $("#" + previewId).text().trim() !== "";
+                    if ((!field.files || field.files.length === 0) && !hasExisting) {
+                        firstInvalid = field;
+                        break;
+                    }
                 } else {
                     if (!field.value || field.value.trim() === "") { firstInvalid = field; break; }
                 }
@@ -638,8 +648,8 @@
                     contentType: false,
                     success: function (res) {
                         if (res.success) {
-                            Swal.fire("यशस्वी!", "अर्ज सबमिट झाला.", "success")
-                                .then(() => window.location.href = "/dashboard");
+                            Swal.fire("यशस्वी!", "अर्ज सेव्ह झाला. पुढे पहा.", "success")
+                                .then(() => window.location.href = "/application/view");
                         } else {
                             Swal.fire("त्रुटी", res.message || "काहीतरी चूक झाली.", "error");
                         }
@@ -662,12 +672,67 @@
             $("#aadhar").val(data.aadhar || "");
             $("#mobile").val(data.mobile || "");
 
-            if (data.photoPath) {
-                $("#profilePhoto").attr("src", "/api/files/" + data.photoPath);
+            if (data.photoPath) $("#profilePhoto").attr("src", "/api/files/" + data.photoPath);
+            if (data.signaturePath) $("#signatureImg").attr("src", "/api/files/" + data.signaturePath);
+
+            if (data.draft && (data.draft.statusid === 1 || data.draft.statusid === 4)) {
+                Swal.fire("माहिती", "हा अर्ज आधीच सबमिट झाला आहे. बदल करता येणार नाहीत.", "info")
+                    .then(() => window.location.href = "/application/view");
+                return;
             }
-            if (data.signaturePath) {
-                $("#signatureImg").attr("src", "/api/files/" + data.signaturePath);
+
+            if (data.draft) {
+                const d = data.draft;
+                $("#year").val(d.year || "");
+                $("input[name='dob']").val(d.dob || "");
+                $("#gender").val(d.gender || "");
+                $("textarea[name='address']").val(d.address || "");
+                $("input[name='wardNo']").val(d.wardNo || "");
+                $("#wardName").val(d.wardName || "");
+                $("input[name='yearsInWard']").val(d.yearsInWard || "");
+                $("#achievementLevel").val(d.achievementLevel || "");
+                $("#sportType").val(d.sportType || "");
+                if (d.achievementLevel) $("#achievementLevel").trigger("change");
+                $("#achievement").val(d.achievement || "");
+                $("#organisingAuthority").val(d.organisingAuthority || "");
+                $("#ageGroup").val(d.ageGroup || "");
+                $("#trackSuitSize").val(d.trackSuitSize || "");
+                $("#bankName").val(d.bankName || "");
+                $("input[name='ifscCode']").val(d.ifscCode || "");
+                $("input[name='accountName']").val(d.accountName || "");
+                $("#accountNo").val(d.accountNo || "");
+                $("#accountNoConfirm").val(d.confirmAccountNo || "");
+                if (d.organisingAuthority === "Association/Organization") {
+                    $("#organisingAuthority").trigger("change");
+                    $("#associationName").val(d.associationName || "");
+                    $("#associationAddress").val(d.associationAddress || "");
+                    $("#associationContactNo").val(d.associationContactNo || "");
+                }
+                $("#declarationCheck").prop("checked", !!d.declarationAccepted);
             }
+            
+            if (data.documents && data.documents.length > 0) {
+                data.documents.forEach(function (doc) {
+                    let inputId = null;
+                    if (doc.docName === "Aadhar Card") inputId = "aadharCard";
+                    else if (doc.docName === "Bank Passbook") inputId = "bankPassbook";
+                    else if (doc.docName === "Sports Certificate") inputId = "sportsCertificate";
+                    else if (doc.docName === "Self Declaration (signed)") inputId = "selfDeclaration";
+                    else if (doc.docName === 'Parishisht "A" (for Association / Organization)') inputId = "parishishtA";
+
+                    if (inputId) {
+                        const previewEl = $("#preview-" + inputId);
+                        previewEl.removeClass("d-none").html(
+                            `<span>${doc.filename}</span>
+                            <a class="view-btn" href="/api/files/${encodeURI(doc.filepath)}" target="_blank" title="View">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>`
+                        );
+                        $("#" + inputId).prop("required", false);
+                    }
+                });
+            }
+
         });
     }
 
@@ -679,48 +744,63 @@
         $("#achievement").html(html);
     }
 
-    function loadDropdowns() {
-        const map = {
-            year: "Year",
-            gender: "Gender",
-            wardName: "Ward Name",
-            achievementLevel: "Achievement Level",
-            sportType: "Game",
-            achievement: "Achievement Position",
-            organisingAuthority: "Organizing Authority",
-            ageGroup: "Age Group",
-            trackSuitSize: "Track Suite Size",
-            bankName: "Bank"
-        };
-
-        let attempts = 0;
-        const maxAttempts = 40;
-        const tryLoad = function () {
-            attempts++;
-            if ($("#year").length === 0) {
-                if (attempts < maxAttempts) setTimeout(tryLoad, 100);
-                return;
-            }
-            Object.keys(map).forEach(function (id) {
-                if ($("#" + id).length === 0) return;
-                $.get("/api/params", { name: map[id] }, function (data) {
-                    const el = $("#" + id);
-                    if (el.length === 0) return;
-                    let html = '<option value="">निवडा</option>';
-                    data.forEach(function (p) {
-                        html += `<option value="${p.parameterValue}">${p.parameterValue}</option>`;
-                    });
-                    el.html(html);
-                });
+    function loadDropdowns(cb) {
+        const map = { year: "Year", gender: "Gender", wardName: "Ward Name", achievementLevel: "Achievement Level",
+                    sportType: "Game", achievement: "Achievement Position",
+                    organisingAuthority: "Organizing Authority", ageGroup: "Age Group",
+                    trackSuitSize: "Track Suite Size", bankName: "Bank" };
+        let pending = Object.keys(map).length;
+        Object.keys(map).forEach(function (id) {
+            if ($("#" + id).length === 0) { pending--; if (pending === 0 && cb) cb(); return; }
+            $.get("/api/params", { name: map[id] }, function (data) {
+                let html = '<option value="">निवडा</option>';
+                data.forEach(p => html += `<option value="${p.parameterValue}">${p.parameterValue}</option>`);
+                $("#" + id).html(html);
+                pending--;
+                if (pending === 0 && cb) cb();
             });
-        };
-        tryLoad();
+        });
     }
 
     $(window).on("load", function () {
-        loadPrefill();
-        loadDropdowns();
+        loadDropdowns(function () {
+            loadPrefill();
+        });
     });
+
+    $("#saveDraftBtn").on("click", function () {
+        // validate only the basics needed for draft? For draft, no strict required validation needed
+        $("#firstName, #middleName, #lastName, #fullName, #aadhar, #mobile").prop("disabled", false);
+        let formData = new FormData(document.getElementById("applicationForm"));
+        formData.append("declarationAccepted", $("#declarationCheck").is(":checked") ? "true" : "false");
+        $("#firstName, #middleName, #lastName, #fullName, #aadhar, #mobile").prop("disabled", true);
+
+        Swal.fire({
+            title: 'ड्राफ्ट सेव्ह करत आहे...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        $.ajax({
+            url: "/api/application/save-draft",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res.success) {
+                    Swal.fire("यशस्वी!", "ड्राफ्ट सेव्ह झाला.", "success")
+                        .then(() => window.location.href = "/dashboard");
+                } else {
+                    Swal.fire("त्रुटी", res.message || "ड्राफ्ट सेव्ह अयशस्वी.", "error");
+                }
+            },
+            error: function () {
+                Swal.fire("त्रुटी", "सर्व्हर त्रुटी.", "error");
+            }
+        });
+    });
+
 </script>
 </body>
 </html>

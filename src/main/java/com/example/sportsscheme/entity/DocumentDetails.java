@@ -32,6 +32,12 @@ public class DocumentDetails {
     @Column(name = "updated_by")
     private String updatedBy;
 
+    @Column(name = "username", length = 150)
+    private String username;
+
+    @Column(name = "year", length = 50)
+    private String year;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doc_id", nullable = false)
     private DocumentMaster documentMaster;
@@ -67,4 +73,8 @@ public class DocumentDetails {
     public void setUser(User user) { this.user = user; }
     public ApplicationForm getApplication() { return application; }
     public void setApplication(ApplicationForm application) { this.application = application; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getYear() { return year; }
+    public void setYear(String year) { this.year = year; }
 }
