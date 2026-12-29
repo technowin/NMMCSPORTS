@@ -101,6 +101,11 @@ document.addEventListener("click", (event) => {
         document.getElementById("language-toggle").setAttribute("aria-pressed", String(isEnglish));
     }
 
+    if (event.target.closest("#back-to-top")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+    }
+
     if (event.target.closest("#logout-button")) {
         void logoutFromHeader();
         return;
