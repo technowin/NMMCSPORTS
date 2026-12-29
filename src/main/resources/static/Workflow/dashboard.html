@@ -34,7 +34,7 @@
             content: "";
             position: fixed;
             inset: 0;
-            background-image: url('/images/logo.png');
+            background-image: url('/images/download.png');
             background-repeat: no-repeat;
             background-position: center 62%;
             background-size: 520px;
@@ -54,7 +54,13 @@
             pointer-events: none;
             z-index: 0;
         }
-        .dash-wrap { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+        .dash-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
 
         /* Top header card */
         .dash-header {
@@ -69,16 +75,7 @@
             flex-wrap: wrap;
             box-shadow: 0 14px 34px rgba(6, 43, 91, 0.25);
         }
-        .dash-header .left {
-            display: flex; align-items: center; gap: 14px;
-        }
-        .avatar-circle {
-            width: 54px; height: 54px; border-radius: 50%;
-            background: #fff; color: var(--primary);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 1.4rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-        }
+        .dash-header .left { min-width: 0; }
         .dash-header h4 { margin: 0; font-weight: 700; font-size: 1.35rem; }
         .dash-header .badges { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
         .dash-header .badge-soft {
@@ -296,17 +293,17 @@
         .dashboard-profile {
             position: relative;
             display: grid;
-            width: 160px;
-            height: 160px;
+            width: 120px;
+            height: 120px;
             place-items: center;
             overflow: hidden;
-            margin: 18px auto 24px;
+            margin: 12px 0;
             border: 4px solid #fff;
             border-radius: 50%;
             background: #0b3d7a;
             box-shadow: 0 8px 24px rgba(6, 43, 91, .2);
         }
-        .dashboard-profile-placeholder { width: 90px; height: 90px; fill: #fff; }
+        .dashboard-profile-placeholder { width: 66px; height: 66px; fill: #fff; }
         .dashboard-profile-photo {
             position: absolute;
             inset: 0;
@@ -315,10 +312,10 @@
             object-fit: cover;
         }
         .dashboard-profile-photo[hidden] { display: none; }
-        .dashboard-actions { margin-top: 24px; }
         @media (max-width: 576px) {
-            .dashboard-main { width: calc(100% - 28px); padding: 22px 0; }
-            .dashboard-card { padding: 28px 18px; }
+            .dashboard-profile { width: 96px; height: 96px; }
+            .dashboard-profile-placeholder { width: 54px; height: 54px; }
+            .dash-header h4 { font-size: 1.15rem; }
         }
     </style>
 </head>
@@ -331,9 +328,15 @@
     <!-- Top header -->
     <div class="dash-header">
         <div class="left">
-            <div class="avatar-circle" id="avatarLetter">U</div>
-            <div>
+            <div class="profile-summary">
                 <h4>नमस्कार, <span id="userFirstName">वापरकर्ता</span> 👋</h4>
+                <div class="dashboard-profile" id="dashboard-profile" role="img" aria-label="Profile picture">
+                    <svg class="dashboard-profile-placeholder" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21a8 8 0 0 1 16 0H4z"/>
+                    </svg>
+                    <img class="dashboard-profile-photo" id="dashboard-profile-photo" alt="" hidden>
+                </div>
                 <div class="badges">
                     <span class="badge-soft"><i class="bi bi-person"></i> <span id="userFullName">User</span></span>
                     <span class="badge-soft"><i class="bi bi-person-vcard"></i> Aadhar ID: <span id="userAadhar">—</span></span>
@@ -390,7 +393,7 @@
     <div class="sentback-banner d-none" id="sentBackBanner">
         <div>
             <div class="title">
-                सुधारणेसाठी अर्ज: हंकी <span class="app-no-pill" id="sentBackAppNo">—</span>
+                सुधारणेसाठी अर्ज: <span class="app-no-pill" id="sentBackAppNo">—</span>
             </div>
             <p class="reason" id="sentBackReason">—</p>
         </div>
@@ -430,19 +433,6 @@
         <div class="pagination-row">
             <div class="info" id="pageInfo">—</div>
             <div class="pages" id="pageButtons"></div>
-        <p class="mt-3 fs-4">Hello <span class="welcome-name" id="userName">User</span>,</p>
-        <div class="dashboard-profile" id="dashboard-profile" role="img" aria-label="Profile picture">
-            <svg class="dashboard-profile-placeholder" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-                <circle cx="12" cy="8" r="4"/>
-                <path d="M4 21a8 8 0 0 1 16 0H4z"/>
-            </svg>
-            <img class="dashboard-profile-photo" id="dashboard-profile-photo" alt="" hidden>
-        </div>
-        <p class="text-muted">You are logged in successfully.</p>
-        <div class="dashboard-actions">
-            <a href="/application" class="btn btn-primary btn-lg">
-                <i class="bi bi-pencil-square"></i> अर्ज भरा / Fill Form
-            </a>
         </div>
     </div>
 </div>
@@ -469,7 +459,20 @@
             const fullName = data.fullName || data.username || "User";
             $("#userFullName").text(fullName);
             $("#userFirstName").text((fullName.split(" ")[0] || fullName));
-            $("#avatarLetter").text(fullName.trim().charAt(0).toUpperCase());
+            const profile = document.getElementById("dashboard-profile");
+            const photo = document.getElementById("dashboard-profile-photo");
+            profile.setAttribute(
+                "aria-label",
+                data.fullName ? `${data.fullName}'s profile picture` : "Profile picture"
+            );
+            if (typeof data.photoPath === "string" && data.photoPath) {
+                const encodedPath = data.photoPath.split("/").map(encodeURIComponent).join("/");
+                photo.src = `/api/files/${encodedPath}`;
+                photo.hidden = false;
+                photo.onerror = () => {
+                    photo.hidden = true;
+                };
+            }
 
             // Optionally prefill aadhar from /api/application/prefill
             $.get("/api/application/prefill", function (p) {
@@ -511,34 +514,16 @@
                     $("#sentBackReason").text(sentBackRow.remark || "कृपया सुधारणा करा आणि पुन्हा सबमिट करा.");
                 } else {
                     $("#sentBackBanner").addClass("d-none");
-                    $("#userName").text(data.fullName || data.username);
-                    const profile = document.getElementById("dashboard-profile");
-                    const photo = document.getElementById("dashboard-profile-photo");
-                    profile.setAttribute(
-                        "aria-label",
-                        data.fullName ? `${data.fullName}'s profile picture` : "Profile picture"
-                    );
-                    if (typeof data.photoPath === "string" && data.photoPath) {
-                        const encodedPath = data.photoPath.split("/").map(encodeURIComponent).join("/");
-                        photo.src = `/api/files/${encodedPath}`;
-                        photo.hidden = false;
-                        photo.onerror = () => {
-                            photo.hidden = true;
-                        };
-                    }
-                }
                 }
 
                 renderTable(res.rows);
                 renderPagination(res.page, res.totalPages, res.total);
-            }
+            },
             error: function () {
                 Swal.fire("त्रुटी", "अर्ज लोड करताना त्रुटी आली.", "error");
             }
         });
-
-
-    });
+    }
 
     function renderTable(rows) {
         const tbody = $("#appTableBody");
