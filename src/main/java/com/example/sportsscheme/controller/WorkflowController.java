@@ -763,6 +763,12 @@ public class WorkflowController {
         return out;
     }    
 
+    @LoginRequired
+    @GetMapping("/verifier/view/{id}")
+    public String verifierViewPage(@PathVariable Integer id) {
+        return "forward:/Workflow/Verifier/verification_view.html";
+    }
+
 // -------------------  VERIFICATION REGION END -------------------------------
 
 }
