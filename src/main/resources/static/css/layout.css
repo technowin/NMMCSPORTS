@@ -78,7 +78,49 @@ body.english .en { display: inline; }
 }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .header-actions .auth-link[hidden],
-.header-actions #logout-button[hidden] { display: none; }
+.header-actions #logout-button[hidden],
+.header-actions .header-username[hidden] { display: none; }
+.header-actions .header-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.header-actions .header-username {
+    max-width: 130px;
+    overflow: hidden;
+    color: var(--navy);
+    font-size: .9rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.header-actions .profile-avatar {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--navy);
+    display: grid;
+    flex: 0 0 64px;
+    place-items: center;
+    overflow: hidden;
+}
+.header-actions .profile-placeholder {
+    width: 40px;
+    height: 40px;
+    fill: #fff;
+}
+.header-actions .profile-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.header-actions .profile-avatar[hidden],
+.header-actions .profile-photo[hidden] { display: none; }
 .button {
     display: inline-flex;
     min-height: 42px;
@@ -99,6 +141,13 @@ body.english .en { display: inline; }
 .button-orange:hover { background: #ffad5d; }
 .button-outline { border-color: #b8cce0; background: #fff; color: var(--navy); }
 .button-outline:hover { background: var(--blue-light); }
+.icon-button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 9px;
+}
+.icon-button svg { width: 22px; height: 22px; fill: currentColor; }
 .language-button {
     min-height: 40px;
     padding: 7px 12px;
@@ -160,6 +209,13 @@ body.english .en { display: inline; }
     .brand-copy small { display: none; }
     .header-actions { gap: 6px; }
     .header-actions .auth-link { display: none; }
+    .header-actions .header-username { max-width: 76px; font-size: .75rem; }
+    .header-actions .profile-avatar {
+        width: 50px;
+        height: 50px;
+        flex-basis: 50px;
+    }
+    .header-actions .profile-placeholder { width: 32px; height: 32px; }
     .language-button { min-height: 36px; padding: 5px 9px; font-size: .85rem; }
     .nav-inner { position: relative; min-height: 48px; justify-content: flex-end; }
     .menu-button { display: inline-flex; align-items: center; gap: 7px; }

@@ -37,6 +37,28 @@
         .dashboard-heading {
             margin-bottom: 16px;
         }
+        .dashboard-profile {
+            position: relative;
+            display: grid;
+            width: 160px;
+            height: 160px;
+            place-items: center;
+            overflow: hidden;
+            margin: 18px auto 24px;
+            border: 4px solid #fff;
+            border-radius: 50%;
+            background: #0b3d7a;
+            box-shadow: 0 8px 24px rgba(6, 43, 91, .2);
+        }
+        .dashboard-profile-placeholder { width: 90px; height: 90px; fill: #fff; }
+        .dashboard-profile-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .dashboard-profile-photo[hidden] { display: none; }
         .dashboard-actions { margin-top: 24px; }
         @media (max-width: 576px) {
             .dashboard-main { width: calc(100% - 28px); padding: 22px 0; }
@@ -53,6 +75,13 @@
             <h1 class="dashboard-title">Welcome to Dashboard</h1>
         </div>
         <p class="mt-3 fs-4">Hello <span class="welcome-name" id="userName">User</span>,</p>
+        <div class="dashboard-profile" id="dashboard-profile" role="img" aria-label="Profile picture">
+            <svg class="dashboard-profile-placeholder" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0H4z"/>
+            </svg>
+            <img class="dashboard-profile-photo" id="dashboard-profile-photo" alt="" hidden>
+        </div>
         <p class="text-muted">You are logged in successfully.</p>
         <div class="dashboard-actions">
             <a href="/application" class="btn btn-primary btn-lg">
@@ -76,6 +105,20 @@
                     window.location.href = "/login";
                 } else {
                     $("#userName").text(data.fullName || data.username);
+                    const profile = document.getElementById("dashboard-profile");
+                    const photo = document.getElementById("dashboard-profile-photo");
+                    profile.setAttribute(
+                        "aria-label",
+                        data.fullName ? `${data.fullName}'s profile picture` : "Profile picture"
+                    );
+                    if (typeof data.photoPath === "string" && data.photoPath) {
+                        const encodedPath = data.photoPath.split("/").map(encodeURIComponent).join("/");
+                        photo.src = `/api/files/${encodedPath}`;
+                        photo.hidden = false;
+                        photo.onerror = () => {
+                            photo.hidden = true;
+                        };
+                    }
                 }
             }
         });
