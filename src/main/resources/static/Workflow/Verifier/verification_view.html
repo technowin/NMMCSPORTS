@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Application - NMMC Sports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/layout.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        .vv-main { width: min(1400px, calc(100% - 40px)); flex: 1; margin: 0 auto; padding: 20px 0 40px; }
+
+        .vv-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .vv-head h1 { font-size: 1.55rem; font-weight: 800; color: #0b3d7a; margin: 0; }
+        .vv-head .appno {
+            font-weight: 700; color: #0b3d7a; background: #eaf1f8;
+            padding: 6px 14px; border-radius: 20px; font-size: .9rem;
+        }
+
+        /* Two-column layout */
+        .vv-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 992px) {
+            .vv-layout { grid-template-columns: 1fr; }
+            .vv-left { position: static; max-height: none; overflow: visible; }
+        }
+        .vv-left {
+            position: sticky; top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto; padding-right: 4px;
+        }
+        .vv-right { min-width: 0; }
+
+        .vv-card {
+            background: #fff; border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(6, 43, 91, .10);
+            padding: 20px; margin-bottom: 16px;
+        }
+        .vv-card:last-child { margin-bottom: 0; }
+        .vv-card h2 {
+            font-size: 1.02rem; font-weight: 700; color: #14263b;
+            margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .vv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 11px;
+        }
+        .vv-field {
+            display: flex; flex-direction: column; gap: 4px;
+            font-size: .76rem; font-weight: 700; color: #64788c;
+        }
+        .vv-field span:last-child {
+            background: #f4f7fb; color: #14263b;
+            border: 1px solid #e3ebf3; border-radius: 9px;
+            padding: 8px 11px; font-size: .9rem; font-weight: 500;
+            min-height: 36px; overflow-wrap: anywhere;
+        }
+
+        /* Overview: year on left, photo + signature on right */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .top-right {
+            display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap;
+        }
+        @media (max-width: 576px) {
+            .top-grid { grid-template-columns: 1fr; }
+            .top-right { justify-content: flex-start; }
+        }
+        .img-box { width: 170px; }
+        .img-box img {
+            width: 100%; max-height: 150px; object-fit: contain;
+            border: 2px solid #dce3ec; border-radius: 12px;
+            background: #fbfdff; padding: 4px;
+        }
+        .img-missing {
+            display: flex; align-items: center; justify-content: center;
+            height: 130px; border: 2px dashed #dce3ec; border-radius: 12px;
+            color: #8b98a8; font-size: .8rem; background: #fbfdff;
+        }
+
+        /* Documents */
+        .doc-table { width: 100%; border-collapse: collapse; }
+        .doc-table th {
+            background: #eaf1f8; color: #33506d; text-align: left;
+            padding: 10px 12px; font-size: .7rem; text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+        .doc-table td {
+            padding: 10px 12px; border-bottom: 1px solid #eef3f8;
+            vertical-align: middle;
+        }
+        .doc-table td.doc-name { font-weight: 600; color: #14263b; }
+        .doc-table td.doc-check { text-align: center; width: 90px; }
+
+        .btn-view {
+            display: inline-flex; align-items: center; gap: 6px;
+            font: inherit; font-weight: 600; font-size: .78rem;
+            padding: 6px 12px; border: 1px solid #cfdbe8;
+            border-radius: 8px; background: #f8fbfe; color: #33506d;
+            cursor: pointer; text-decoration: none; white-space: nowrap;
+        }
+        .btn-view:hover { background: #eaf1f8; color: #0b3d7a; }
+
+        /* Remark (read-only) */
+        .remark-ro {
+            background: #f4f7fb;
+            border: 1px solid #e3ebf3;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: .9rem;
+            color: #14263b;
+            min-height: 70px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .remark-ro.empty-remark { color: #8b98a8; }
+
+        /* Buttons */
+        .vv-actions {
+            display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .vv-btn {
+            font: inherit; font-weight: 700; font-size: .88rem;
+            padding: 10px 18px; border: 0; border-radius: 11px;
+            color: #fff; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 7px; transition: transform .12s;
+        }
+        .vv-btn:hover { transform: translateY(-1px); }
+        .vv-btn.history  { background: #fff; color: #0b3d7a; border: 1.5px solid #cfdbe8; }
+        .vv-btn.history:hover  { background: #eaf1f8; }
+        .vv-btn.back     { background: #0b3d7a; }
+        .vv-btn.back:hover { background: #062b5b; }
+
+        /* Floating draggable PDF window */
+        .pdf-float {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(900px, 92vw);
+            height: min(78vh, 760px);
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 24px 70px rgba(0,0,0,.4);
+            display: none; flex-direction: column;
+            overflow: hidden; z-index: 120;
+        }
+        .pdf-float.on { display: flex; }
+        .pdf-float-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 16px; background: #0b3d7a; color: #fff;
+            font-weight: 700; font-size: .92rem;
+            cursor: move; user-select: none; flex: none;
+        }
+        .pdf-float-head .pdf-grip {
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .pdf-float-head button {
+            font: inherit; background: rgba(255,255,255,.15);
+            border: 0; color: #fff; border-radius: 8px;
+            padding: 5px 12px; cursor: pointer;
+        }
+        .pdf-float-body { flex: 1; background: #eef3f8; }
+        .pdf-float-body iframe { width: 100%; height: 100%; border: 0; }
+
+        /* History modal */
+        .hist-ov {
+            position: fixed; inset: 0; background: rgba(10,25,45,.6);
+            display: none; align-items: center; justify-content: center;
+            z-index: 130; padding: 20px;
+        }
+        .hist-ov.on { display: flex; }
+        .hist-md {
+            background: #fff; border-radius: 16px;
+            width: min(1150px, 100%); max-height: 88vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.35);
+        }
+        .hist-md-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px; background: #0b3d7a; color: #fff;
+            font-weight: 700; font-size: 1.02rem;
+        }
+        .hist-md-head button {
+            font: inherit; background: rgba(255,255,255,.15);
+            border: 0; color: #fff; border-radius: 8px;
+            padding: 5px 12px; cursor: pointer;
+        }
+        .hist-md-body { padding: 16px 20px 20px; overflow-y: auto; }
+        .hist-section { margin-bottom: 24px; }
+        .hist-section:last-child { margin-bottom: 0; }
+        .hist-section h3 { font-size: .98rem; font-weight: 700; color: #14263b; margin: 0 0 4px; }
+        .hist-section .sub { font-size: .8rem; color: #64788c; margin-bottom: 10px; }
+        .hist-table-wrap { overflow-x: auto; border: 1px solid #e3ebf3; border-radius: 10px; }
+        .hist-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .hist-table th {
+            background: #eaf1f8; color: #33506d; text-align: left;
+            padding: 9px 12px; font-size: .68rem; text-transform: uppercase;
+            letter-spacing: .4px; white-space: nowrap;
+        }
+        .hist-table td { padding: 9px 12px; border-bottom: 1px solid #eef3f8; white-space: nowrap; }
+        .hist-table tr:last-child td { border-bottom: 0; }
+        .hist-table tr.current td { background: #fff8e6; font-weight: 600; }
+        .hist-badge {
+            display: inline-block; padding: 1px 9px; border-radius: 20px;
+            background: #0b3d7a; color: #fff; font-size: .68rem;
+            font-weight: 700; margin-left: 6px;
+        }
+
+        .empty { text-align: center; color: #64788c; padding: 24px; }
+    </style>
+</head>
+<body>
+
+<div data-include="/fragments/header.html"></div>
+
+<main class="vv-main">
+    <div class="vv-head">
+        <h1>👁 View Application</h1>
+        <span class="appno" id="appNo">—</span>
+    </div>
+
+    <div class="vv-layout">
+
+        <!-- LEFT: details -->
+        <div class="vv-left">
+
+            <section class="vv-card">
+                <h2><i class="bi bi-calendar-event"></i> Application Overview</h2>
+                <div class="top-grid">
+                    <div class="vv-field">
+                        <span>Financial Year</span>
+                        <span id="fYear">—</span>
+                    </div>
+                    <div class="top-right">
+                        <div class="img-box" id="photoWrap">
+                            <div class="img-missing">No photo</div>
+                        </div>
+                        <div class="img-box" id="signWrap">
+                            <div class="img-missing">No signature</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="vv-card">
+                <h2><i class="bi bi-person-vcard"></i> Personal Details</h2>
+                <div class="vv-grid" id="personalGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+            </section>
+
+            <section class="vv-card">
+                <h2><i class="bi bi-trophy"></i> Sport Details</h2>
+                <div class="vv-grid" id="sportsGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+                <div id="associationWrap" style="display:none">
+                    <h5 class="mt-4 mb-2" style="font-size:.92rem;color:#0b3d7a;">Association</h5>
+                    <div class="vv-grid" id="associationGrid"></div>
+                </div>
+            </section>
+
+            <section class="vv-card">
+                <h2><i class="bi bi-bank"></i> Bank Details</h2>
+                <div class="vv-grid" id="bankGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- RIGHT: Documents + Remark + Buttons -->
+        <div class="vv-right">
+
+            <section class="vv-card">
+                <h2><i class="bi bi-cloud-arrow-down"></i> Documents</h2>
+                <table class="doc-table">
+                <thead>
+                    <tr>
+                        <th>Document Name</th>
+                        <th style="text-align:center;">View</th>
+                    </tr>
+                </thead>
+                <tbody id="docBody">
+                    <tr><td colspan="2" class="empty">Loading…</td></tr>
+                </tbody>
+                </table>
+            </section>
+
+            <section class="vv-card">
+                <h2><i class="bi bi-chat-left-text"></i> Remark</h2>
+                <div class="remark-ro empty-remark" id="remarkRo">—</div>
+            </section>
+
+            <div class="vv-actions">
+                <button class="vv-btn history" type="button" id="historyBtn">
+                    <i class="bi bi-clock-history"></i> Check History
+                </button>
+                <button class="vv-btn back" type="button" id="goBackBtn">
+                    <i class="bi bi-arrow-left"></i> Go Back
+                </button>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div data-include="/fragments/footer.html"></div>
+<script src="/js/layout.js" defer></script>
+
+<!-- Floating draggable PDF window -->
+<div class="pdf-float" id="pdfFloat">
+    <div class="pdf-float-head" id="pdfHead">
+        <span class="pdf-grip"><i class="bi bi-grip-vertical"></i> <span id="pdfTitle">Document</span></span>
+        <button type="button" id="pdfClose">Close ✕</button>
+    </div>
+    <div class="pdf-float-body">
+        <iframe id="pdfFrame" src=""></iframe>
+    </div>
+</div>
+
+<!-- History modal -->
+<div class="hist-ov" id="histOverlay">
+    <div class="hist-md">
+        <div class="hist-md-head">
+            <span><i class="bi bi-clock-history"></i> Application History</span>
+            <button type="button" id="histClose">Close ✕</button>
+        </div>
+        <div class="hist-md-body" id="histBody">
+            <div class="empty">Loading…</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pathParts = window.location.pathname.split("/");
+    const APPLICATION_ID = parseInt(pathParts[pathParts.length - 1], 10);
+
+    let currentForm = null;
+    let currentDocs = [];
+
+    function esc(s) {
+        if (s === null || s === undefined) return "";
+        return String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function field(label, value) {
+        return `<div class="vv-field"><span>${esc(label)}</span><span>${esc(value ?? "") || "—"}</span></div>`;
+    }
+
+    function findDocByName(namePart) {
+        if (!currentDocs) return null;
+        return currentDocs.find(d => (d.docName || "").toLowerCase().includes(namePart.toLowerCase()));
+    }
+
+    function loadApplication() {
+        $.ajax({
+            url: `/api/verifier/application/${APPLICATION_ID}`,
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.success) {
+                    Swal.fire("Error", data.message || "Failed to load.", "error");
+                    return;
+                }
+                currentForm = data.form;
+                currentDocs = data.documents || [];
+
+                $("#appNo").text(currentForm.appNo || `Application #${currentForm.id}`);
+                $("#fYear").text(currentForm.year || "—");
+
+                const photoDoc = findDocByName("Applicant Photo");
+                if (photoDoc) {
+                    $("#photoWrap").html(`<img src="${esc(photoDoc.viewUrl)}" alt="Photo">`);
+                }
+                const signDoc = findDocByName("Applicant Signature");
+                if (signDoc) {
+                    $("#signWrap").html(`<img src="${esc(signDoc.viewUrl)}" alt="Signature">`);
+                }
+
+                $("#personalGrid").html(
+                    field("Full Name", currentForm.fullName) +
+                    field("Aadhar", currentForm.aadhar) +
+                    field("Mobile", currentForm.mobile) +
+                    field("DOB", currentForm.dob) +
+                    field("Gender", currentForm.gender) +
+                    field("Ward No", currentForm.wardNo) +
+                    field("Ward Name", currentForm.wardName) +
+                    field("Years in Ward", currentForm.yearsInWard) +
+                    field("Address", currentForm.address)
+                );
+
+                $("#sportsGrid").html(
+                    field("Achievement Level", currentForm.achievementLevel) +
+                    field("Sport", currentForm.sportType) +
+                    field("Achievement", currentForm.achievement) +
+                    field("Organising Authority", currentForm.organisingAuthority) +
+                    field("Age Group", currentForm.ageGroup) +
+                    field("Track Suit Size", currentForm.trackSuitSize)
+                );
+
+                if (currentForm.isAssociation) {
+                    $("#associationWrap").show();
+                    $("#associationGrid").html(
+                        field("Name", currentForm.associationName) +
+                        field("Address", currentForm.associationAddress) +
+                        field("Contact No", currentForm.associationContactNo)
+                    );
+                }
+
+                $("#bankGrid").html(
+                    field("Bank Name", currentForm.bankName) +
+                    field("IFSC", currentForm.ifscCode) +
+                    field("Account Name", currentForm.accountName) +
+                    field("Account No", currentForm.accountNo)
+                );
+
+                // Remark read-only
+                const rem = (currentForm.remark || "").trim();
+                if (rem) {
+                    $("#remarkRo").removeClass("empty-remark").text(rem);
+                } else {
+                    $("#remarkRo").addClass("empty-remark").text("No remark");
+                }
+
+                renderDocuments();
+            },
+            error: function () {
+                Swal.fire("Error", "Failed to load application.", "error");
+            }
+        });
+    }
+
+    function renderDocuments() {
+        const body = $("#docBody");
+        const docs = (currentDocs || []).filter(d => {
+            const n = (d.docName || "").toLowerCase();
+            return !n.includes("applicant photo") && !n.includes("applicant signature");
+        });
+        if (docs.length === 0) {
+            body.html('<tr><td colspan="2" class="empty">No documents uploaded.</td></tr>');
+            return;
+        }
+        let html = "";
+        for (const d of docs) {
+            html += `<tr>
+                <td class="doc-name">${esc(d.docName)}</td>
+                <td style="text-align:center;">
+                    <button type="button" class="btn-view" data-view="${esc(d.viewUrl)}" data-title="${esc(d.docName)}">
+                        View Document <i class="bi bi-eye-fill"></i>
+                    </button>
+                </td>
+            </tr>`;
+        }
+        body.html(html);
+    }
+    function historyRow(r) {
+        return `<tr class="${r.isCurrent ? "current" : ""}">
+            <td>${esc(r.fullName)}${r.isCurrent ? '<span class="hist-badge">Current</span>' : ""}</td>
+            <td>${esc(r.aadhar)}</td>
+            <td>${esc(r.appNo || "-")}</td>
+            <td>${esc(r.schemeLevel)}</td>
+            <td>${esc(r.sport)}</td>
+            <td>${esc(r.age)}</td>
+            <td>${esc(r.competition)}</td>
+            <td>${esc(r.financialYear)}</td>
+        </tr>`;
+    }
+
+    function historySection(title, subtitle, rows) {
+        if (!rows || rows.length === 0) {
+            return `<div class="hist-section">
+                <h3>${esc(title)}</h3>
+                <div class="sub">${esc(subtitle)}</div>
+                <div class="empty">No records found.</div>
+            </div>`;
+        }
+        let tbl = `<div class="hist-table-wrap"><table class="hist-table">
+            <thead><tr>
+                <th>Name</th><th>Aadhar</th><th>Application No</th><th>Scheme Level</th>
+                <th>Sport</th><th>Age</th><th>Competition</th><th>Financial Year</th>
+            </tr></thead><tbody>`;
+        for (const r of rows) tbl += historyRow(r);
+        tbl += `</tbody></table></div>`;
+        return `<div class="hist-section">
+            <h3>${esc(title)}</h3>
+            <div class="sub">${esc(subtitle)}</div>
+            ${tbl}
+        </div>`;
+    }
+
+    function openHistory() {
+        $("#histBody").html('<div class="empty">Loading…</div>');
+        $("#histOverlay").addClass("on");
+
+        $.ajax({
+            url: `/api/verifier/application/${APPLICATION_ID}/history`,
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.success) {
+                    $("#histBody").html(`<div class="empty">${esc(data.message || "Error")}</div>`);
+                    return;
+                }
+                const html =
+                    historySection(
+                        "Searched By Name",
+                        `All applications with full name: ${data.searchName || "—"}`,
+                        data.byName
+                    ) +
+                    historySection(
+                        "Searched By Aadhar",
+                        `All applications with Aadhar: ${data.searchAadhar || "—"}`,
+                        data.byAadhar
+                    );
+                $("#histBody").html(html);
+            },
+            error: function () {
+                $("#histBody").html('<div class="empty">Failed to load history.</div>');
+            }
+        });
+    }
+
+    function makeDraggable(panel, handle) {
+        let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+        handle.addEventListener("mousedown", function (e) {
+            if (e.target.closest("button")) return;
+            dragging = true;
+            const rect = panel.getBoundingClientRect();
+            panel.style.left = rect.left + "px";
+            panel.style.top = rect.top + "px";
+            panel.style.transform = "none";
+            startX = e.clientX;
+            startY = e.clientY;
+            startLeft = rect.left;
+            startTop = rect.top;
+            e.preventDefault();
+        });
+
+        document.addEventListener("mousemove", function (e) {
+            if (!dragging) return;
+            let newLeft = startLeft + (e.clientX - startX);
+            let newTop = startTop + (e.clientY - startY);
+            const minLeft = -panel.offsetWidth + 80;
+            const maxLeft = window.innerWidth - 80;
+            const maxTop = window.innerHeight - 60;
+            newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
+            newTop = Math.max(0, Math.min(maxTop, newTop));
+            panel.style.left = newLeft + "px";
+            panel.style.top = newTop + "px";
+        });
+
+        document.addEventListener("mouseup", function () {
+            dragging = false;
+        });
+    }
+
+    $(document).ready(function () {
+        $.ajax({
+            url: "/api/auth/me",
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.loggedIn) { window.location.href = "/login"; return; }
+                if (data.roleId !== 3) { window.location.href = "/dashboard"; return; }
+                loadApplication();
+            },
+            error: function () { window.location.href = "/login"; }
+        });
+
+        makeDraggable(document.getElementById("pdfFloat"), document.getElementById("pdfHead"));
+
+        $(document).on("click", ".btn-view", function () {
+            const panel = $("#pdfFloat");
+            const isOpen = panel.hasClass("on");
+            $("#pdfTitle").text($(this).data("title"));
+            $("#pdfFrame").attr("src", $(this).data("view"));
+            if (!isOpen) {
+                const p = document.getElementById("pdfFloat");
+                p.style.left = "50%";
+                p.style.top = "50%";
+                p.style.transform = "translate(-50%, -50%)";
+            }
+            panel.addClass("on");
+        });
+        $(document).on("click", "#pdfClose", function () {
+            $("#pdfFloat").removeClass("on");
+            $("#pdfFrame").attr("src", "");
+        });
+
+        $(document).on("click", "#historyBtn", function () {
+            openHistory();
+        });
+        $(document).on("click", "#histClose", function () {
+            $("#histOverlay").removeClass("on");
+        });
+        $(document).on("click", "#histOverlay", function (e) {
+            if (e.target.id === "histOverlay") $("#histOverlay").removeClass("on");
+        });
+
+        $(document).on("click", "#goBackBtn", function () {
+            window.location.href = "/verifier/applications";
+        });
+    });
+</script>
+
+</body>
+</html>

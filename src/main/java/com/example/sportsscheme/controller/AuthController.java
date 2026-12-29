@@ -130,7 +130,7 @@ public class AuthController {
             session.setAttribute("userId", user.getId());
             session.setAttribute("username", user.getUsername());
             session.setAttribute("fullName", user.getFullName());
-            session.setAttribute("roleId", user.getRoleId());
+            session.setAttribute("roleId", user.getRoleId().intValue());
 
             response.put("success", true);
             response.put("message", "Login successful");

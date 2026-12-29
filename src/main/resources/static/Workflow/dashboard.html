@@ -1,42 +1,298 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - NMMC Sports</title>
+    <title>डॅशबोर्ड - नवी मुंबई महानगरपालिका</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/layout.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
+        :root {
+            --primary-dark: #062b5b;
+            --primary: #0b3d7a;
+            --primary-light: #1256a3;
+            --accent: #ff8c3a;
+            --border-soft: #dce3ec;
+            --bg-page: #e9eef6;
+        }
+        html, body { min-height: 100%; }
         body {
-            min-height: 100vh;
-            margin: 0;
-            background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
-            display: flex;
-            flex-direction: column;
-            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #212529;
+            position: relative;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(18, 86, 163, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 88% 78%, rgba(255, 140, 58, 0.07) 0%, transparent 42%),
+                linear-gradient(160deg, #f4f7fc 0%, #e9eef6 55%, #e3ebf5 100%);
+            overflow-x: hidden;
         }
-        .dashboard-main {
-            width: min(1000px, calc(100% - 40px));
-            flex: 1;
-            margin: 0 auto;
-            padding: 30px 0;
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('/images/logo.png');
+            background-repeat: no-repeat;
+            background-position: center 62%;
+            background-size: 520px;
+            opacity: 0.035;
+            pointer-events: none;
+            z-index: 0;
+            filter: grayscale(100%);
         }
-        .dashboard-card {
-            background: #fff;
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(11, 61, 122, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(11, 61, 122, 0.035) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .dash-wrap { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+
+        /* Top header card */
+        .dash-header {
+            background: linear-gradient(120deg, #062b5b 0%, #0b3d7a 55%, #0e6bb5 100%);
+            color: #fff;
             border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(6, 43, 91, 0.15);
-            padding: 40px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            box-shadow: 0 14px 34px rgba(6, 43, 91, 0.25);
         }
-        .dashboard-title { color: #0b3d7a; font-weight: 700; }
-        .welcome-name { color: #ff8c3a; font-weight: 700; }
-        .dashboard-heading {
-            margin-bottom: 16px;
+        .dash-header .left {
+            display: flex; align-items: center; gap: 14px;
         }
+        .avatar-circle {
+            width: 54px; height: 54px; border-radius: 50%;
+            background: #fff; color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+        }
+        .dash-header h4 { margin: 0; font-weight: 700; font-size: 1.35rem; }
+        .dash-header .badges { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+        .dash-header .badge-soft {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .dash-header .right {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .btn-new-app {
+            background: #062b5b;
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none;
+        }
+        .btn-new-app:hover { background: #041f42; color: #fff; }
+        .btn-new-app.disabled {
+            opacity: 0.55; pointer-events: none; cursor: not-allowed;
+        }
+        .btn-year {
+            background: linear-gradient(90deg, #ff8c3a, #ffb066);
+            border: none; color: #fff;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 600; font-size: 0.9rem;
+        }
+        .year-pills {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.14);
+            padding: 6px 10px; border-radius: 30px;
+        }
+        .year-pill {
+            background: rgba(255,255,255,0.18);
+            color: #fff; font-size: 0.78rem;
+            padding: 4px 12px; border-radius: 20px;
+            border: none;
+        }
+        .year-pill.active { background: #fff; color: var(--primary); font-weight: 700; }
+
+        /* Summary cards */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 20px;
+        }
+        @media (max-width: 991px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 576px) { .summary-row { grid-template-columns: 1fr; } }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex; align-items: center; gap: 14px;
+            border: 1px solid #e7eef7;
+            box-shadow: 0 6px 20px rgba(6, 43, 91, 0.06);
+        }
+        .summary-icon {
+            width: 46px; height: 46px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: #fff;
+        }
+        .summary-icon.blue { background: linear-gradient(135deg, #0b3d7a, #1256a3); }
+        .summary-icon.orange { background: linear-gradient(135deg, #ff8c3a, #ffb066); }
+        .summary-icon.green { background: linear-gradient(135deg, #1f9d55, #39db64); }
+        .summary-icon.yellow { background: linear-gradient(135deg, #e6a817, #ffc107); }
+        .summary-card .label {
+            font-size: 0.8rem; color: #6c757d; font-weight: 600; margin-bottom: 2px;
+        }
+        .summary-card .value {
+            font-size: 1.45rem; font-weight: 700; color: #0b3d7a; line-height: 1.1;
+        }
+
+        /* Sent back alert */
+        .sentback-banner {
+            background: #fff7ef;
+            border: 1.5px solid #ffd9b3;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 16px;
+            display: flex; justify-content: space-between; align-items: center; gap: 14px;
+            flex-wrap: wrap;
+        }
+        .sentback-banner .title {
+            color: #a55a0a; font-weight: 700; font-size: 0.92rem; margin-bottom: 4px;
+        }
+        .sentback-banner .reason {
+            color: #6c4a16; font-size: 0.85rem; margin: 0;
+        }
+        .sentback-banner .app-no-pill {
+            background: #fff;
+            border: 1px solid #ffd9b3;
+            color: #a55a0a;
+            font-size: 0.76rem; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px;
+            margin-left: 6px;
+        }
+        .btn-correction {
+            background: linear-gradient(90deg, #ff8c3a, #ffb066);
+            border: none; color: #fff; font-weight: 600;
+            border-radius: 10px; padding: 8px 16px;
+        }
+        .btn-correction:hover { color: #fff; opacity: 0.92; }
+
+        /* Applications table card */
+        .table-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 22px;
+            margin-top: 20px;
+            box-shadow: 0 10px 28px rgba(6, 43, 91, 0.08);
+            border: 1px solid #e7eef7;
+        }
+        .table-card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+        }
+
+        .table-card-head h5 {
+            margin: 0; color: var(--primary); font-weight: 700; font-size: 1.15rem;
+        }
+        .search-box {
+            display: flex; align-items: center; gap: 6px;
+            border: 1.5px solid #dce3ec; border-radius: 10px;
+            padding: 6px 12px; background: #fbfdff; min-width: 240px;
+        }
+        .search-box i { color: var(--primary); }
+        .search-box input {
+            border: none; outline: none; background: transparent;
+            width: 100%; font-size: 0.88rem;
+        }
+        table.app-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        table.app-table thead th {
+            font-size: 0.78rem; color: #6c757d; font-weight: 700;
+            padding: 8px 10px; border: none; white-space: nowrap;
+        }
+        table.app-table tbody tr {
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(6, 43, 91, 0.06);
+        }
+        table.app-table tbody td {
+            padding: 14px 10px;
+            border: none;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+        .row-index {
+            width: 34px; height: 34px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 700;
+            background: linear-gradient(135deg, #0b3d7a, #1256a3);
+            font-size: 0.85rem;
+        }
+        .row-index.orange { background: linear-gradient(135deg, #c2185b, #e91e63); }
+        .app-no-link { color: #0b3d7a; font-weight: 700; text-decoration: none; }
+        .status-badge {
+            background: #e9f9ef; color: #1f9d55;
+            border-radius: 20px; padding: 4px 10px;
+            font-size: 0.78rem; font-weight: 700;
+            display: inline-block;
+        }
+        .status-badge.orange { background: #fff7ef; color: #a55a0a; }
+        .status-badge.blue { background: #eaf2fd; color: #0b3d7a; }
+        .btn-view {
+            background: linear-gradient(135deg, #6a3fb5, #8e57e0);
+            color: #fff; border: none; border-radius: 8px;
+            padding: 7px 12px; font-size: 0.8rem; font-weight: 600;
+        }
+        .btn-view:hover { color: #fff; opacity: 0.92; }
+        .btn-correction-sm {
+            background: linear-gradient(90deg, #ff8c3a, #ffb066);
+            color: #fff; border: none; border-radius: 8px;
+            padding: 5px 12px; font-size: 0.78rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-correction-sm:hover { color: #fff; opacity: 0.92; }
+        .remark-box {
+            background: #fff7ef;
+            border: 1px solid #ffd9b3;
+            color: #7a4b0a;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            max-width: 230px;
+        }
+
+        /* Pagination */
+        .pagination-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 14px; flex-wrap: wrap; gap: 10px;
+        }
+        .pagination-row .info { font-size: 0.82rem; color: #6c757d; }
+        .pagination-row .pages { display: flex; gap: 5px; }
+        .page-btn {
+            border: 1.5px solid #dce3ec; background: #fff;
+            color: #0b3d7a; font-weight: 600; font-size: 0.82rem;
+            padding: 5px 11px; border-radius: 8px;
+        }
+        .page-btn.active { background: #0b3d7a; color: #fff; border-color: #0b3d7a; }
+        .page-btn:disabled { opacity: 0.5; }
+
+        .empty-row { text-align: center; padding: 30px 10px; color: #6c757d; }
+
         .dashboard-profile {
             position: relative;
             display: grid;
@@ -69,11 +325,111 @@
 <body>
 
 <div data-include="/fragments/header.html"></div>
-<main class="dashboard-main">
-    <section class="dashboard-card text-center">
-        <div class="dashboard-heading">
-            <h1 class="dashboard-title">Welcome to Dashboard</h1>
+
+<div class="dash-wrap">
+
+    <!-- Top header -->
+    <div class="dash-header">
+        <div class="left">
+            <div class="avatar-circle" id="avatarLetter">U</div>
+            <div>
+                <h4>नमस्कार, <span id="userFirstName">वापरकर्ता</span> 👋</h4>
+                <div class="badges">
+                    <span class="badge-soft"><i class="bi bi-person"></i> <span id="userFullName">User</span></span>
+                    <span class="badge-soft"><i class="bi bi-person-vcard"></i> Aadhar ID: <span id="userAadhar">—</span></span>
+                </div>
+            </div>
         </div>
+        <div class="right">
+            <a href="/application" class="btn-new-app" id="newAppBtn">
+                <i class="bi bi-plus-circle"></i> नवीन अर्ज करा
+            </a>
+            <button class="btn btn-year"><i class="bi bi-calendar-check"></i> विद्यमान आवाहन करा</button>
+            <div class="year-pills">
+                <span class="year-pill active">सर्व</span>
+                <span class="year-pill">2026-27</span>
+                <span class="year-pill">2025-26</span>
+                <span class="year-pill">2024-25</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary-row">
+        <div class="summary-card">
+            <div class="summary-icon blue"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <div class="label">अर्ज</div>
+                <div class="value" id="countTotal">0</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon orange"><i class="bi bi-pencil-square"></i></div>
+            <div>
+                <div class="label">सुधारणेसाठी</div>
+                <div class="value" id="countSentBack">0</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon green"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <div class="label">मंजूर</div>
+                <div class="value" id="countVerified">0</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon yellow"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="label">प्रलंबित</div>
+                <div class="value" id="countPending">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sent back alert (optional banner) -->
+    <div class="sentback-banner d-none" id="sentBackBanner">
+        <div>
+            <div class="title">
+                सुधारणेसाठी अर्ज: हंकी <span class="app-no-pill" id="sentBackAppNo">—</span>
+            </div>
+            <p class="reason" id="sentBackReason">—</p>
+        </div>
+        <button class="btn btn-correction" onclick="window.location.href='/application'">सुधारणा करा</button>
+    </div>
+
+    <!-- Applications table -->
+    <div class="table-card">
+        <div class="table-card-head">
+            <h5>माझे अर्ज</h5>
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="अर्ज क्रमांक / खेळ / योजना स्तर शोधा">
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>अर्ज क्रमांक</th>
+                        <th>योजना स्तर</th>
+                        <th>खेळ</th>
+                        <th>वयोगट</th>
+                        <th>स्पर्धा</th>
+                        <th>स्थिती</th>
+                        <th>सुधारणा मजकूर</th>
+                        <th>आर्थिक वर्ष</th>
+                        <th>फॉर्म</th>
+                    </tr>
+                </thead>
+                <tbody id="appTableBody">
+                    <tr><td colspan="10" class="empty-row">लोड होत आहे...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-row">
+            <div class="info" id="pageInfo">—</div>
+            <div class="pages" id="pageButtons"></div>
         <p class="mt-3 fs-4">Hello <span class="welcome-name" id="userName">User</span>,</p>
         <div class="dashboard-profile" id="dashboard-profile" role="img" aria-label="Profile picture">
             <svg class="dashboard-profile-placeholder" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
@@ -88,22 +444,73 @@
                 <i class="bi bi-pencil-square"></i> अर्ज भरा / Fill Form
             </a>
         </div>
-    </section>
-</main>
+    </div>
+</div>
 
 <div data-include="/fragments/footer.html"></div>
 <script src="/js/layout.js" defer></script>
+
 <script>
-    // Load user name from session via /api/auth/me
+    let currentPage = 1;
+    const limit = 10;
+
     $(document).ready(function () {
+        loadUserInfo();
+        loadApplications(1);
+        bindSearch();
+    });
+
+    function loadUserInfo() {
+        $.get("/api/auth/me", function (data) {
+            if (!data.loggedIn) {
+                window.location.href = "/login";
+                return;
+            }
+            const fullName = data.fullName || data.username || "User";
+            $("#userFullName").text(fullName);
+            $("#userFirstName").text((fullName.split(" ")[0] || fullName));
+            $("#avatarLetter").text(fullName.trim().charAt(0).toUpperCase());
+
+            // Optionally prefill aadhar from /api/application/prefill
+            $.get("/api/application/prefill", function (p) {
+                if (p && p.aadhar) $("#userAadhar").text(p.aadhar);
+            });
+        });
+    }
+
+    function loadApplications(page) {
+        currentPage = page;
+        const search = $("#searchInput").val().trim();
         $.ajax({
-            url: "/api/auth/me",
+            url: "/api/my/applications",
             type: "GET",
-            dataType: "json",
-            success: function (data) {
-                if (!data.loggedIn) {
-                    window.location.href = "/login";
+            data: { page: page, limit: limit, search: search },
+            success: function (res) {
+                if (!res.success) {
+                    Swal.fire("त्रुटी", res.message || "त्रुटी आली.", "error");
+                    return;
+                }
+                // counts
+                $("#countTotal").text(res.counts.total);
+                $("#countSentBack").text(res.counts.sent_back);
+                $("#countVerified").text(res.counts.verified);
+                $("#countPending").text(res.counts.submitted);
+
+                // hide "new application" if already submitted
+                if (res.counts.total > 0) {
+                    $("#newAppBtn").addClass("disabled").attr("title", "तुम्ही आधीच अर्ज सबमिट केला आहे");
                 } else {
+                    $("#newAppBtn").removeClass("disabled").removeAttr("title");
+                }
+
+                // sent-back banner: find a sent back row
+                const sentBackRow = (res.rows || []).find(r => r.statusId === 2);
+                if (sentBackRow) {
+                    $("#sentBackBanner").removeClass("d-none");
+                    $("#sentBackAppNo").text(sentBackRow.appNo || "—");
+                    $("#sentBackReason").text(sentBackRow.remark || "कृपया सुधारणा करा आणि पुन्हा सबमिट करा.");
+                } else {
+                    $("#sentBackBanner").addClass("d-none");
                     $("#userName").text(data.fullName || data.username);
                     const profile = document.getElementById("dashboard-profile");
                     const photo = document.getElementById("dashboard-profile-photo");
@@ -120,9 +527,107 @@
                         };
                     }
                 }
+                }
+
+                renderTable(res.rows);
+                renderPagination(res.page, res.totalPages, res.total);
+            }
+            error: function () {
+                Swal.fire("त्रुटी", "अर्ज लोड करताना त्रुटी आली.", "error");
             }
         });
+
+
     });
+
+    function renderTable(rows) {
+        const tbody = $("#appTableBody");
+        if (!rows || rows.length === 0) {
+            tbody.html('<tr><td colspan="10" class="empty-row">कोणतेही अर्ज सापडले नाहीत.</td></tr>');
+            return;
+        }
+        let html = "";
+        rows.forEach((r, idx) => {
+            const rowIndex = (currentPage - 1) * limit + idx + 1;
+            const statusId = r.statusId;
+            let statusClass = "status-badge";
+            if (statusId === 2) statusClass += " orange";
+            if (statusId === 1 || statusId === 4) statusClass += " green";
+            if (statusId === 3) statusClass += " blue";
+
+            const remarkHtml = (r.remark && r.remark.trim() !== "")
+                ? `<div class="remark-box">${escapeHtml(r.remark)}</div>`
+                : `—`;
+
+            const correctionBtn = statusId === 2
+                ? `<button class="btn-correction-sm mt-1" onclick="window.location.href='/application'">
+                        <i class="bi bi-pencil"></i> सुधारणा
+                   </button>`
+                : "";
+
+            html += `
+                <tr>
+                    <td><span class="row-index ${idx % 2 === 1 ? 'orange' : ''}">${rowIndex}</span></td>
+                    <td><a href="#" class="app-no-link">${escapeHtml(r.appNo || '—')}</a></td>
+                    <td>${escapeHtml(r.achievementLevel || '—')}</td>
+                    <td><strong>${escapeHtml(r.sportType || '—')}</strong></td>
+                    <td>${escapeHtml(r.ageGroup || '—')}</td>
+                    <td>${escapeHtml(r.achievement || '—')}</td>
+                    <td><span class="${statusClass}">${escapeHtml(r.statusName || '—')}</span></td>
+                    <td>${remarkHtml}</td>
+                    <td>${escapeHtml(r.year || '—')}</td>
+                    <td>
+                        <button class="btn btn-view" onclick="viewApplication(${r.id})">
+                            <i class="bi bi-file-earmark-text"></i> फॉर्म पहा
+                        </button>
+                        ${correctionBtn}
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.html(html);
+    }
+
+    function renderPagination(page, totalPages, total) {
+        const from = total === 0 ? 0 : (page - 1) * limit + 1;
+        const to = Math.min(page * limit, total);
+        $("#pageInfo").text(`Showing ${from}–${to} of ${total}`);
+
+        let btns = "";
+        btns += `<button class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="loadApplications(${page - 1})">Prev</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - page) > 1) {
+                if (i === 3 || i === totalPages - 2) btns += `<span class="page-btn" style="pointer-events:none;">...</span>`;
+                continue;
+            }
+            btns += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="loadApplications(${i})">${i}</button>`;
+        }
+        btns += `<button class="page-btn" ${page >= totalPages ? 'disabled' : ''} onclick="loadApplications(${page + 1})">Next</button>`;
+        $("#pageButtons").html(btns);
+    }
+
+    function bindSearch() {
+        let timer = null;
+        $("#searchInput").on("input", function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => loadApplications(1), 350);
+        });
+    }
+
+    function viewApplication(id) {
+        // placeholder — later route to detail page
+        Swal.fire("माहिती", "अर्ज तपशील पृष्ठ लवकरच येईल (ID: " + id + ")", "info");
+    }
+
+    function escapeHtml(s) {
+        if (s === null || s === undefined) return "";
+        return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
 
 </script>
 
