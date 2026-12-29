@@ -123,6 +123,8 @@ public class AuthService {
             details.setCreatedBy(user.getUsername());
             details.setUpdatedAt(LocalDateTime.now());
             details.setUpdatedBy(user.getUsername());
+            details.setUsername(user.getUsername());
+            details.setYear(null); // registration not tied to a year
             documentDetailsRepository.save(details);
 
         } catch (IOException e) {
