@@ -188,6 +188,7 @@ body.english .en { display: inline; }
     z-index: 1;
     font-family: "Hind", "Poppins", sans-serif;
 }
+.nav-bar { z-index: 20; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .footer-brand strong { display: block; color: #fff; }
 .footer-brand span { font-size: .88rem; }
@@ -230,13 +231,18 @@ body.english .en { display: inline; }
     .wrap { width: min(100% - 28px, 560px); }
     .topbar-inner { justify-content: center; text-align: center; }
     .topbar-inner > :last-child { display: none; }
-    .brand-row { min-height: 78px; gap: 10px; }
-    .brand { gap: 11px; }
+    .brand-row {
+        min-height: 78px;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 0;
+    }
+    .brand { flex: 1 1 200px; gap: 11px; }
     .brand img { width: 48px; height: 48px; }
     .brand-copy strong { font-size: 1rem; }
     .brand-copy span { font-size: .76rem; }
     .brand-copy small { display: none; }
-    .header-actions { gap: 6px; }
+    .header-actions { flex: 0 1 auto; gap: 6px; margin-left: auto; }
     .header-actions .auth-link { display: none; }
     .header-actions .header-username { max-width: 76px; font-size: .75rem; }
     .header-actions .profile-avatar {
