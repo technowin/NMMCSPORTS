@@ -185,6 +185,9 @@
         .btn-vi.comment { background: #013a6b; }
         .btn-vi.comment:hover { background: #012a4e; }
 
+        .btn-vi.view { background: #013a6b; }
+        .btn-vi.view:hover { background: #012a4e; }        
+
         /* Pagination */
         .vpg {
             display: flex;
@@ -348,6 +351,7 @@
                     <td>${esc(r.financialYear)}</td>
                     <td>
                         <a class="btn-vi verify" href="/verifier/verify/${r.id}">🔍 Verify</a>
+                        <a class="btn-vi view" href="/verifier/view/${r.id}">👁 View</a>
                         <a class="btn-vi comment" href="/verifier/comment/${r.id}">👁 View comment</a>
                     </td>
                 </tr>`;

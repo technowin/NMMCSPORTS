@@ -1,6 +1,7 @@
 package com.example.sportsscheme.controller;
 
 import com.example.sportsscheme.entity.User;
+import com.example.sportsscheme.repository.DocumentDetailsRepository;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
 import jakarta.servlet.http.HttpSession;
@@ -18,13 +19,16 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserRepository userRepository;
+    private final DocumentDetailsRepository documentDetailsRepository;
     private static final String CAPTCHA_CHARS =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public AuthController(AuthService authService, UserRepository userRepository) {
+    public AuthController(AuthService authService, UserRepository userRepository,
+                          DocumentDetailsRepository documentDetailsRepository) {
         this.authService = authService;
         this.userRepository = userRepository;
+        this.documentDetailsRepository = documentDetailsRepository;
     }
 
     @GetMapping("/check-username")
@@ -144,10 +148,16 @@ public class AuthController {
     @GetMapping("/me")
     public Map<String, Object> me(HttpSession session) {
         Map<String, Object> res = new HashMap<>();
-        res.put("loggedIn", session.getAttribute("userId") != null);
+        Integer userId = (Integer) session.getAttribute("userId");
+        res.put("loggedIn", userId != null);
         res.put("fullName", session.getAttribute("fullName"));
         res.put("username", session.getAttribute("username"));
         res.put("roleId", session.getAttribute("roleId"));
+        if (userId != null) {
+            documentDetailsRepository
+                    .findFirstByUser_IdAndDocumentMaster_DocName(userId, "Applicant Photo")
+                    .ifPresent(photo -> res.put("photoPath", photo.getFilepath()));
+        }
         return res;
     }
 

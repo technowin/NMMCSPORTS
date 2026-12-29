@@ -9,10 +9,36 @@ async function updateHeaderAuth() {
 
     const user = await response.json();
     const isLoggedIn = user.loggedIn === true;
+    const profileAvatar = document.getElementById("header-profile-avatar");
+    const profilePhoto = document.getElementById("header-profile-photo");
+    const headerUsername = document.getElementById("header-username");
     document.querySelectorAll(".header-actions .auth-link").forEach((link) => {
         link.hidden = isLoggedIn;
     });
     logoutButton.hidden = !isLoggedIn;
+    if (headerUsername) {
+        headerUsername.textContent = user.username || "";
+        headerUsername.hidden = !isLoggedIn || !user.username;
+        headerUsername.title = user.username || "";
+    }
+    if (profileAvatar && profilePhoto) {
+        const photoPath = typeof user.photoPath === "string" ? user.photoPath : "";
+        profileAvatar.hidden = !isLoggedIn;
+        profilePhoto.hidden = !isLoggedIn || !photoPath;
+        profileAvatar.setAttribute(
+            "aria-label",
+            user.fullName ? `${user.fullName}'s profile picture` : "Profile picture"
+        );
+        if (isLoggedIn && photoPath) {
+            const encodedPath = photoPath.split("/").map(encodeURIComponent).join("/");
+            profilePhoto.src = `/api/files/${encodedPath}`;
+            profilePhoto.onerror = () => {
+                profilePhoto.hidden = true;
+            };
+        } else {
+            profilePhoto.removeAttribute("src");
+        }
+    }
     document.querySelectorAll("[data-hide-when-authenticated]").forEach((element) => {
         element.hidden = isLoggedIn;
     });
@@ -73,6 +99,11 @@ document.addEventListener("click", (event) => {
         const isEnglish = document.body.classList.toggle("english");
         document.documentElement.lang = isEnglish ? "en" : "mr";
         document.getElementById("language-toggle").setAttribute("aria-pressed", String(isEnglish));
+    }
+
+    if (event.target.closest("#back-to-top")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
     }
 
     if (event.target.closest("#logout-button")) {
