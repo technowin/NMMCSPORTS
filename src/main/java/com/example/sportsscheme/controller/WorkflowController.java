@@ -700,6 +700,7 @@ public class WorkflowController {
         List<ApplicationForm> rows;
         switch (tab) {
             case "verified"  -> rows = appFormRepo.findByStatusidOrderByIdDesc(4);
+            case "reject"    -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
             case "sent_back" -> rows = appFormRepo.findByStatusidOrderByIdDesc(2);
             case "all"       -> rows = appFormRepo.findAllByOrderByIdDesc();
             default          -> rows = appFormRepo.findByStatusidOrderByIdDesc(1);
@@ -739,6 +740,7 @@ public class WorkflowController {
         Map<String, Object> c = new HashMap<>();
         c.put("to_be_verified", appFormRepo.findByStatusidOrderByIdDesc(1).size());
         c.put("verified",       appFormRepo.findByStatusidOrderByIdDesc(4).size());
+        c.put("reject",         appFormRepo.findByStatusidOrderByIdDesc(7).size());
         c.put("sent_back",      appFormRepo.findByStatusidOrderByIdDesc(2).size());
         c.put("all",            appFormRepo.findAllByOrderByIdDesc().size());
         return c;

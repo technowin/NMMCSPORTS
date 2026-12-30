@@ -96,15 +96,15 @@
         }
 
         /* Search toolbar */
-.vi-card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-}
-.vi-card-head h2 { margin: 0; }
+        .vi-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .vi-card-head h2 { margin: 0; }
         .vi-search {
             width: min(320px, 100%);
             font: inherit;
@@ -122,8 +122,37 @@
             box-shadow: 0 0 0 3px rgba(11, 79, 156, .12);
         }
 
+        /* Show entries row */
+        .vi-show-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-size: .85rem;
+            color: #5a6d80;
+        }
+        .vi-show-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: 600;
+        }
+        .vi-show-row select {
+            font: inherit;
+            font-size: .85rem;
+            padding: 4px 10px;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
+            color: #14263b;
+            cursor: pointer;
+        }
+
         .tbl-wrap {
-            overflow-x: auto;
+            overflow-x: visible;
             border: 1px solid #e3ebf3;
             border-radius: 12px;
         }
@@ -131,30 +160,67 @@
             width: 100%;
             border-collapse: collapse;
             font-size: .88rem;
+            table-layout: auto;
         }
         .vi-table th {
             background: #eaf1f8;
             color: #33506d;
             text-align: left;
-            padding: 11px 14px;
+            padding: 11px 12px;
             font-size: .72rem;
             text-transform: uppercase;
             letter-spacing: .4px;
-            white-space: nowrap;
+            white-space: normal;
+            word-break: break-word;
         }
         .vi-table td {
-            padding: 12px 14px;
+            padding: 11px 12px;
             border-bottom: 1px solid #eef3f8;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            vertical-align: top;
         }
-        .vi-table tr:nth-child(even) td { background: #fafcfe; }
-        .vi-table tr:hover td { background: #eaf6f8; }
-        .vi-table td.appno { color: #0b4f9c; font-weight: 700; }
+        /* Zebra striping */
+        .vi-table tbody tr:nth-child(odd) td  { background: #ffffff; }
+        .vi-table tbody tr:nth-child(even) td { background: #eef4fb; }
+        .vi-table tbody tr:hover td           { background: #d9ecf5; }
+        .vi-table td.appno { color: #0b4f9c; font-weight: 700; white-space: nowrap; }
         .vi-table td.remark {
             white-space: normal;
-            max-width: 260px;
+            max-width: 220px;
             color: #a83312;
             font-weight: 600;
+        }
+
+        /* Action cell: buttons wrap instead of clipping */
+        .vi-table td.action-cell {
+            white-space: normal;
+            min-width: 190px;
+        }
+        .action-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Filter row inside table header */
+        .vi-table tr.filter-row th {
+            background: #f4f8fc;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e3ebf3;
+        }
+        .vi-table tr.filter-row select {
+            width: 100%;
+            min-width: 80px;
+            font: inherit;
+            font-size: .76rem;
+            padding: 4px 6px;
+            border: 1px solid #cfdbe8;
+            border-radius: 6px;
+            background: #fff;
+            color: #14263b;
+            cursor: pointer;
         }
 
         .st {
@@ -164,29 +230,30 @@
             color: #fff;
             font-weight: 700;
             font-size: .78rem;
+            white-space: nowrap;
         }
 
         .btn-vi {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             font: inherit;
             font-weight: 700;
-            font-size: .8rem;
-            padding: 6px 13px;
+            font-size: .78rem;
+            padding: 6px 11px;
             border: 0;
             border-radius: 8px;
             color: #fff;
             cursor: pointer;
             text-decoration: none;
+            white-space: nowrap;
         }
         .btn-vi.verify { background: #0097A7; }
         .btn-vi.verify:hover { background: #007d8a; }
         .btn-vi.comment { background: #013a6b; }
         .btn-vi.comment:hover { background: #012a4e; }
-
         .btn-vi.view { background: #013a6b; }
-        .btn-vi.view:hover { background: #012a4e; }        
+        .btn-vi.view:hover { background: #012a4e; }
 
         /* Pagination */
         .vpg {
@@ -223,10 +290,19 @@
             color: #64788c;
             padding: 40px 10px;
         }
+
+        @media (max-width: 900px) {
+            .vi-table th, .vi-table td { padding: 9px 8px; font-size: .82rem; }
+            .vi-table td.action-cell { min-width: 160px; }
+        }
         @media (max-width: 576px) {
-            .vi-main { width: calc(100% - 28px); padding: 20px 0 30px; }
-            .vi-card { padding: 16px 12px; }
-            .vi-head h1 { font-size: 1.35rem; }
+            .vi-main { width: calc(100% - 24px); padding: 18px 0 30px; }
+            .vi-card { padding: 14px 10px; }
+            .vi-head h1 { font-size: 1.3rem; }
+            .vt { padding: 8px 12px; font-size: .85rem; }
+            .vi-table th, .vi-table td { padding: 8px 6px; font-size: .78rem; }
+            .vi-table td.remark { max-width: 160px; }
+            .btn-vi { font-size: .72rem; padding: 5px 9px; }
         }
 
         /* Remarks modal */
@@ -267,7 +343,7 @@
         .rm-table tr:last-child td { border-bottom: 0; }
         .rm-table td.sr { width: 56px; color: #64788c; font-weight: 700; }
         .rm-table td.txt { white-space: pre-wrap; overflow-wrap: anywhere; color: #14263b; }
-        .rm-empty { text-align: center; color: #64788c; padding: 24px; }        
+        .rm-empty { text-align: center; color: #64788c; padding: 24px; }
     </style>
 </head>
 <body>
@@ -287,6 +363,9 @@
         <button class="vt" data-tab="verified" style="--c:#1f9d57">
             ✔ Verified <b id="c-verified">0</b>
         </button>
+        <button class="vt" data-tab="reject" style="--c:#b53838">
+            ✖ Recommend for Rejection <b id="c-reject">0</b>
+        </button>
         <button class="vt" data-tab="sent_back" style="--c:#d64545">
             ↩ Sent Back <b id="c-sent_back">0</b>
         </button>
@@ -298,23 +377,48 @@
     <section class="vi-card">
         <div class="vi-card-head">
             <h2>🏅 Sports Scholarship Applications</h2>
-            <input type="text" id="viSearch" class="vi-search"
-                placeholder="Search by Application No., Name, Sport, Status…">
+            <input type="text" id="viSearch" class="vi-search" placeholder="Quick search…">
+        </div>
+
+        <div class="vi-show-row">
+            <label>
+                Show
+                <select id="pageSizeSelect">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="All">All</option>
+                </select>
+                entries
+            </label>
+            <span id="viTotalInfo" style="font-size:.85rem;color:#64788c;"></span>
         </div>
 
         <div class="tbl-wrap">
             <table class="vi-table">
                 <thead>
                     <tr>
-                        <th>Application No.</th>
-                        <th>Scheme Level</th>
-                        <th>Sport</th>
-                        <th>Age</th>
-                        <th>Competition</th>
-                        <th>Status</th>
-                        <th>Correction Remark</th>
-                        <th>Financial Year</th>
-                        <th>Action</th>
+                        <th style="width:12%;">Application No.</th>
+                        <th style="width:11%;">Scheme Level</th>
+                        <th style="width:10%;">Sport</th>
+                        <th style="width:6%;">Age</th>
+                        <th style="width:12%;">Competition</th>
+                        <th style="width:10%;">Status</th>
+                        <th style="width:16%;">Correction Remark</th>
+                        <th style="width:8%;">Financial Year</th>
+                        <th style="width:15%;">Action</th>
+                    </tr>
+                    <tr class="filter-row">
+                        <th><select id="flt-appNo"><option value="">All</option></select></th>
+                        <th><select id="flt-schemeLevel"><option value="">All</option></select></th>
+                        <th><select id="flt-sport"><option value="">All</option></select></th>
+                        <th><select id="flt-age"><option value="">All</option></select></th>
+                        <th><select id="flt-competition"><option value="">All</option></select></th>
+                        <th><select id="flt-statusName"><option value="">All</option></select></th>
+                        <th><select id="flt-remark"><option value="">All</option></select></th>
+                        <th><select id="flt-financialYear"><option value="">All</option></select></th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody id="viBody">
@@ -346,15 +450,18 @@
 <div data-include="/fragments/footer.html"></div>
 <script src="/js/layout.js" defer></script>
 <script>
-    const PAGE_SIZE = 10;
     let currentTab = "to_be_verified";
     let allRows = [];
     let currentPage = 1;
+    let pageSize = 10;
+
+    const FILTER_FIELDS = ["appNo", "schemeLevel", "sport", "age", "competition", "statusName", "remark", "financialYear"];
 
     function statusStyle(id, color) {
         if (color) return `background:${color}`;
         if (id === 1) return "background:#0b4f9c";
         if (id === 4) return "background:#1f9d57";
+        if (id === 7) return "background:#b53838";
         if (id === 2) return "background:#e8731a";
         return "background:#64788c";
     }
@@ -366,15 +473,46 @@
         }[c]));
     }
 
+    function populateFilters() {
+        FILTER_FIELDS.forEach(f => {
+            const sel = $("#flt-" + f);
+            const current = sel.val() || "";
+            const seen = new Set();
+            allRows.forEach(r => {
+                const v = (r[f] ?? "").toString().trim();
+                if (v) seen.add(v);
+            });
+            const values = Array.from(seen).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            let html = '<option value="">All</option>';
+            values.forEach(v => {
+                html += `<option value="${esc(v)}">${esc(v)}</option>`;
+            });
+            sel.html(html);
+            if (values.includes(current)) sel.val(current);
+        });
+    }
+
     function filteredRows() {
         const q = ($("#viSearch").val() || "").trim().toLowerCase();
-        if (!q) return allRows;
+        const f = {};
+        FILTER_FIELDS.forEach(key => {
+            f[key] = ($("#flt-" + key).val() || "").toString().trim().toLowerCase();
+        });
+
         return allRows.filter(r => {
-            const hay = [
-                r.appNo, r.fullName, r.sport, r.schemeLevel,
-                r.competition, r.statusName, r.financialYear, r.remark
-            ].filter(Boolean).join(" ").toLowerCase();
-            return hay.includes(q);
+            if (q) {
+                const hay = [
+                    r.appNo, r.fullName, r.sport, r.schemeLevel,
+                    r.competition, r.statusName, r.financialYear, r.remark
+                ].filter(Boolean).join(" ").toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            for (const key of FILTER_FIELDS) {
+                if (!f[key]) continue;
+                const val = (r[key] ?? "").toString().trim().toLowerCase();
+                if (val !== f[key]) return false;
+            }
+            return true;
         });
     }
 
@@ -382,10 +520,11 @@
         const body = $("#viBody");
         const rows = filteredRows();
         const total = rows.length;
-        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        const effectiveSize = (pageSize === "All") ? Math.max(total, 1) : pageSize;
+        const pages = Math.max(1, Math.ceil(total / effectiveSize));
         if (currentPage > pages) currentPage = pages;
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const slice = rows.slice(start, start + PAGE_SIZE);
+        const start = (currentPage - 1) * effectiveSize;
+        const slice = (pageSize === "All") ? rows : rows.slice(start, start + effectiveSize);
 
         if (slice.length === 0) {
             body.html('<tr><td colspan="9" class="empty">No applications found.</td></tr>');
@@ -405,10 +544,12 @@
                     <td><span class="st" style="${statusStyle(r.statusId, r.statusColor)}">${esc(r.statusName)}</span></td>
                     <td class="remark">${remark}</td>
                     <td>${esc(r.financialYear)}</td>
-                    <td>
-                        ${verifyBtn}
-                        <a class="btn-vi view" href="/verifier/view/${r.id}">👁 View</a>
-                        <button type="button" class="btn-vi comment" data-remarks-id="${r.id}">👁 View Remarks</button>
+                    <td class="action-cell">
+                        <div class="action-wrap">
+                            ${verifyBtn}
+                            <a class="btn-vi view" href="/verifier/view/${r.id}">👁 View</a>
+                            <button type="button" class="btn-vi comment" data-remarks-id="${r.id}">👁 View Remarks</button>
+                        </div>
                     </td>
                 </tr>`;
             }
@@ -416,21 +557,27 @@
         }
 
         const from = total === 0 ? 0 : start + 1;
-        const to = Math.min(start + PAGE_SIZE, total);
+        const to = (pageSize === "All") ? total : Math.min(start + effectiveSize, total);
         $("#viInfo").text(`Showing ${from}–${to} of ${total}`);
+        $("#viTotalInfo").text(`Filtered: ${total} / Total: ${allRows.length}`);
 
-        let pg = `<button ${currentPage === 1 ? "disabled" : ""} data-p="${currentPage - 1}">‹ Prev</button>`;
-        for (let i = 1; i <= pages; i++) {
-            pg += `<button class="${i === currentPage ? "on" : ""}" data-p="${i}">${i}</button>`;
+        if (pageSize === "All") {
+            $("#viPages").html("");
+        } else {
+            let pg = `<button ${currentPage === 1 ? "disabled" : ""} data-p="${currentPage - 1}">‹ Prev</button>`;
+            for (let i = 1; i <= pages; i++) {
+                pg += `<button class="${i === currentPage ? "on" : ""}" data-p="${i}">${i}</button>`;
+            }
+            pg += `<button ${currentPage === pages ? "disabled" : ""} data-p="${currentPage + 1}">Next ›</button>`;
+            $("#viPages").html(pg);
         }
-        pg += `<button ${currentPage === pages ? "disabled" : ""} data-p="${currentPage + 1}">Next ›</button>`;
-        $("#viPages").html(pg);
     }
 
     function loadTab(tab) {
         currentTab = tab;
         currentPage = 1;
         $("#viSearch").val("");
+        FILTER_FIELDS.forEach(k => $("#flt-" + k).val(""));
         $(".vt").removeClass("on");
         $(`.vt[data-tab="${tab}"]`).addClass("on");
         $("#viBody").html('<tr><td colspan="9" class="empty">Loading…</td></tr>');
@@ -450,10 +597,12 @@
                 const c = data.counts || {};
                 $("#c-to_be_verified").text(c.to_be_verified ?? 0);
                 $("#c-verified").text(c.verified ?? 0);
+                $("#c-reject").text(c.reject ?? 0);
                 $("#c-sent_back").text(c.sent_back ?? 0);
                 $("#c-all").text(c.all ?? 0);
 
                 allRows = data.rows || [];
+                populateFilters();
                 renderTable();
             },
             error: function () {
@@ -463,7 +612,6 @@
     }
 
     $(document).ready(function () {
-        // Auth + role guard
         $.ajax({
             url: "/api/auth/me",
             type: "GET",
@@ -489,8 +637,22 @@
             loadTab($(this).data("tab"));
         });
 
-        // Search
+        // Quick search
         $(document).on("input", "#viSearch", function () {
+            currentPage = 1;
+            renderTable();
+        });
+
+        // Per-column filters
+        $(document).on("change", ".filter-row select", function () {
+            currentPage = 1;
+            renderTable();
+        });
+
+        // Show entries selector
+        $(document).on("change", "#pageSizeSelect", function () {
+            const v = $(this).val();
+            pageSize = (v === "All") ? "All" : parseInt(v, 10);
             currentPage = 1;
             renderTable();
         });
@@ -545,7 +707,6 @@
         $(document).on("click", "#remarksOverlay", function (e) {
             if (e.target.id === "remarksOverlay") $("#remarksOverlay").removeClass("on");
         });
-
     });
 </script>
 
