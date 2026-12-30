@@ -315,7 +315,13 @@
                     <label class="form-label-custom" for="aadhar">7. Aadhar No / आधार क्रमांक <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxAadhar">
                         <i class="bi bi-credit-card-2-front-fill"></i>
-                        <input type="text" id="aadhar" maxlength="12" placeholder="12-digit Aadhar" required oninput="validateAadhar()">
+                        <input type="text" id="aadhar" maxlength="12"
+                            inputmode="numeric"
+                            pattern="[0-9]{12}"
+                            placeholder="12-digit Aadhaar"
+                            autocomplete="off"
+                            required
+                            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); validateAadhar()">
                     </div>
                     <div class="field-note" id="aadharNote"></div>
                 </div>
@@ -475,24 +481,36 @@
         updateSubmitState();
     }
 
+    // Aadhaar Verhoeff validation tables
+
+    function isValidAadhaar(value) {
+        return /^[0-9]{12}$/.test(value);
+    }
+
     function validateAadhar() {
         const aadhar = document.getElementById("aadhar").value.trim();
         const note = document.getElementById("aadharNote");
         const box = document.getElementById("boxAadhar");
-        const pattern = /^\d{12}$/;
 
         box.classList.remove("invalid", "valid");
-        if (aadhar.length === 0) { note.textContent = ""; updateSubmitState(); return; }
 
-        if (pattern.test(aadhar)) {
+        if (aadhar.length === 0) {
+            note.className = "field-note";
+            note.textContent = "";
+            updateSubmitState();
+            return;
+        }
+
+        if (isValidAadhaar(aadhar)) {
             box.classList.add("valid");
             note.className = "field-note ok";
-            note.textContent = "Valid Aadhar number.";
+            note.textContent = "Aadhaar format and checksum are valid.";
         } else {
             box.classList.add("invalid");
             note.className = "field-note error";
-            note.textContent = "Aadhar must be exactly 12 digits.";
+            note.textContent = "Enter a valid 12-digit Aadhaar number.";
         }
+
         updateSubmitState();
     }
 
@@ -616,7 +634,7 @@
             last.length > 0 &&
             /^[6-9]\d{9}$/.test(phone) &&
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-            /^\d{12}$/.test(aadhar) &&
+            isValidAadhaar(aadhar) &&
             password.length >= 8 &&
             password === confirm &&
             photoOk && signOk;

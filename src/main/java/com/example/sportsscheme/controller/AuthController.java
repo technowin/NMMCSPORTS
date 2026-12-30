@@ -56,21 +56,54 @@ public class AuthController {
 
         Map<String, Object> response = new HashMap<>();
         try {
+
+            // Aadhaar validation
+            String normalizedAadhar = aadhar == null ? "" : aadhar.trim();
+
+            if (!isValidAadhaar(normalizedAadhar)) {
+                throw new RuntimeException("Please enter a valid 12-digit Aadhaar number.");
+            }
+
+            // Check duplicate Aadhaar
+            if (userRepository.existsByAadhar(normalizedAadhar)) {
+                throw new RuntimeException("This Aadhaar number is already registered.");
+            }
+
+            // Check duplicate username
+            String normalizedUsername = username.trim();
+
+            if (userRepository.existsByUsername(normalizedUsername)) {
+                throw new RuntimeException("This username is already registered. Please choose another.");
+            }
+
             validateImage(photo, "Photo");
             validateImage(signature, "Signature");
 
             User user = authService.register(
-                    username, email, password, fullName, firstName, middleName,
-                    lastName, phone, aadhar, benefecieryName, roleId, photo, signature);
+                    normalizedUsername, email, password, fullName, firstName, middleName,
+                    lastName, phone, normalizedAadhar, benefecieryName, roleId, photo, signature);
 
             response.put("success", true);
             response.put("message", "User registered");
             response.put("userId", user.getId());
         } catch (Exception e) {
             response.put("success", false);
-            response.put("message", e.getMessage());
+
+            String message = e.getMessage();
+
+            if (message != null && message.contains("UK6lisc1l1gp3km53sgs4y8b844")) {
+                message = "This Aadhaar number is already registered.";
+            }
+
+            response.put("message", message != null
+                    ? message
+                    : "Registration failed. Please try again.");
         }
         return response;
+    }
+
+    private boolean isValidAadhaar(String aadhaar) {
+        return aadhaar != null && aadhaar.matches("^[0-9]{12}$");
     }
 
     private void validateImage(MultipartFile file, String fieldName) {

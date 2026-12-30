@@ -789,8 +789,10 @@
                   <input
                     type="text"
                     class="form-control"
+                    id="ifscCode"
                     name="ifscCode"
                     placeholder="उदा. SBIN0001234"
+                    maxlength="11"
                     required
                   />
                 </div>
@@ -998,6 +1000,46 @@
     <script>
       const MAX_PDF_SIZE = 2 * 1024 * 1024; // 2 MB
 
+      function isValidIFSC(v) {
+        return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.trim().toUpperCase());
+      }
+
+      function validateBankDetails() {
+        const ifsc = $("#ifscCode").val().trim().toUpperCase();
+        const accountNo = $("#accountNo").val().trim();
+        const confirmAccountNo = $("#accountNoConfirm").val().trim();
+
+        $("#ifscCode").val(ifsc);
+
+        if (!isValidIFSC(ifsc)) {
+          Swal.fire(
+            "त्रुटी",
+            "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).",
+            "error",
+          );
+          $("#ifscCode").focus();
+          return false;
+        }
+
+        if (!accountNo || !confirmAccountNo) {
+          Swal.fire("त्रुटी", "कृपया खाते क्रमांक भरा.", "error");
+          $("#accountNo").focus();
+          return false;
+        }
+
+        if (accountNo !== confirmAccountNo) {
+          Swal.fire(
+            "त्रुटी",
+            "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.",
+            "error",
+          );
+          $("#accountNoConfirm").focus();
+          return false;
+        }
+
+        return true;
+      }
+
       $(document).ready(function () {
         // PDF validation + preview
         $(document).on("change", ".pdf-input", function () {
@@ -1076,11 +1118,6 @@
           }
         });
 
-        function isValidIFSC(v) {
-          // IFSC: 4 letters + 0 + 6 alphanumeric characters (11 total)
-          return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.trim().toUpperCase());
-        }
-
         function validateForm() {
           // collect invalid visible fields
           const form = document.getElementById("applicationForm");
@@ -1132,28 +1169,7 @@
           // 1. Check all required fields (includes declaration checkbox)
           if (!validateForm()) return;
 
-          const ifsc = $("input[name='ifscCode']").val().trim().toUpperCase();
-          if (!isValidIFSC(ifsc)) {
-            Swal.fire(
-              "त्रुटी",
-              "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).",
-              "error",
-            );
-            $("input[name='ifscCode']").focus();
-            return;
-          }
-
-          if (
-            $("#accountNo").val().trim() !== $("#accountNoConfirm").val().trim()
-          ) {
-            Swal.fire(
-              "त्रुटी",
-              "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.",
-              "error",
-            );
-            $("#accountNoConfirm").focus();
-            return;
-          }
+          if (!validateBankDetails()) return;
 
           // 3. Association mandatory if authority = Association/Organization
           const orgVal = $("#organisingAuthority").val();
@@ -1212,7 +1228,8 @@
               success: function (res) {
                 if (res.success) {
                   Swal.fire("यशस्वी!", "अर्ज जतन झाला.", "success").then(() => {
-                    window.location.href = "/application/view?id=" + res.formId;
+                    window.location.href =
+                      "/application/view?id=" + encodeURIComponent(res.encId);
                   });
                 } else {
                   Swal.fire(
@@ -1236,8 +1253,8 @@
         function showYearWarning(year) {
           $("#yearWarning").remove();
           const note = `<div id="yearWarning" style="color:#dc3545;font-weight:700;font-size:0.85rem;margin-top:6px;">
-            तुम्ही ${year} वर्षासाठी आधीच अर्ज भरला आहे. कृपया दुसरे वर्ष निवडा.
-        </div>`;
+                            तुम्ही ${year} वर्षासाठी आधीच अर्ज भरला आहे. कृपया दुसरे वर्ष निवडा.
+                        </div>`;
           $("#year").closest(".col-md-4").append(note);
           $("#saveDraftBtn, #submitBtn").prop("disabled", true);
           Swal.fire(
@@ -1246,6 +1263,7 @@
             "error",
           );
         }
+
         function clearYearWarning() {
           $("#yearWarning").remove();
           $("#saveDraftBtn, #submitBtn").prop("disabled", false);
@@ -1319,6 +1337,7 @@
       });
 
       $("#saveDraftBtn").on("click", function () {
+        if (!validateBankDetails()) return;
         // validate only the basics needed for draft? For draft, no strict required validation needed
         $(
           "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
