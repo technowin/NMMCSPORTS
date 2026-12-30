@@ -915,7 +915,8 @@ public class WorkflowController {
             case "reject"    -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
             case "sent_back" -> rows = appFormRepo.findByStatusidOrderByIdDesc(2);
             case "all"       -> rows = appFormRepo.findAllByOrderByIdDesc();
-            default          -> rows = appFormRepo.findByStatusidOrderByIdDesc(1);
+            default          -> rows = appFormRepo.findByStatusidInOrderByIdDesc(
+                                        Arrays.asList(1, 3, 9));
         }
 
         // statusId -> StatusMaster (active only)
@@ -950,7 +951,8 @@ public class WorkflowController {
 
     private Map<String, Object> tabCounts() {
         Map<String, Object> c = new HashMap<>();
-        c.put("to_be_verified", appFormRepo.findByStatusidOrderByIdDesc(1).size());
+        c.put("to_be_verified", appFormRepo.findByStatusidInOrderByIdDesc(
+                                    Arrays.asList(1, 3, 9)).size());
         c.put("verified",       appFormRepo.findByStatusidOrderByIdDesc(4).size());
         c.put("reject",         appFormRepo.findByStatusidOrderByIdDesc(7).size());
         c.put("sent_back",      appFormRepo.findByStatusidOrderByIdDesc(2).size());
@@ -1279,6 +1281,33 @@ public class WorkflowController {
     public String verifierViewPage(@PathVariable Integer id) {
         return "forward:/Workflow/Verifier/verification_view.html";
     }
+
+@ResponseBody
+@GetMapping("/api/verifier/dashboard")
+public Map<String, Object> verifierDashboardData(@RequestParam(defaultValue = "") String year,
+                                                 HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+    List<Map<String, Object>> rows = new ArrayList<>();
+    res.put("years", Collections.emptyList());
+    res.put("sports", Collections.emptyList());
+    res.put("rows", rows);
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    if (roleId == null || roleId != 3) {
+        return res;
+    }
+
+    for (Object[] r : appFormRepo.dashboardCounts(year)) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("sport", r[0]);
+        m.put("statusId", r[1]);
+        m.put("count", r[2]);
+        rows.add(m);
+    }
+    res.put("years", paramRepo.findActiveValues("Year"));
+    res.put("sports", paramRepo.findActiveValues("Game"));
+    return res;
+}
 
 // -------------------  VERIFICATION REGION END -------------------------------
 
