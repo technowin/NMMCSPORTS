@@ -34,6 +34,7 @@ public class WorkflowController {
     private final ParameterMasterRepository paramRepo;
     private final StatusMasterRepository statusRepo;    
     private final ApplicationNumberService appNumberService;
+    private final ApplicationFormHistoryRepository appFormHistoryRepo;
 
 
     @Value("${app.upload.base-dir}")
@@ -46,7 +47,8 @@ public class WorkflowController {
                           UserRepository userRepo,
                           ParameterMasterRepository paramRepo,
                           StatusMasterRepository statusRepo,
-                          ApplicationNumberService appNumberService) {
+                          ApplicationNumberService appNumberService,
+                          ApplicationFormHistoryRepository appFormHistoryRepo) {
     this.contentRepo = contentRepo;
     this.docMasterRepo = docMasterRepo;
     this.docDetailRepo = docDetailRepo;
@@ -55,6 +57,7 @@ public class WorkflowController {
     this.paramRepo = paramRepo;
     this.statusRepo = statusRepo;         // <-- assign
     this.appNumberService = appNumberService;
+    this.appFormHistoryRepo = appFormHistoryRepo;    
 }
 
     @ResponseBody
@@ -741,6 +744,35 @@ public class WorkflowController {
         return c;
     }
 
+    // -------- API: Remarks history for an application (from application_form_history) --------
+
+    @ResponseBody
+    @GetMapping("/api/verifier/application/{id}/remarks-history")
+    public Map<String, Object> verifierRemarksHistory(@PathVariable Integer id, HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 3) {
+            res.put("success", false);
+            res.put("message", "Not authorised.");
+            return res;
+        }
+
+        List<ApplicationFormHistory> hist =
+                appFormHistoryRepo.findByApplicationFormIdOrderByActionDateDesc(id);
+
+        List<String> remarks = new ArrayList<>();
+        for (ApplicationFormHistory h : hist) {
+            if (h.getRemark() != null && !h.getRemark().trim().isEmpty()) {
+                remarks.add(h.getRemark().trim());
+            }
+        }
+
+        res.put("success", true);
+        res.put("remarks", remarks);
+        return res;
+    }
+
     // -------- VERIFIER PAGE: Verify one application --------
 
     @LoginRequired
@@ -815,10 +847,38 @@ public class WorkflowController {
         res.put("form", form);
 
         // Documents for this application
-        List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(id);
         List<Map<String, Object>> docOut = new ArrayList<>();
+
+        // 1) Photo (doc_id = 1) and Signature (doc_id = 2) — fetched by user_id
+        //    (they are uploaded once at registration, so application_id is null)
+        Integer appUserId = f.getUser() != null ? f.getUser().getId() : null;
+        if (appUserId != null) {
+            List<DocumentDetails> userDocs = docDetailRepo.findByUser_Id(appUserId);
+            for (DocumentDetails d : userDocs) {
+                DocumentMaster dm = d.getDocumentMaster();
+                if (dm == null) continue;
+                Integer dmId = dm.getId();
+                if (dmId == null || (dmId != 1 && dmId != 2)) continue; // only Photo + Signature
+
+                Map<String, Object> m = new HashMap<>();
+                m.put("id", d.getId());
+                m.put("docId", dmId);
+                m.put("docName", dm.getDocName());
+                m.put("filename", d.getFilename());
+                m.put("filepath", d.getFilepath());
+                m.put("viewUrl", "/api/files/" + d.getFilepath());
+                m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
+                docOut.add(m);
+            }
+        }
+
+        // 2) All other documents — fetched by application_id
+        List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(id);
         for (DocumentDetails d : docs) {
             DocumentMaster dm = d.getDocumentMaster();
+            if (dm != null && dm.getId() != null && (dm.getId() == 1 || dm.getId() == 2)) {
+                continue; // skip Photo/Signature if they also happened to be linked to the app
+            }
             Map<String, Object> m = new HashMap<>();
             m.put("id", d.getId());
             m.put("docId", dm != null ? dm.getId() : null);
@@ -829,6 +889,7 @@ public class WorkflowController {
             m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
             docOut.add(m);
         }
+
         res.put("documents", docOut);
 
         res.put("success", true);

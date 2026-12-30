@@ -228,6 +228,46 @@
             .vi-card { padding: 16px 12px; }
             .vi-head h1 { font-size: 1.35rem; }
         }
+
+        /* Remarks modal */
+        .rm-ov {
+            position: fixed; inset: 0; background: rgba(10,25,45,.6);
+            display: none; align-items: center; justify-content: center;
+            z-index: 130; padding: 20px;
+        }
+        .rm-ov.on { display: flex; }
+        .rm-md {
+            background: #fff; border-radius: 16px;
+            width: min(640px, 100%); max-height: 85vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.35);
+        }
+        .rm-md-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px; background: #0b3d7a; color: #fff;
+            font-weight: 700; font-size: 1rem;
+        }
+        .rm-md-head button {
+            font: inherit; background: rgba(255,255,255,.15);
+            border: 0; color: #fff; border-radius: 8px;
+            padding: 5px 12px; cursor: pointer;
+        }
+        .rm-md-body { padding: 16px 20px 20px; overflow-y: auto; }
+        .rm-table-wrap { border: 1px solid #e3ebf3; border-radius: 10px; overflow-x: auto; }
+        .rm-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+        .rm-table th {
+            background: #eaf1f8; color: #33506d; text-align: left;
+            padding: 9px 12px; font-size: .7rem; text-transform: uppercase;
+            letter-spacing: .4px; white-space: nowrap;
+        }
+        .rm-table td {
+            padding: 9px 12px; border-bottom: 1px solid #eef3f8;
+            vertical-align: top;
+        }
+        .rm-table tr:last-child td { border-bottom: 0; }
+        .rm-table td.sr { width: 56px; color: #64788c; font-weight: 700; }
+        .rm-table td.txt { white-space: pre-wrap; overflow-wrap: anywhere; color: #14263b; }
+        .rm-empty { text-align: center; color: #64788c; padding: 24px; }        
     </style>
 </head>
 <body>
@@ -290,6 +330,19 @@
     </section>
 </main>
 
+<!-- View Remarks modal -->
+<div class="rm-ov" id="remarksOverlay">
+    <div class="rm-md">
+        <div class="rm-md-head">
+            <span><i class="bi bi-chat-left-text"></i> View Remarks</span>
+            <button type="button" id="remarksClose">Close ✕</button>
+        </div>
+        <div class="rm-md-body" id="remarksBody">
+            <div class="rm-empty">Loading…</div>
+        </div>
+    </div>
+</div>
+
 <div data-include="/fragments/footer.html"></div>
 <script src="/js/layout.js" defer></script>
 <script>
@@ -340,6 +393,9 @@
             let html = "";
             for (const r of slice) {
                 const remark = r.remark ? esc(r.remark) : "—";
+                const verifyBtn = (currentTab === "to_be_verified")
+                    ? `<a class="btn-vi verify" href="/verifier/verify/${r.id}">🔍 Verify</a>`
+                    : "";
                 html += `<tr>
                     <td class="appno">${esc(r.appNo)}</td>
                     <td>${esc(r.schemeLevel)}</td>
@@ -350,9 +406,9 @@
                     <td class="remark">${remark}</td>
                     <td>${esc(r.financialYear)}</td>
                     <td>
-                        <a class="btn-vi verify" href="/verifier/verify/${r.id}">🔍 Verify</a>
+                        ${verifyBtn}
                         <a class="btn-vi view" href="/verifier/view/${r.id}">👁 View</a>
-                        <a class="btn-vi comment" href="/verifier/comment/${r.id}">👁 View comment</a>
+                        <button type="button" class="btn-vi comment" data-remarks-id="${r.id}">👁 View Remarks</button>
                     </td>
                 </tr>`;
             }
@@ -445,6 +501,51 @@
             currentPage = parseInt($(this).data("p"), 10);
             renderTable();
         });
+
+        // View Remarks modal
+        $(document).on("click", ".btn-vi.comment", function () {
+            const appId = $(this).data("remarks-id");
+            $("#remarksBody").html('<div class="rm-empty">Loading…</div>');
+            $("#remarksOverlay").addClass("on");
+
+            $.ajax({
+                url: `/api/verifier/application/${appId}/remarks-history`,
+                type: "GET",
+                dataType: "json",
+                success: function (data) {
+                    if (!data.success) {
+                        $("#remarksBody").html(`<div class="rm-empty">${esc(data.message || "Error")}</div>`);
+                        return;
+                    }
+                    const rows = data.remarks || [];
+                    if (rows.length === 0) {
+                        $("#remarksBody").html('<div class="rm-empty">No remarks found.</div>');
+                        return;
+                    }
+                    let html = `<div class="rm-table-wrap"><table class="rm-table">
+                        <thead><tr><th>SrNo</th><th>Remarks</th></tr></thead><tbody>`;
+                    rows.forEach(function (r, i) {
+                        html += `<tr>
+                            <td class="sr">${i + 1}</td>
+                            <td class="txt">${esc(r)}</td>
+                        </tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                    $("#remarksBody").html(html);
+                },
+                error: function () {
+                    $("#remarksBody").html('<div class="rm-empty">Failed to load remarks.</div>');
+                }
+            });
+        });
+
+        $(document).on("click", "#remarksClose", function () {
+            $("#remarksOverlay").removeClass("on");
+        });
+        $(document).on("click", "#remarksOverlay", function (e) {
+            if (e.target.id === "remarksOverlay") $("#remarksOverlay").removeClass("on");
+        });
+
     });
 </script>
 
