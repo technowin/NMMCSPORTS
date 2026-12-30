@@ -100,53 +100,124 @@
             font-weight: 600;
         }
     </style>
+    <style>
+        .breadcrumb-bar {
+            max-width: 1280px;
+            margin: 18px auto 0 auto;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid #e7eef7;
+            font-size: 0.85rem;
+            color: #6c757d;
+            box-shadow: 0 4px 12px rgba(6,43,91,0.05);
+        }
+        .breadcrumb-nav a {
+            color: #0b3d7a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .breadcrumb-nav a:hover { text-decoration: underline; }
+        .breadcrumb-nav i { font-size: 0.78rem; }
+        .breadcrumb-btn-back {
+            background: #fff;
+            border: 1.5px solid #0b3d7a;
+            color: #0b3d7a;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-weight: 600;
+            font-size: 0.83rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .breadcrumb-btn-back:hover { background: #eef4fb; color: #0b3d7a; }
+    </style>
 </head>
 <body>
 
 <div data-include="/fragments/header.html"></div>
 
-<div class="instruction-card">
-    <h2>अर्जदाराची संमती व सूचना</h2>
-    <p class="text-muted">अर्ज पुढे सुरू करण्यापूर्वी खालील सर्व मुद्दे वाचा:</p>
+    <div class="breadcrumb-bar">
+        <div class="breadcrumb-nav">
+            <a href="/dashboard"><i class="bi bi-house-fill"></i> Dashboard</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Instructions</span>
+        </div>
+        <a href="/dashboard" class="breadcrumb-btn-back">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
 
-    <ol class="instruction-list" id="instructionList"></ol>
+    <div class="instruction-card" id="instructionSection">
+        <h2>अर्जदाराची संमती व सूचना</h2>
+        <p class="text-muted">अर्ज पुढे सुरू करण्यापूर्वी खालील सर्व मुद्दे वाचा:</p>
 
-    <div class="agree-box">
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="agreeCheck" onchange="toggleButton()">
-            <label class="form-check-label fw-semibold" for="agreeCheck">
-                वरील सर्व सूचना वाचल्या असून त्या मला मान्य आहेत.
-            </label>
+        <ol class="instruction-list" id="instructionList"></ol>
+
+        <div class="agree-box">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="agreeCheck" onchange="toggleButton()">
+                <label class="form-check-label fw-semibold" for="agreeCheck">
+                    वरील सर्व सूचना वाचल्या असून त्या मला मान्य आहेत.
+                </label>
+            </div>
+        </div>
+
+        <div class="text-end mt-4">
+            <button class="btn-cancel me-2" onclick="window.location.href='/dashboard'">रद्द करा</button>
+            <button class="btn-next" id="nextBtn" disabled onclick="window.location.href='/application-form'">पुढे जा</button>
         </div>
     </div>
 
-    <div class="text-end mt-4">
-        <button class="btn-cancel me-2" onclick="window.location.href='/dashboard'">रद्द करा</button>
-        <button class="btn-next" id="nextBtn" disabled onclick="window.location.href='/application-form'">पुढे जा</button>
-    </div>
-</div>
-<div data-include="/fragments/footer.html"></div>
-<script src="/js/layout.js" defer></script>
-<script>
-    $(document).ready(function () {
-        $.get("/api/content/applicationform", function (data) {
-            let html = "";
-            if (data && data.length > 0) {
-                data.forEach(c => {
-                    html += `<li>${c.contentText}</li>`;
-                });
-            } else {
-                html = "<li>सूचना उपलब्ध नाहीत.</li>";
-            }
-            $("#instructionList").html(html);
-        }).fail(function () {
-            $("#instructionList").html("<li>सूचना लोड करताना त्रुटी आली.</li>");
-        });
-    });
+    <div data-include="/fragments/footer.html"></div>
 
-    function toggleButton() {
-        $("#nextBtn").prop("disabled", !$("#agreeCheck").is(":checked"));
-    }
-</script>
+    <script src="/js/layout.js" defer></script>
+
+    <script>
+        $(document).ready(function () {
+            $.get("/api/content/applicationform", function (data) {
+                let html = "";
+                if (data && data.length > 0) {
+                    data.forEach(c => {
+                        html += `<li>${c.contentText}</li>`;
+                    });
+                } else {
+                    html = "<li>सूचना उपलब्ध नाहीत.</li>";
+                }
+                $("#instructionList").html(html);
+            }).fail(function () {
+                $("#instructionList").html("<li>सूचना लोड करताना त्रुटी आली.</li>");
+            });
+        });
+
+        function toggleButton() {
+            $("#nextBtn").prop("disabled", !$("#agreeCheck").is(":checked"));
+        }
+    </script>
+
+    <script>
+        $(window).on("load", function () {
+            const params = new URLSearchParams(location.search);
+            if (params.get("from") === "dashboard") {
+                const el = document.getElementById("instructionSection");
+                if (el) {
+                    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+                }
+            }
+        });
+    </script>
 </body>
 </html>

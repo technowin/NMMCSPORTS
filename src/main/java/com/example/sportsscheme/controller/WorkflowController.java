@@ -87,6 +87,12 @@ public class WorkflowController {
     }
 
     @LoginRequired
+    @GetMapping("/application/edit")
+    public String applicationEditPage() {
+        return "forward:/Workflow/application-edit.html";
+    }
+
+    @LoginRequired
     @GetMapping("/application/view")
     public String applicationViewPage() {
         return "forward:/Workflow/application-view.html";
@@ -163,6 +169,7 @@ public class WorkflowController {
             counts.put("submitted", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 1).count());
             counts.put("verified", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 4).count());
             counts.put("sent_back", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 2).count());
+            counts.put("draft", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 11).count());
 
             res.put("success", true);
             res.put("rows", rows);
@@ -186,7 +193,7 @@ public class WorkflowController {
 
     @ResponseBody
     @GetMapping("/api/application/prefill")
-    public Map<String, Object> prefill(HttpSession session) {
+    public Map<String, Object> prefill(@RequestParam(required = false) Integer id, HttpSession session) {
         Integer userId = (Integer) session.getAttribute("userId");
         User user = userRepo.findById(userId).orElseThrow();
         Map<String, Object> res = new HashMap<>();
@@ -204,52 +211,53 @@ public class WorkflowController {
             if ("Applicant Signature".equals(d.getDocumentMaster().getDocName())) res.put("signaturePath", d.getFilepath());
         }
 
-        // Existing draft if any
-        appFormRepo.findByUser_Id(userId).ifPresent(f -> {
-            Map<String, Object> draft = new HashMap<>();
-            draft.put("statusid", f.getStatusid());
-            draft.put("year", f.getYear());
-            draft.put("dob", f.getDob() != null ? f.getDob().toString() : "");
-            draft.put("gender", f.getGender());
-            draft.put("address", f.getAddress());
-            draft.put("wardNo", f.getWardNo());
-            draft.put("wardName", f.getWardName());
-            draft.put("yearsInWard", f.getYearsInWard());
-            draft.put("achievementLevel", f.getAchievementLevel());
-            draft.put("sportType", f.getSportType());
-            draft.put("achievement", f.getAchievement());
-            draft.put("organisingAuthority", f.getOrganisingAuthority());
-            draft.put("ageGroup", f.getAgeGroup());
-            draft.put("trackSuitSize", f.getTrackSuitSize());
-            draft.put("bankName", f.getBankName());
-            draft.put("ifscCode", f.getIfscCode());
-            draft.put("accountName", f.getAccountName());
-            draft.put("accountNo", f.getAccountNo());
-            draft.put("confirmAccountNo", f.getConfirmAccountNo());
-            draft.put("associationName", f.getAssociationName());
-            draft.put("associationAddress", f.getAssociationAddress());
-            draft.put("associationContactNo", f.getAssociationContactNo());
-            draft.put("appNo", f.getAppNo());
-            res.put("draft", draft);
-            draft.put("declarationAccepted", f.getDeclarationAccepted() != null && f.getDeclarationAccepted());
+        if (id != null) {
+            appFormRepo.findByIdAndUser_Id(id, userId).ifPresent(f -> {
+                Map<String, Object> draft = new HashMap<>();
+                draft.put("id", f.getId());
+                draft.put("statusid", f.getStatusid());
+                draft.put("year", f.getYear());
+                draft.put("dob", f.getDob() != null ? f.getDob().toString() : "");
+                draft.put("gender", f.getGender());
+                draft.put("address", f.getAddress());
+                draft.put("wardNo", f.getWardNo());
+                draft.put("wardName", f.getWardName());
+                draft.put("yearsInWard", f.getYearsInWard());
+                draft.put("achievementLevel", f.getAchievementLevel());
+                draft.put("sportType", f.getSportType());
+                draft.put("achievement", f.getAchievement());
+                draft.put("organisingAuthority", f.getOrganisingAuthority());
+                draft.put("ageGroup", f.getAgeGroup());
+                draft.put("trackSuitSize", f.getTrackSuitSize());
+                draft.put("bankName", f.getBankName());
+                draft.put("ifscCode", f.getIfscCode());
+                draft.put("accountName", f.getAccountName());
+                draft.put("accountNo", f.getAccountNo());
+                draft.put("confirmAccountNo", f.getConfirmAccountNo());
+                draft.put("associationName", f.getAssociationName());
+                draft.put("associationAddress", f.getAssociationAddress());
+                draft.put("associationContactNo", f.getAssociationContactNo());
+                draft.put("appNo", f.getAppNo());
+                draft.put("declarationAccepted", f.getDeclarationAccepted() != null && f.getDeclarationAccepted());
+                res.put("draft", draft);
 
-            // add existing uploaded documents for this application
-            List<Map<String, Object>> docList = new ArrayList<>();
-            for (DocumentDetails d : docs) {
-                if (d.getApplication() != null && d.getApplication().getId().equals(f.getId())) {
-                    Map<String, Object> dm = new HashMap<>();
-                    dm.put("docName", d.getDocumentMaster().getDocName());
-                    dm.put("filename", d.getFilename());
-                    dm.put("filepath", d.getFilepath());
-                    docList.add(dm);
+                List<Map<String, Object>> docList = new ArrayList<>();
+                for (DocumentDetails d : docs) {
+                    if (d.getApplication() != null && d.getApplication().getId().equals(f.getId())) {
+                        Map<String, Object> dm = new HashMap<>();
+                        dm.put("docName", d.getDocumentMaster().getDocName());
+                        dm.put("filename", d.getFilename());
+                        dm.put("filepath", d.getFilepath());
+                        docList.add(dm);
+                    }
                 }
-            }
-            res.put("documents", docList);
-        });
+                res.put("documents", docList);
+            });
+        }
 
         return res;
     }
-
+    
     @ResponseBody
     @PostMapping(value = "/api/application/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @org.springframework.transaction.annotation.Transactional
@@ -291,8 +299,12 @@ public class WorkflowController {
             if (accNo.isEmpty() || accNoConfirm.isEmpty()) throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
             if (!accNo.equals(accNoConfirm)) throw new RuntimeException("खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
 
-            // Load or create
-            ApplicationForm form = appFormRepo.findByUser_Id(userId).orElse(new ApplicationForm());
+            String chosenYear = params.get("year");
+            List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
+            if (!sameYear.isEmpty()) {
+                throw new RuntimeException("You have already filled the form for this year (Draft or Submitted). Please check your index.");
+            }
+            ApplicationForm form = new ApplicationForm();
 
             form.setUser(user);
             form.setYear(params.get("year"));
@@ -334,6 +346,7 @@ public class WorkflowController {
             }
             // Do NOT generate app_no here
 
+            form.setDeclarationAccepted(true);
             ApplicationForm savedForm = appFormRepo.save(form);
 
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
@@ -431,12 +444,12 @@ public class WorkflowController {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
             
-            ApplicationForm form = appFormRepo.findByUser_Id(userId).orElse(new ApplicationForm());
-
-            String declarationAccepted = params.get("declarationAccepted");
-            if (!"true".equalsIgnoreCase(declarationAccepted)) {
-                throw new RuntimeException("कृपया घोषणा मान्य करा.");
+            String chosenYear = params.get("year");
+            List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
+            if (!sameYear.isEmpty()) {
+                throw new RuntimeException("You have already filled the form for this year (Draft or Submitted). Please check your index.");
             }
+            ApplicationForm form = new ApplicationForm();   
 
             form.setUser(user);
             form.setYear(params.get("year"));
@@ -469,7 +482,6 @@ public class WorkflowController {
             form.setAssociationName(isAssociation ? params.get("associationName") : null);
             form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
             form.setAssociationContactNo(isAssociation ? params.get("associationContactNo") : null);
-            form.setDeclarationAccepted("true".equalsIgnoreCase(declarationAccepted));
 
             form.setStatusid(11); // Application Draft
             boolean isNew = (form.getId() == null);
@@ -481,7 +493,9 @@ public class WorkflowController {
                 form.setUpdatedAt(LocalDateTime.now());
                 form.setUpdatedby(userId);
             }
-            // DO NOT generate app_no for draft
+
+            String declarationAccepted = params.get("declarationAccepted");
+            form.setDeclarationAccepted("true".equalsIgnoreCase(declarationAccepted));
 
             ApplicationForm savedForm = appFormRepo.save(form);
 
@@ -510,32 +524,33 @@ public class WorkflowController {
 
     @ResponseBody
     @PostMapping("/api/application/final-submit")
-    @org.springframework.transaction.annotation.Transactional
-    public Map<String, Object> finalSubmit(HttpSession session) {
+    @Transactional
+    public Map<String, Object> finalSubmit(@RequestParam Integer id, HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
-            ApplicationForm form = appFormRepo.findByUser_Id(userId)
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
                     .orElseThrow(() -> new RuntimeException("No application found to submit."));
 
-            // Ensure all mandatory docs/files exist
             validateFinalDocuments(user, form);
 
-            // Ensure required fields are present
             if (form.getYear() == null || form.getYear().isBlank()
                     || form.getSportType() == null || form.getSportType().isBlank()
                     || form.getAccountNo() == null || form.getAccountNo().isBlank())
                 throw new RuntimeException("कृपया सर्व आवश्यक माहिती भरा.");
 
-            // Generate app_no if not already
             if (form.getAppNo() == null || form.getAppNo().trim().isEmpty()) {
                 String appNo = appNumberService.getNextApplicationNumber(user.getUsername());
                 form.setAppNo(appNo);
             }
 
-            form.setStatusid(1); // Application Submitted
+            if (form.getDeclarationAccepted() == null || !form.getDeclarationAccepted()) {
+                throw new RuntimeException("कृपया घोषणा मान्य करा.");
+            }
+
+            form.setStatusid(1);
             form.setUpdatedAt(LocalDateTime.now());
             form.setUpdatedby(userId);
             appFormRepo.save(form);
@@ -578,12 +593,183 @@ public class WorkflowController {
     }
 
     @ResponseBody
-    @GetMapping("/api/application/view")
-    public Map<String, Object> viewApplication(HttpSession session) {
+    @PostMapping(value = "/api/application/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public Map<String, Object> updateApplication(@RequestParam Map<String, String> params,
+                                                @RequestParam Map<String, MultipartFile> files,
+                                                HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
-            ApplicationForm form = appFormRepo.findByUser_Id(userId)
+            User user = userRepo.findById(userId).orElseThrow();
+
+            Integer id = params.get("id") != null ? Integer.valueOf(params.get("id")) : null;
+            if (id == null) throw new RuntimeException("Application id is required.");
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
+                    .orElseThrow(() -> new RuntimeException("Application not found."));
+
+            String declarationAccepted = params.get("declarationAccepted");
+            if (!"true".equalsIgnoreCase(declarationAccepted)) {
+                throw new RuntimeException("कृपया घोषणा मान्य करा.");
+            }
+
+            String organisingAuthority = params.get("organisingAuthority");
+            boolean isAssociation = "Association/Organization".equals(organisingAuthority);
+            if (isAssociation) {
+                if (params.get("associationName") == null || params.get("associationName").trim().isEmpty()
+                        || params.get("associationAddress") == null || params.get("associationAddress").trim().isEmpty()
+                        || params.get("associationContactNo") == null || params.get("associationContactNo").trim().isEmpty())
+                    throw new RuntimeException("कृपया असोसिएशनची माहिती भरा.");
+                MultipartFile p = files.get("parishishtA");
+                if (p == null || p.isEmpty()) throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
+            }
+
+            String ifsc = params.get("ifscCode") == null ? "" : params.get("ifscCode").trim().toUpperCase();
+            if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
+                throw new RuntimeException("कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
+            }
+
+            String accNo = params.get("accountNo") == null ? "" : params.get("accountNo").trim();
+            String accNoConfirm = params.get("confirmAccountNo") == null ? "" : params.get("confirmAccountNo").trim();
+            if (accNo.isEmpty() || accNoConfirm.isEmpty()) throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
+            if (!accNo.equals(accNoConfirm)) throw new RuntimeException("खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
+
+            form.setFirstName(params.get("firstName"));
+            form.setMiddleName(params.get("middleName"));
+            form.setLastName(params.get("lastName"));
+            form.setFullName(params.get("fullName"));
+            form.setAadhar(params.get("aadhar"));
+            form.setMobile(params.get("mobile"));
+            form.setDob(LocalDate.parse(params.get("dob")));
+            form.setGender(params.get("gender"));
+            form.setAddress(params.get("address"));
+            form.setWardNo(params.get("wardNo"));
+            form.setWardName(params.get("wardName"));
+            form.setYearsInWard(Integer.valueOf(params.get("yearsInWard")));
+            form.setAchievementLevel(params.get("achievementLevel"));
+            form.setSportType(params.get("sportType"));
+            form.setAchievement(params.get("achievement"));
+            form.setOrganisingAuthority(organisingAuthority);
+            form.setAgeGroup(params.get("ageGroup"));
+            form.setTrackSuitSize(params.get("trackSuitSize"));
+            form.setBankName(params.get("bankName"));
+            form.setIfscCode(ifsc);
+            form.setAccountName(params.get("accountName"));
+            form.setAccountNo(accNo);
+            form.setConfirmAccountNo(accNoConfirm);
+            form.setAssociationName(isAssociation ? params.get("associationName") : null);
+            form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
+            form.setAssociationContactNo(isAssociation ? params.get("associationContactNo") : null);
+            form.setDeclarationAccepted(true);
+            form.setStatusid(11);
+            form.setUpdatedAt(LocalDateTime.now());
+            form.setUpdatedby(userId);
+
+            ApplicationForm savedForm = appFormRepo.save(form);
+
+            for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+                String field = entry.getKey();
+                MultipartFile file = entry.getValue();
+                if (file == null || file.isEmpty()) continue;
+                if (!field.equals("aadharCard") && !field.equals("bankPassbook")
+                        && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
+                        && !field.equals("parishishtA")) continue;
+                if ("parishishtA".equals(field) && !isAssociation) continue;
+                validatePdf2MB(file);
+                saveOrReplaceDocument(user, savedForm, file, field);
+            }
+
+            res.put("success", true);
+            res.put("message", "Application updated");
+            res.put("formId", savedForm.getId());
+        } catch (Exception e) {
+            res.put("success", false);
+            res.put("message", e.getMessage());
+        }
+        return res;
+    }
+
+    @ResponseBody
+    @PostMapping(value = "/api/application/update-draft", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public Map<String, Object> updateDraft(@RequestParam Map<String, String> params,
+                                        @RequestParam Map<String, MultipartFile> files,
+                                        HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        try {
+            Integer userId = (Integer) session.getAttribute("userId");
+            User user = userRepo.findById(userId).orElseThrow();
+
+            Integer id = params.get("id") != null ? Integer.valueOf(params.get("id")) : null;
+            if (id == null) throw new RuntimeException("Application id is required.");
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
+                    .orElseThrow(() -> new RuntimeException("Application not found."));
+
+            form.setFirstName(params.get("firstName"));
+            form.setMiddleName(params.get("middleName"));
+            form.setLastName(params.get("lastName"));
+            form.setFullName(params.get("fullName"));
+            form.setAadhar(params.get("aadhar"));
+            form.setMobile(params.get("mobile"));
+            if (params.get("dob") != null && !params.get("dob").isBlank())
+                form.setDob(LocalDate.parse(params.get("dob")));
+            form.setGender(params.get("gender"));
+            form.setAddress(params.get("address"));
+            form.setWardNo(params.get("wardNo"));
+            form.setWardName(params.get("wardName"));
+            if (params.get("yearsInWard") != null && !params.get("yearsInWard").isBlank())
+                form.setYearsInWard(Integer.valueOf(params.get("yearsInWard")));
+            form.setAchievementLevel(params.get("achievementLevel"));
+            form.setSportType(params.get("sportType"));
+            form.setAchievement(params.get("achievement"));
+            form.setOrganisingAuthority(params.get("organisingAuthority"));
+            form.setAgeGroup(params.get("ageGroup"));
+            form.setTrackSuitSize(params.get("trackSuitSize"));
+            form.setBankName(params.get("bankName"));
+            form.setIfscCode(params.get("ifscCode"));
+            form.setAccountName(params.get("accountName"));
+            form.setAccountNo(params.get("accountNo"));
+            form.setConfirmAccountNo(params.get("confirmAccountNo"));
+            boolean isAssociation = "Association/Organization".equals(params.get("organisingAuthority"));
+            form.setAssociationName(isAssociation ? params.get("associationName") : null);
+            form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
+            form.setAssociationContactNo(isAssociation ? params.get("associationContactNo") : null);
+            form.setDeclarationAccepted("true".equalsIgnoreCase(params.get("declarationAccepted")));
+            form.setStatusid(11);
+            form.setUpdatedAt(LocalDateTime.now());
+            form.setUpdatedby(userId);
+
+            ApplicationForm savedForm = appFormRepo.save(form);
+
+            for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+                String field = entry.getKey();
+                MultipartFile file = entry.getValue();
+                if (file == null || file.isEmpty()) continue;
+                if (!field.equals("aadharCard") && !field.equals("bankPassbook")
+                        && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
+                        && !field.equals("parishishtA")) continue;
+                if ("parishishtA".equals(field) && !isAssociation) continue;
+                validatePdf2MB(file);
+                saveOrReplaceDocument(user, savedForm, file, field);
+            }
+
+            res.put("success", true);
+            res.put("message", "Draft updated");
+            res.put("draftId", savedForm.getId());
+        } catch (Exception e) {
+            res.put("success", false);
+            res.put("message", e.getMessage());
+        }
+        return res;
+    }
+
+    @ResponseBody
+    @GetMapping("/api/application/view")
+    public Map<String, Object> viewApplication(@RequestParam Integer id, HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        try {
+            Integer userId = (Integer) session.getAttribute("userId");
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
                     .orElseThrow(() -> new RuntimeException("Application not found"));
             res.put("success", true);
             res.put("id", form.getId());
@@ -635,6 +821,29 @@ public class WorkflowController {
         } catch (Exception e) {
             res.put("success", false);
             res.put("message", e.getMessage());
+        }
+        return res;
+    }
+
+    @ResponseBody
+    @GetMapping("/api/application/check-year")
+    public Map<String, Object> checkYear(@RequestParam String year, HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        try {
+            Integer userId = (Integer) session.getAttribute("userId");
+            if (userId == null) {
+                res.put("exists", false);
+                return res;
+            }
+            List<ApplicationForm> found = appFormRepo.findByUser_IdAndYear(userId, year);
+            // Check if any existing (draft or submitted) for this year
+            boolean exists = !found.isEmpty();
+            String status = exists ? String.valueOf(found.get(0).getStatusid()) : "";
+            res.put("exists", exists);
+            res.put("statusId", status);
+        } catch (Exception e) {
+            res.put("exists", false);
+            res.put("error", e.getMessage());
         }
         return res;
     }

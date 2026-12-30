@@ -15,7 +15,10 @@ public interface ApplicationFormRepository extends JpaRepository<ApplicationForm
     List<ApplicationForm> findByUser_IdOrderByIdDesc(Integer userId);
     List<ApplicationForm> findByFullNameIgnoreCaseOrderByIdDesc(String fullName);
     List<ApplicationForm> findByAadharOrderByIdDesc(String aadhar);
+    List<ApplicationForm> findByUser_IdAndYear(Integer userId, String year);
 
     @Query("SELECT DISTINCT a.remark FROM ApplicationForm a WHERE a.remark IS NOT NULL AND a.remark <> '' ORDER BY a.remark")
     List<String> findDistinctRemarks();    
+    Optional<ApplicationForm> findByIdAndUser_Id(Integer id, Integer userId);
+
 }
