@@ -9,6 +9,17 @@ async function updateHeaderAuth() {
 
     const user = await response.json();
     const isLoggedIn = user.loggedIn === true;
+    const roleId = Number(user.roleId);
+
+    document.querySelectorAll(".role-menu").forEach((menu) => {
+        const menuRole = Number(menu.dataset.role);
+
+        if (isLoggedIn && roleId === menuRole) {
+            menu.hidden = false;
+        } else {
+            menu.hidden = true;
+        }
+    });    
     const profileAvatar = document.getElementById("header-profile-avatar");
     const profilePhoto = document.getElementById("header-profile-photo");
     const headerUsername = document.getElementById("header-username");

@@ -1070,4 +1070,21 @@ public class WorkflowController {
 
 // -------------------  VERIFICATION REGION END -------------------------------
 
+// -------------------  APPROVER REGION START -------------------------------
+
+@LoginRequired
+@GetMapping("/approver/dashboard")
+public String approverDashboardPage() {
+    return "forward:/Workflow/Approver/approver_dashboard.html";
+}
+
+@LoginRequired
+@GetMapping("/approver/applications")
+public String approverApplicationsPage() {
+    return "forward:/Workflow/Approver/approver_index.html";
+}
+
+// -------------------  APPROVER REGION END -------------------------------
+
+
 }
