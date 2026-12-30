@@ -291,6 +291,9 @@
         }
 
         .empty { text-align: center; color: #64788c; padding: 24px; }
+
+        .vv-btn.back     { background: #0b3d7a; }
+        .vv-btn.back:hover { background: #062b5b; }        
     </style>
 </head>
 <body>
@@ -300,7 +303,7 @@
 <main class="vv-main">
     <div class="vv-head">
         <h1>🔍 Verify Application</h1>
-        <span class="appno" id="appNo">—</span>
+        <span class="appno">Application No - <span class="appno" id="appNo">—</span></span>
     </div>
 
     <div class="vv-layout">
@@ -387,6 +390,9 @@
             </section>
 
             <div class="vv-actions">
+                <button class="vv-btn back" type="button" id="goBackBtn" style="margin-right:auto;">
+                    <i class="bi bi-arrow-left"></i> Go Back
+                </button>                 
                 <button class="vv-btn history" type="button" id="historyBtn">
                     <i class="bi bi-clock-history"></i> Check History
                 </button>
@@ -399,6 +405,7 @@
                 <button class="vv-btn reject" type="button" data-action="reject">
                     <i class="bi bi-x-circle-fill"></i> Recommend for Rejection
                 </button>
+               
             </div>
 
         </div>
@@ -856,6 +863,12 @@
         $(document).on("click", "#histOverlay", function (e) {
             if (e.target.id === "histOverlay") $("#histOverlay").removeClass("on");
         });
+
+        // Go Back
+        $(document).on("click", "#goBackBtn", function () {
+            window.location.href = "/verifier/applications";
+        });
+
     });
 </script>
 
