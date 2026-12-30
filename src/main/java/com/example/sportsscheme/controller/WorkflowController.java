@@ -39,6 +39,7 @@ public class WorkflowController {
     private final StatusMasterRepository statusRepo;    
     private final ApplicationNumberService appNumberService;
     private final ApplicationFormHistoryRepository appFormHistoryRepo;
+    private final DisbursalRepository disbursalRepo;    
 
     private Integer decId(String enc) {
         try {
@@ -59,7 +60,8 @@ public class WorkflowController {
                           ParameterMasterRepository paramRepo,
                           StatusMasterRepository statusRepo,
                           ApplicationNumberService appNumberService,
-                          ApplicationFormHistoryRepository appFormHistoryRepo) {
+                          ApplicationFormHistoryRepository appFormHistoryRepo,
+                          DisbursalRepository disbursalRepo) {
     this.contentRepo = contentRepo;
     this.docMasterRepo = docMasterRepo;
     this.docDetailRepo = docDetailRepo;
@@ -68,7 +70,8 @@ public class WorkflowController {
     this.paramRepo = paramRepo;
     this.statusRepo = statusRepo;         // <-- assign
     this.appNumberService = appNumberService;
-    this.appFormHistoryRepo = appFormHistoryRepo;    
+    this.appFormHistoryRepo = appFormHistoryRepo; 
+    this.disbursalRepo = disbursalRepo;   
 }
 
     @ResponseBody
@@ -1464,6 +1467,461 @@ public String approverDashboardPage() {
 @GetMapping("/approver/applications")
 public String approverApplicationsPage() {
     return "forward:/Workflow/Approver/approver_index.html";
+}
+
+@ResponseBody
+@GetMapping("/api/approver/applications")
+public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to_be_approved") String tab,
+                                                HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", true);
+        res.put("rows", Collections.emptyList());
+        res.put("counts", approverTabCounts());
+        return res;
+    }
+
+    List<ApplicationForm> rows;
+    switch (tab) {
+        case "approved"     -> rows = appFormRepo.findByStatusidOrderByIdDesc(5);
+        case "recommend_reject" -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
+        case "sent_back"    -> rows = appFormRepo.findByStatusidOrderByIdDesc(9);
+        case "rejected"     -> rows = appFormRepo.findByStatusidOrderByIdDesc(6);
+        case "all"          -> rows = appFormRepo.findAllByOrderByIdDesc();
+        default             -> rows = appFormRepo.findByStatusidOrderByIdDesc(4); // to_be_approved
+    }
+
+    Map<Integer, StatusMaster> statusMap = statusRepo.findAll().stream()
+            .filter(s -> s.getIsActive() != null && s.getIsActive() == 1)
+            .collect(Collectors.toMap(StatusMaster::getStatusId, s -> s, (a, b) -> a));
+
+    List<Map<String, Object>> out = new ArrayList<>();
+    for (ApplicationForm f : rows) {
+        StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
+
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", f.getId());
+        m.put("appNo", f.getAppNo());
+        m.put("schemeLevel", f.getAchievementLevel());
+        m.put("sport", f.getSportType());
+        m.put("age", f.getAgeGroup());
+        m.put("competition", f.getAchievement());
+        m.put("statusId", f.getStatusid());
+        m.put("statusName", sm != null ? sm.getStatus() : "-");
+        m.put("statusColor", sm != null ? sm.getStatusColor() : null);
+        m.put("remark", f.getRemark() != null ? f.getRemark() : "");
+        m.put("financialYear", f.getYear());
+        out.add(m);
+    }
+
+    res.put("success", true);
+    res.put("rows", out);
+    res.put("counts", approverTabCounts());
+    return res;
+}
+
+private Map<String, Object> approverTabCounts() {
+    Map<String, Object> c = new HashMap<>();
+    c.put("to_be_approved",   appFormRepo.findByStatusidOrderByIdDesc(4).size());
+    c.put("approved",         appFormRepo.findByStatusidOrderByIdDesc(5).size());
+    c.put("recommend_reject", appFormRepo.findByStatusidOrderByIdDesc(7).size());
+    c.put("sent_back",        appFormRepo.findByStatusidOrderByIdDesc(9).size());
+    c.put("rejected",         appFormRepo.findByStatusidOrderByIdDesc(6).size());
+    c.put("all",              appFormRepo.findAllByOrderByIdDesc().size());
+    return c;
+}
+
+// -------- Bulk / single decision (approve / reject) --------
+
+@ResponseBody
+@PostMapping("/api/approver/applications/decision")
+@Transactional
+public Map<String, Object> approverDecision(@RequestBody Map<String, Object> body,
+                                            HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    Integer approverId = (Integer) session.getAttribute("userId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("message", "Not authorised.");
+        return res;
+    }
+
+    try {
+        String action = String.valueOf(body.getOrDefault("action", "")); // approve | reject
+        int newStatus;
+        if ("approve".equals(action)) {
+            newStatus = 5; // Approved
+        } else if ("reject".equals(action)) {
+            newStatus = 6; // Rejected
+        } else {
+            throw new RuntimeException("Invalid action.");
+        }
+
+        Object idsObj = body.get("ids");
+        if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
+            throw new RuntimeException("No applications selected.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        int updated = 0;
+
+        for (Object idObj : idList) {
+            Integer appId = Integer.valueOf(String.valueOf(idObj));
+            ApplicationForm f = appFormRepo.findById(appId).orElse(null);
+            if (f == null) continue;
+
+            f.setStatusid(newStatus);
+            f.setUpdatedby(approverId);
+            f.setUpdatedAt(now);
+
+            if (newStatus == 5) {
+                f.setApprovedby(approverId);
+                f.setApproveddate(now);
+            }
+            appFormRepo.save(f);
+            updated++;
+        }
+
+        res.put("success", true);
+        res.put("message", updated + " application(s) updated.");
+        res.put("updated", updated);
+    } catch (Exception e) {
+        res.put("success", false);
+        res.put("message", e.getMessage());
+    }
+    return res;
+}
+
+// -------- Disbursal (bulk) --------
+
+@ResponseBody
+@PostMapping("/api/approver/applications/disburse")
+@Transactional
+public Map<String, Object> approverDisburse(@RequestBody Map<String, Object> body,
+                                            HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    Integer approverId = (Integer) session.getAttribute("userId");
+    String approverName = (String) session.getAttribute("fullName");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("message", "Not authorised.");
+        return res;
+    }
+
+    try {
+        Object idsObj = body.get("ids");
+        if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
+            throw new RuntimeException("No applications selected.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = LocalDate.now();
+        int updated = 0;
+
+        for (Object idObj : idList) {
+            Integer appId = Integer.valueOf(String.valueOf(idObj));
+            ApplicationForm f = appFormRepo.findById(appId).orElse(null);
+            if (f == null) continue;
+
+            f.setStatusid(8); // Disbursed
+            f.setDisbursaldate(now);
+            f.setUpdatedby(approverId);
+            f.setUpdatedAt(now);
+            appFormRepo.save(f);
+            updated++;
+        }
+
+        // Insert a disbursal record
+        Disbursal d = new Disbursal();
+        d.setDisbursalDate(today);
+        d.setDisbursalCount(updated);
+        d.setCreatedAt(now);
+        d.setCreatedBy(approverName != null ? approverName : "approver");
+        disbursalRepo.save(d);
+
+        res.put("success", true);
+        res.put("message", updated + " application(s) marked as disbursed.");
+        res.put("updated", updated);
+        res.put("disbursalCount", updated);
+    } catch (Exception e) {
+        res.put("success", false);
+        res.put("message", e.getMessage());
+    }
+    return res;
+}
+
+
+// -------- Approver page route: single approve page --------
+
+@LoginRequired
+@GetMapping("/approver/approve/{id}")
+public String approverApprovePage(@PathVariable Integer id) {
+    return "forward:/Workflow/Approver/approver_approve.html";
+}
+
+// -------- API: load one application (approver view) --------
+
+@ResponseBody
+@GetMapping("/api/approver/application/{id}")
+public Map<String, Object> approverApplicationDetail(@PathVariable Integer id, HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("message", "Not authorised.");
+        return res;
+    }
+
+    ApplicationForm f = appFormRepo.findById(id).orElse(null);
+    if (f == null) {
+        res.put("success", false);
+        res.put("message", "Application not found.");
+        return res;
+    }
+
+    StatusMaster sm = f.getStatusid() != null
+            ? statusRepo.findById(f.getStatusid()).orElse(null) : null;
+
+    Map<String, Object> form = new HashMap<>();
+    form.put("id", f.getId());
+    form.put("appNo", f.getAppNo());
+    form.put("year", f.getYear());
+    form.put("firstName", f.getFirstName());
+    form.put("middleName", f.getMiddleName());
+    form.put("lastName", f.getLastName());
+    form.put("fullName", f.getFullName());
+    form.put("aadhar", f.getAadhar());
+    form.put("mobile", f.getMobile());
+    form.put("dob", f.getDob() != null
+            ? f.getDob().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+            : null);
+    form.put("gender", f.getGender());
+    form.put("address", f.getAddress());
+    form.put("wardNo", f.getWardNo());
+    form.put("wardName", f.getWardName());
+    form.put("yearsInWard", f.getYearsInWard());
+    form.put("achievementLevel", f.getAchievementLevel());
+    form.put("sportType", f.getSportType());
+    form.put("achievement", f.getAchievement());
+    form.put("organisingAuthority", f.getOrganisingAuthority());
+    form.put("ageGroup", f.getAgeGroup());
+    form.put("trackSuitSize", f.getTrackSuitSize());
+    form.put("bankName", f.getBankName());
+    form.put("ifscCode", f.getIfscCode());
+    form.put("accountName", f.getAccountName());
+    form.put("accountNo", f.getAccountNo());
+    form.put("associationName", f.getAssociationName());
+    form.put("associationAddress", f.getAssociationAddress());
+    form.put("associationContactNo", f.getAssociationContactNo());
+    form.put("remark", f.getRemark());
+    form.put("statusId", f.getStatusid());
+    form.put("statusName", sm != null ? sm.getStatus() : "-");
+    form.put("statusColor", sm != null ? sm.getStatusColor() : null);
+    form.put("l1name", f.getL1name());
+    form.put("l1date", f.getL1date() != null ? f.getL1date().toString() : null);
+    form.put("isAssociation",
+            "Association/Organization".equals(f.getOrganisingAuthority()));
+    res.put("form", form);
+
+    // Documents
+    List<Map<String, Object>> docOut = new ArrayList<>();
+
+    Integer appUserId = f.getUser() != null ? f.getUser().getId() : null;
+    if (appUserId != null) {
+        List<DocumentDetails> userDocs = docDetailRepo.findByUser_Id(appUserId);
+        for (DocumentDetails d : userDocs) {
+            DocumentMaster dm = d.getDocumentMaster();
+            if (dm == null) continue;
+            Integer dmId = dm.getId();
+            if (dmId == null || (dmId != 1 && dmId != 2)) continue; // Photo + Signature
+
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", d.getId());
+            m.put("docId", dmId);
+            m.put("docName", dm.getDocName());
+            m.put("filename", d.getFilename());
+            m.put("filepath", d.getFilepath());
+            m.put("viewUrl", "/api/files/" + d.getFilepath());
+            m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
+            docOut.add(m);
+        }
+    }
+
+    List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(id);
+    for (DocumentDetails d : docs) {
+        DocumentMaster dm = d.getDocumentMaster();
+        if (dm != null && dm.getId() != null && (dm.getId() == 1 || dm.getId() == 2)) {
+            continue;
+        }
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", d.getId());
+        m.put("docId", dm != null ? dm.getId() : null);
+        m.put("docName", dm != null ? dm.getDocName() : "-");
+        m.put("filename", d.getFilename());
+        m.put("filepath", d.getFilepath());
+        m.put("viewUrl", "/api/files/" + d.getFilepath());
+        m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
+        docOut.add(m);
+    }
+
+    res.put("documents", docOut);
+    res.put("success", true);
+    return res;
+}
+
+// -------- API: approver decision (approve / reject / sent_back) --------
+
+@ResponseBody
+@PostMapping("/api/approver/application/{id}/decision")
+@Transactional
+public Map<String, Object> approverDecisionSingle(@PathVariable Integer id,
+                                                  @RequestBody Map<String, Object> body,
+                                                  HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    Integer approverId = (Integer) session.getAttribute("userId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("message", "Not authorised.");
+        return res;
+    }
+
+    try {
+        String action = String.valueOf(body.getOrDefault("action", ""));
+        String remark = body.get("remark") == null ? "" : String.valueOf(body.get("remark")).trim();
+
+        int newStatus;
+        switch (action) {
+            case "approve"   -> newStatus = 5;
+            case "reject"    -> newStatus = 6;
+            case "sent_back" -> newStatus = 9;
+            default -> throw new RuntimeException("Invalid action.");
+        }
+
+        if (remark.isEmpty()) {
+            throw new RuntimeException("Remark is mandatory.");
+        }
+
+        ApplicationForm f = appFormRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found."));
+
+        // Save doc toggles
+        Object dsObj = body.get("docStates");
+        if (dsObj instanceof List<?> list) {
+            List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(id);
+            Map<Integer, DocumentDetails> docById = new HashMap<>();
+            for (DocumentDetails d : docs) docById.put(d.getId(), d);
+
+            for (Object o : list) {
+                if (!(o instanceof Map<?, ?> row)) continue;
+                Object idObj = row.get("id");
+                Object vObj = row.get("verified");
+                if (idObj == null || vObj == null) continue;
+                Integer docRowId = Integer.valueOf(String.valueOf(idObj));
+                Integer verifiedVal = Integer.valueOf(String.valueOf(vObj));
+                DocumentDetails d = docById.get(docRowId);
+                if (d == null) continue;
+                d.setDocumentVerified(verifiedVal == 1 ? 1 : 0);
+                d.setUpdatedAt(LocalDateTime.now());
+                d.setUpdatedBy(session.getAttribute("fullName") != null
+                        ? String.valueOf(session.getAttribute("fullName")) : "approver");
+                docDetailRepo.save(d);
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        f.setStatusid(newStatus);
+        f.setRemark(remark);
+        f.setUpdatedby(approverId);
+        f.setUpdatedAt(now);
+        if (newStatus == 5) {
+            f.setApprovedby(approverId);
+            f.setApproveddate(now);
+        }
+        appFormRepo.save(f);
+
+        res.put("success", true);
+        res.put("message", "Saved.");
+    } catch (Exception e) {
+        res.put("success", false);
+        res.put("message", e.getMessage());
+    }
+    return res;
+}
+
+// -------- API: approver existing remarks (dropdown) --------
+
+@ResponseBody
+@GetMapping("/api/approver/remarks")
+public Map<String, Object> approverRemarks(HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("remarks", Collections.emptyList());
+        return res;
+    }
+    res.put("success", true);
+    res.put("remarks", appFormRepo.findDistinctRemarks());
+    return res;
+}
+
+// -------- API: approver history (by name & aadhar) --------
+
+@ResponseBody
+@GetMapping("/api/approver/application/{id}/history")
+public Map<String, Object> approverApplicationHistory(@PathVariable Integer id, HttpSession session) {
+    Map<String, Object> res = new HashMap<>();
+
+    Integer roleId = (Integer) session.getAttribute("roleId");
+    if (roleId == null || roleId != 4) {
+        res.put("success", false);
+        res.put("message", "Not authorised.");
+        return res;
+    }
+
+    ApplicationForm current = appFormRepo.findById(id).orElse(null);
+    if (current == null) {
+        res.put("success", false);
+        res.put("message", "Application not found.");
+        return res;
+    }
+
+    Map<Integer, String> statusNames = new HashMap<>();
+    for (StatusMaster s : statusRepo.findAll()) {
+        if (s.getIsActive() != null && s.getIsActive() == 1) {
+            statusNames.put(s.getStatusId(), s.getStatus());
+        }
+    }
+
+    List<ApplicationForm> byName = (current.getFullName() != null && !current.getFullName().isBlank())
+            ? appFormRepo.findByFullNameIgnoreCaseOrderByIdDesc(current.getFullName().trim())
+            : Collections.emptyList();
+
+    List<ApplicationForm> byAadhar = (current.getAadhar() != null && !current.getAadhar().isBlank())
+            ? appFormRepo.findByAadharOrderByIdDesc(current.getAadhar().trim())
+            : Collections.emptyList();
+
+    res.put("success", true);
+    res.put("searchName", current.getFullName());
+    res.put("searchAadhar", current.getAadhar());
+    res.put("byName", toHistoryRows(byName, current.getId(), statusNames));
+    res.put("byAadhar", toHistoryRows(byAadhar, current.getId(), statusNames));
+    return res;
+}
+
+@LoginRequired
+@GetMapping("/approver/view/{id}")
+public String approverViewPage(@PathVariable Integer id) {
+    return "forward:/Workflow/Approver/approver_view.html";
 }
 
 // -------------------  APPROVER REGION END -------------------------------
