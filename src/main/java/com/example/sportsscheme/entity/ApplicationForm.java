@@ -88,6 +88,9 @@ public class ApplicationForm {
     @Column(name = "declaration_accepted", nullable = false)
     private Boolean declarationAccepted = false;
 
+    @Column(name = "username", nullable = false, length = 150)
+    private String username;
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
     public User getUser() { return user; }
@@ -185,4 +188,11 @@ public class ApplicationForm {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Boolean getDeclarationAccepted() { return declarationAccepted; }
     public void setDeclarationAccepted(Boolean declarationAccepted) { this.declarationAccepted = declarationAccepted; }
+    public String getUsername() {
+        return username;
+    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
 }

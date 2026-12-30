@@ -348,6 +348,7 @@ public class WorkflowController {
             ApplicationForm form = new ApplicationForm();
 
             form.setUser(user);
+            form.setUsername(user.getUsername());
             form.setYear(params.get("year"));
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
@@ -553,6 +554,7 @@ public class WorkflowController {
             ApplicationForm form = new ApplicationForm();   
 
             form.setUser(user);
+            form.setUsername(user.getUsername());
             form.setYear(params.get("year"));
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
