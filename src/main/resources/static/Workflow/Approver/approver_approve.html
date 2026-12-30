@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approve Application - NMMC Sports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/layout.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 50%, #e3edf7 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        .ap-main { width: min(1400px, calc(100% - 40px)); flex: 1; margin: 0 auto; padding: 20px 0 40px; }
+
+        .ap-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .ap-head h1 { font-size: 1.55rem; font-weight: 800; color: #0b3d7a; margin: 0; }
+        .ap-head .appno {
+            font-weight: 700; color: #0b3d7a; background: #eaf1f8;
+            padding: 6px 14px; border-radius: 20px; font-size: .9rem;
+        }
+
+        .ap-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 992px) {
+            .ap-layout { grid-template-columns: 1fr; }
+            .ap-left { position: static; max-height: none; overflow: visible; }
+        }
+        .ap-left {
+            position: sticky; top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto; padding-right: 4px;
+        }
+        .ap-right { min-width: 0; }
+
+        .ap-card {
+            background: #fff; border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(6, 43, 91, .10);
+            padding: 20px; margin-bottom: 16px;
+        }
+        .ap-card:last-child { margin-bottom: 0; }
+        .ap-card h2 {
+            font-size: 1.02rem; font-weight: 700; color: #14263b;
+            margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .ap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 11px;
+        }
+        .ap-field {
+            display: flex; flex-direction: column; gap: 4px;
+            font-size: .76rem; font-weight: 700; color: #64788c;
+        }
+        .ap-field span:last-child {
+            background: #f4f7fb; color: #14263b;
+            border: 1px solid #e3ebf3; border-radius: 9px;
+            padding: 8px 11px; font-size: .9rem; font-weight: 500;
+            min-height: 36px; overflow-wrap: anywhere;
+        }
+
+        .top-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .top-right {
+            display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap;
+        }
+        @media (max-width: 576px) {
+            .top-grid { grid-template-columns: 1fr; }
+            .top-right { justify-content: flex-start; }
+        }
+        .img-box { width: 170px; }
+        .img-box img {
+            width: 100%; max-height: 150px; object-fit: contain;
+            border: 2px solid #dce3ec; border-radius: 12px;
+            background: #fbfdff; padding: 4px;
+        }
+        .img-missing {
+            display: flex; align-items: center; justify-content: center;
+            height: 130px; border: 2px dashed #dce3ec; border-radius: 12px;
+            color: #8b98a8; font-size: .8rem; background: #fbfdff;
+        }
+
+        .doc-head-row {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .mark-all-wrap {
+            display: flex; align-items: center; gap: 8px;
+            font-size: .82rem; font-weight: 700; color: #33506d;
+            cursor: pointer; user-select: none;
+        }
+        .mark-all-wrap input {
+            width: 18px; height: 18px; accent-color: #1f9d57; cursor: pointer;
+        }
+        .doc-table { width: 100%; border-collapse: collapse; }
+        .doc-table th {
+            background: #eaf1f8; color: #33506d; text-align: left;
+            padding: 10px 12px; font-size: .7rem; text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+        .doc-table td {
+            padding: 10px 12px; border-bottom: 1px solid #eef3f8;
+            vertical-align: middle;
+        }
+        .doc-table td.doc-name { font-weight: 600; color: #14263b; }
+        .doc-table td.doc-check { text-align: center; width: 90px; }
+
+        .btn-view {
+            display: inline-flex; align-items: center; gap: 6px;
+            font: inherit; font-weight: 600; font-size: .78rem;
+            padding: 6px 12px; border: 1px solid #cfdbe8;
+            border-radius: 8px; background: #f8fbfe; color: #33506d;
+            cursor: pointer; text-decoration: none; white-space: nowrap;
+        }
+        .btn-view:hover { background: #eaf1f8; color: #0b3d7a; }
+
+        .toggle {
+            position: relative; display: inline-block;
+            width: 54px; height: 28px; cursor: pointer;
+        }
+        .toggle input { display: none; }
+        .toggle .slider {
+            position: absolute; inset: 0;
+            background: #d64545; border-radius: 999px; transition: .2s;
+        }
+        .toggle .slider:before {
+            content: ""; position: absolute; height: 22px; width: 22px;
+            left: 3px; top: 3px; background: #fff; border-radius: 50%;
+            transition: .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+        }
+        .toggle input:checked + .slider { background: #1f9d57; }
+        .toggle input:checked + .slider:before { transform: translateX(26px); }
+
+        .ap-remark label {
+            display: block; font-size: .8rem; font-weight: 700;
+            color: #062b5b; margin-bottom: 5px;
+        }
+        .remark-wrap { position: relative; }
+        .remark-wrap textarea {
+            width: 100%; font: inherit; font-size: .9rem;
+            padding: 10px 12px; border: 1.5px solid #dce3ec;
+            border-radius: 10px; min-height: 90px; resize: vertical;
+            background: #fbfdff;
+        }
+        .remark-wrap textarea:focus {
+            outline: none; border-color: #1256a3; background: #fff;
+            box-shadow: 0 0 0 3px rgba(18, 86, 163, .12);
+        }
+        .remark-suggest {
+            position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+            background: #fff; border: 1px solid #dce3ec; border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(6, 43, 91, .15);
+            max-height: 190px; overflow-y: auto; z-index: 20;
+            display: none;
+        }
+        .remark-suggest.on { display: block; }
+        .remark-suggest .rs-item {
+            padding: 8px 12px; font-size: .86rem; color: #14263b;
+            cursor: pointer; border-bottom: 1px solid #f1f5fa;
+        }
+        .remark-suggest .rs-item:last-child { border-bottom: 0; }
+        .remark-suggest .rs-item:hover { background: #eaf1f8; }
+        .remark-suggest .rs-empty {
+            padding: 8px 12px; font-size: .82rem; color: #8b98a8;
+        }
+
+        .ap-actions {
+            display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .ap-btn {
+            font: inherit; font-weight: 700; font-size: .88rem;
+            padding: 10px 18px; border: 0; border-radius: 11px;
+            color: #fff; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 7px; transition: transform .12s;
+        }
+        .ap-btn:hover { transform: translateY(-1px); }
+        .ap-btn.approve  { background: #1f9d57; }
+        .ap-btn.approve:hover  { background: #177a44; }
+        .ap-btn.sent_back{ background: #e8731a; }
+        .ap-btn.sent_back:hover{ background: #c55f11; }
+        .ap-btn.reject   { background: #d64545; }
+        .ap-btn.reject:hover   { background: #b53838; }
+        .ap-btn.history  { background: #fff; color: #0b3d7a; border: 1.5px solid #cfdbe8; }
+        .ap-btn.history:hover  { background: #eaf1f8; }
+        .ap-btn.back     { background: #0b3d7a; }
+        .ap-btn.back:hover { background: #062b5b; }
+        .ap-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        .pdf-float {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(900px, 92vw);
+            height: min(78vh, 760px);
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 24px 70px rgba(0,0,0,.4);
+            display: none; flex-direction: column;
+            overflow: hidden; z-index: 120;
+        }
+        .pdf-float.on { display: flex; }
+        .pdf-float-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 16px; background: #0b3d7a; color: #fff;
+            font-weight: 700; font-size: .92rem;
+            cursor: move; user-select: none; flex: none;
+        }
+        .pdf-float-head .pdf-grip {
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .pdf-float-head button {
+            font: inherit; background: rgba(255,255,255,.15);
+            border: 0; color: #fff; border-radius: 8px;
+            padding: 5px 12px; cursor: pointer;
+        }
+        .pdf-float-body { flex: 1; background: #eef3f8; }
+        .pdf-float-body iframe { width: 100%; height: 100%; border: 0; }
+
+        .hist-ov {
+            position: fixed; inset: 0; background: rgba(10,25,45,.6);
+            display: none; align-items: center; justify-content: center;
+            z-index: 130; padding: 20px;
+        }
+        .hist-ov.on { display: flex; }
+        .hist-md {
+            background: #fff; border-radius: 16px;
+            width: min(1150px, 100%); max-height: 88vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.35);
+        }
+        .hist-md-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px; background: #0b3d7a; color: #fff;
+            font-weight: 700; font-size: 1.02rem;
+        }
+        .hist-md-head button {
+            font: inherit; background: rgba(255,255,255,.15);
+            border: 0; color: #fff; border-radius: 8px;
+            padding: 5px 12px; cursor: pointer;
+        }
+        .hist-md-body { padding: 16px 20px 20px; overflow-y: auto; }
+        .hist-section { margin-bottom: 24px; }
+        .hist-section:last-child { margin-bottom: 0; }
+        .hist-section h3 { font-size: .98rem; font-weight: 700; color: #14263b; margin: 0 0 4px; }
+        .hist-section .sub { font-size: .8rem; color: #64788c; margin-bottom: 10px; }
+        .hist-table-wrap { overflow-x: auto; border: 1px solid #e3ebf3; border-radius: 10px; }
+        .hist-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .hist-table th {
+            background: #eaf1f8; color: #33506d; text-align: left;
+            padding: 9px 12px; font-size: .68rem; text-transform: uppercase;
+            letter-spacing: .4px; white-space: nowrap;
+        }
+        .hist-table td { padding: 9px 12px; border-bottom: 1px solid #eef3f8; white-space: nowrap; }
+        .hist-table tr:last-child td { border-bottom: 0; }
+        .hist-table tr.current td { background: #fff8e6; font-weight: 600; }
+        .hist-badge {
+            display: inline-block; padding: 1px 9px; border-radius: 20px;
+            background: #0b3d7a; color: #fff; font-size: .68rem;
+            font-weight: 700; margin-left: 6px;
+        }
+
+        .empty { text-align: center; color: #64788c; padding: 24px; }
+    </style>
+</head>
+<body>
+
+<div data-include="/fragments/header.html"></div>
+
+<main class="ap-main">
+    <div class="ap-head">
+        <h1>✅ Approve Application</h1>
+        <span class="appno">Application No - <span class="appno" id="appNo">—</span></span>
+    </div>
+
+    <div class="ap-layout">
+
+        <!-- LEFT: details -->
+        <div class="ap-left">
+
+            <section class="ap-card">
+                <h2><i class="bi bi-calendar-event"></i> Application Overview</h2>
+                <div class="top-grid">
+                    <div class="ap-field">
+                        <span>Financial Year</span>
+                        <span id="fYear">—</span>
+                    </div>
+                    <div class="top-right">
+                        <div class="img-box" id="photoWrap">
+                            <div class="img-missing">No photo</div>
+                        </div>
+                        <div class="img-box" id="signWrap">
+                            <div class="img-missing">No signature</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ap-card">
+                <h2><i class="bi bi-person-vcard"></i> Personal Details</h2>
+                <div class="ap-grid" id="personalGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+            </section>
+
+            <section class="ap-card">
+                <h2><i class="bi bi-trophy"></i> Sport Details</h2>
+                <div class="ap-grid" id="sportsGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+                <div id="associationWrap" style="display:none">
+                    <h5 class="mt-4 mb-2" style="font-size:.92rem;color:#0b3d7a;">Association</h5>
+                    <div class="ap-grid" id="associationGrid"></div>
+                </div>
+            </section>
+
+            <section class="ap-card">
+                <h2><i class="bi bi-bank"></i> Bank Details</h2>
+                <div class="ap-grid" id="bankGrid">
+                    <div class="empty">Loading…</div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- RIGHT: Documents + Remark + Buttons -->
+        <div class="ap-right">
+
+            <section class="ap-card">
+                <div class="doc-head-row">
+                    <h2 style="margin:0;"><i class="bi bi-cloud-arrow-down"></i> Documents</h2>
+                    <label class="mark-all-wrap" title="Toggle all documents">
+                        <input type="checkbox" id="markAllCheckbox">
+                        <span>Mark all correct</span>
+                    </label>
+                </div>
+                <table class="doc-table">
+                    <thead>
+                        <tr>
+                            <th>Document Name</th>
+                            <th style="text-align:center;">View</th>
+                            <th style="text-align:center;">Check</th>
+                        </tr>
+                    </thead>
+                    <tbody id="docBody">
+                        <tr><td colspan="3" class="empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="ap-card ap-remark">
+                <label for="remark">Remark <span style="color:#dc3545;">*</span></label>
+                <div class="remark-wrap">
+                    <textarea id="remark" placeholder="Select an existing remark or type a new one…" autocomplete="off"></textarea>
+                    <div class="remark-suggest" id="remarkSuggest"></div>
+                </div>
+            </section>
+
+            <div class="ap-actions">
+                <button class="ap-btn back" type="button" id="goBackBtn" style="margin-right:auto;">
+                    <i class="bi bi-arrow-left"></i> Go Back
+                </button>
+                <button class="ap-btn history" type="button" id="historyBtn">
+                    <i class="bi bi-clock-history"></i> Check History
+                </button>
+                <button class="ap-btn approve" type="button" data-action="approve">
+                    <i class="bi bi-check-circle-fill"></i> Approve
+                </button>
+                <button class="ap-btn sent_back" type="button" data-action="sent_back">
+                    <i class="bi bi-arrow-counterclockwise"></i> Sent Back
+                </button>
+                <button class="ap-btn reject" type="button" data-action="reject">
+                    <i class="bi bi-x-circle-fill"></i> Reject
+                </button>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div data-include="/fragments/footer.html"></div>
+<script src="/js/layout.js" defer></script>
+
+<!-- Floating draggable PDF window -->
+<div class="pdf-float" id="pdfFloat">
+    <div class="pdf-float-head" id="pdfHead">
+        <span class="pdf-grip"><i class="bi bi-grip-vertical"></i> <span id="pdfTitle">Document</span></span>
+        <button type="button" id="pdfClose">Close ✕</button>
+    </div>
+    <div class="pdf-float-body">
+        <iframe id="pdfFrame" src=""></iframe>
+    </div>
+</div>
+
+<!-- History modal -->
+<div class="hist-ov" id="histOverlay">
+    <div class="hist-md">
+        <div class="hist-md-head">
+            <span><i class="bi bi-clock-history"></i> Application History</span>
+            <button type="button" id="histClose">Close ✕</button>
+        </div>
+        <div class="hist-md-body" id="histBody">
+            <div class="empty">Loading…</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pathParts = window.location.pathname.split("/");
+    const APPLICATION_ID = parseInt(pathParts[pathParts.length - 1], 10);
+
+    let currentForm = null;
+    let currentDocs = [];
+    let existingRemarks = [];
+
+    function esc(s) {
+        if (s === null || s === undefined) return "";
+        return String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function field(label, value) {
+        return `<div class="ap-field"><span>${esc(label)}</span><span>${esc(value ?? "") || "—"}</span></div>`;
+    }
+
+    function findDocByName(namePart) {
+        if (!currentDocs) return null;
+        return currentDocs.find(d => (d.docName || "").toLowerCase().includes(namePart.toLowerCase()));
+    }
+
+    function updateMarkAllCheckbox() {
+        const toggles = $("#docBody .doc-toggle");
+        if (toggles.length === 0) { $("#markAllCheckbox").prop("checked", false); return; }
+        const allOn = toggles.toArray().every(t => t.checked);
+        $("#markAllCheckbox").prop("checked", allOn);
+    }
+
+    function loadApplication() {
+        $.ajax({
+            url: `/api/approver/application/${APPLICATION_ID}`,
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.success) {
+                    Swal.fire("Error", data.message || "Failed to load.", "error");
+                    return;
+                }
+                currentForm = data.form;
+                currentDocs = data.documents || [];
+
+                $("#appNo").text(currentForm.appNo || `Application #${currentForm.id}`);
+                $("#fYear").text(currentForm.year || "—");
+
+                const photoDoc = findDocByName("Applicant Photo");
+                if (photoDoc) {
+                    $("#photoWrap").html(`<img src="${esc(photoDoc.viewUrl)}" alt="Photo">`);
+                }
+                const signDoc = findDocByName("Applicant Signature");
+                if (signDoc) {
+                    $("#signWrap").html(`<img src="${esc(signDoc.viewUrl)}" alt="Signature">`);
+                }
+
+                $("#personalGrid").html(
+                    field("Full Name", currentForm.fullName) +
+                    field("Aadhar", currentForm.aadhar) +
+                    field("Mobile", currentForm.mobile) +
+                    field("DOB", currentForm.dob) +
+                    field("Gender", currentForm.gender) +
+                    field("Ward No", currentForm.wardNo) +
+                    field("Ward Name", currentForm.wardName) +
+                    field("Years in Ward", currentForm.yearsInWard) +
+                    field("Address", currentForm.address)
+                );
+
+                $("#sportsGrid").html(
+                    field("Achievement Level", currentForm.achievementLevel) +
+                    field("Sport", currentForm.sportType) +
+                    field("Achievement", currentForm.achievement) +
+                    field("Organising Authority", currentForm.organisingAuthority) +
+                    field("Age Group", currentForm.ageGroup) +
+                    field("Track Suit Size", currentForm.trackSuitSize)
+                );
+
+                if (currentForm.isAssociation) {
+                    $("#associationWrap").show();
+                    $("#associationGrid").html(
+                        field("Name", currentForm.associationName) +
+                        field("Address", currentForm.associationAddress) +
+                        field("Contact No", currentForm.associationContactNo)
+                    );
+                }
+
+                $("#bankGrid").html(
+                    field("Bank Name", currentForm.bankName) +
+                    field("IFSC", currentForm.ifscCode) +
+                    field("Account Name", currentForm.accountName) +
+                    field("Account No", currentForm.accountNo)
+                );
+
+                $("#remark").val(currentForm.remark || "");
+
+                renderDocuments();
+                updateMarkAllCheckbox();
+            },
+            error: function () {
+                Swal.fire("Error", "Failed to load application.", "error");
+            }
+        });
+    }
+
+    function renderDocuments() {
+        const body = $("#docBody");
+        const docs = (currentDocs || []).filter(d => {
+            const n = (d.docName || "").toLowerCase();
+            return !n.includes("applicant photo") && !n.includes("applicant signature");
+        });
+        if (docs.length === 0) {
+            body.html('<tr><td colspan="3" class="empty">No documents uploaded.</td></tr>');
+            return;
+        }
+        let html = "";
+        for (const d of docs) {
+            const checked = d.documentVerified === 1;
+            html += `<tr>
+                <td class="doc-name">${esc(d.docName)}</td>
+                <td style="text-align:center;">
+                    <button type="button" class="btn-view" data-view="${esc(d.viewUrl)}" data-title="${esc(d.docName)}">
+                        View Document <i class="bi bi-eye-fill"></i>
+                    </button>
+                </td>
+                <td class="doc-check">
+                    <label class="toggle">
+                        <input type="checkbox" class="doc-toggle" data-doc-row="${d.id}" ${checked ? "checked" : ""}>
+                        <span class="slider"></span>
+                    </label>
+                </td>
+            </tr>`;
+        }
+        body.html(html);
+    }
+
+    function collectDocStates() {
+        const list = [];
+        $("#docBody .doc-toggle").each(function () {
+            list.push({
+                id: parseInt($(this).data("doc-row"), 10),
+                verified: this.checked ? 1 : 0
+            });
+        });
+        return list;
+    }
+
+    function allDocsChecked() {
+        const toggles = $("#docBody .doc-toggle");
+        if (toggles.length === 0) return true;
+        return toggles.toArray().every(t => t.checked);
+    }
+
+    function loadExistingRemarks() {
+        $.ajax({
+            url: "/api/approver/remarks",
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (data.success && Array.isArray(data.remarks)) {
+                    existingRemarks = data.remarks.filter(r => r && r.trim() !== "");
+                }
+            }
+        });
+    }
+
+    function showRemarkSuggestions() {
+        const q = ($("#remark").val() || "").toLowerCase().trim();
+        let list = existingRemarks;
+        if (q) list = list.filter(r => r.toLowerCase().includes(q));
+
+        const box = $("#remarkSuggest");
+        if (list.length === 0) {
+            box.html('<div class="rs-empty">No matching remarks — type a new one.</div>');
+        } else {
+            let html = "";
+            list.slice(0, 20).forEach(r => {
+                html += `<div class="rs-item" data-val="${esc(r)}">${esc(r)}</div>`;
+            });
+            box.html(html);
+        }
+        box.addClass("on");
+    }
+
+    function hideRemarkSuggestions() {
+        setTimeout(() => $("#remarkSuggest").removeClass("on"), 150);
+    }
+
+    function submitDecision(action) {
+        const remark = ($("#remark").val() || "").trim();
+        if (!remark) {
+            Swal.fire("Remark required", "Please enter a remark before submitting.", "warning");
+            $("#remark").focus();
+            return;
+        }
+        if (action === "approve" && !allDocsChecked()) {
+            Swal.fire("Documents not checked", "All documents must be marked correct before approving.", "warning");
+            return;
+        }
+
+        const label = action === "approve" ? "Approve"
+                     : action === "sent_back" ? "Sent Back"
+                     : "Reject";
+        const color = action === "approve" ? "#1f9d57"
+                     : action === "sent_back" ? "#e8731a" : "#d64545";
+
+        Swal.fire({
+            title: `${label}?`,
+            text: "Are you sure you want to proceed?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: `Yes, ${label}`,
+            cancelButtonText: "Cancel",
+            confirmButtonColor: color
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+            $(".ap-btn").prop("disabled", true);
+
+            $.ajax({
+                url: `/api/approver/application/${APPLICATION_ID}/decision`,
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    action: action,
+                    remark: remark,
+                    docStates: collectDocStates()
+                }),
+                dataType: "json",
+                success: function (res) {
+                    $(".ap-btn").prop("disabled", false);
+                    if (res.success) {
+                        Swal.fire("Saved", res.message || "Decision saved.", "success")
+                            .then(() => window.location.href = "/approver/applications");
+                    } else {
+                        Swal.fire("Error", res.message || "Could not save.", "error");
+                    }
+                },
+                error: function () {
+                    $(".ap-btn").prop("disabled", false);
+                    Swal.fire("Error", "Server error. Please try again.", "error");
+                }
+            });
+        });
+    }
+
+    function historyRow(r) {
+        return `<tr class="${r.isCurrent ? "current" : ""}">
+            <td>${esc(r.fullName)}${r.isCurrent ? '<span class="hist-badge">Current</span>' : ""}</td>
+            <td>${esc(r.aadhar)}</td>
+            <td>${esc(r.appNo || "-")}</td>
+            <td>${esc(r.schemeLevel)}</td>
+            <td>${esc(r.sport)}</td>
+            <td>${esc(r.age)}</td>
+            <td>${esc(r.competition)}</td>
+            <td>${esc(r.financialYear)}</td>
+        </tr>`;
+    }
+
+    function historySection(title, subtitle, rows) {
+        if (!rows || rows.length === 0) {
+            return `<div class="hist-section">
+                <h3>${esc(title)}</h3>
+                <div class="sub">${esc(subtitle)}</div>
+                <div class="empty">No records found.</div>
+            </div>`;
+        }
+        let tbl = `<div class="hist-table-wrap"><table class="hist-table">
+            <thead><tr>
+                <th>Name</th><th>Aadhar</th><th>Application No</th><th>Scheme Level</th>
+                <th>Sport</th><th>Age</th><th>Competition</th><th>Financial Year</th>
+            </tr></thead><tbody>`;
+        for (const r of rows) tbl += historyRow(r);
+        tbl += `</tbody></table></div>`;
+        return `<div class="hist-section">
+            <h3>${esc(title)}</h3>
+            <div class="sub">${esc(subtitle)}</div>
+            ${tbl}
+        </div>`;
+    }
+
+    function openHistory() {
+        $("#histBody").html('<div class="empty">Loading…</div>');
+        $("#histOverlay").addClass("on");
+
+        $.ajax({
+            url: `/api/approver/application/${APPLICATION_ID}/history`,
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.success) {
+                    $("#histBody").html(`<div class="empty">${esc(data.message || "Error")}</div>`);
+                    return;
+                }
+                const html =
+                    historySection(
+                        "Searched By Name",
+                        `All applications with full name: ${data.searchName || "—"}`,
+                        data.byName
+                    ) +
+                    historySection(
+                        "Searched By Aadhar",
+                        `All applications with Aadhar: ${data.searchAadhar || "—"}`,
+                        data.byAadhar
+                    );
+                $("#histBody").html(html);
+            },
+            error: function () {
+                $("#histBody").html('<div class="empty">Failed to load history.</div>');
+            }
+        });
+    }
+
+    function makeDraggable(panel, handle) {
+        let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+        handle.addEventListener("mousedown", function (e) {
+            if (e.target.closest("button")) return;
+            dragging = true;
+            const rect = panel.getBoundingClientRect();
+            panel.style.left = rect.left + "px";
+            panel.style.top = rect.top + "px";
+            panel.style.transform = "none";
+            startX = e.clientX;
+            startY = e.clientY;
+            startLeft = rect.left;
+            startTop = rect.top;
+            e.preventDefault();
+        });
+
+        document.addEventListener("mousemove", function (e) {
+            if (!dragging) return;
+            let newLeft = startLeft + (e.clientX - startX);
+            let newTop = startTop + (e.clientY - startY);
+            const minLeft = -panel.offsetWidth + 80;
+            const maxLeft = window.innerWidth - 80;
+            const maxTop = window.innerHeight - 60;
+            newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
+            newTop = Math.max(0, Math.min(maxTop, newTop));
+            panel.style.left = newLeft + "px";
+            panel.style.top = newTop + "px";
+        });
+
+        document.addEventListener("mouseup", function () {
+            dragging = false;
+        });
+    }
+
+    $(document).ready(function () {
+        $.ajax({
+            url: "/api/auth/me",
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                if (!data.loggedIn) { window.location.href = "/login"; return; }
+                if (data.roleId !== 4) { window.location.href = "/dashboard"; return; }
+                loadApplication();
+                loadExistingRemarks();
+            },
+            error: function () { window.location.href = "/login"; }
+        });
+
+        makeDraggable(document.getElementById("pdfFloat"), document.getElementById("pdfHead"));
+
+        $(document).on("click", ".btn-view", function () {
+            const panel = $("#pdfFloat");
+            const isOpen = panel.hasClass("on");
+            $("#pdfTitle").text($(this).data("title"));
+            $("#pdfFrame").attr("src", $(this).data("view"));
+            if (!isOpen) {
+                const p = document.getElementById("pdfFloat");
+                p.style.left = "50%";
+                p.style.top = "50%";
+                p.style.transform = "translate(-50%, -50%)";
+            }
+            panel.addClass("on");
+        });
+        $(document).on("click", "#pdfClose", function () {
+            $("#pdfFloat").removeClass("on");
+            $("#pdfFrame").attr("src", "");
+        });
+
+        $(document).on("change", "#markAllCheckbox", function () {
+            const on = this.checked;
+            $("#docBody .doc-toggle").prop("checked", on);
+        });
+        $(document).on("change", "#docBody .doc-toggle", function () {
+            updateMarkAllCheckbox();
+        });
+
+        $(document).on("focus input", "#remark", function () {
+            showRemarkSuggestions();
+        });
+        $(document).on("blur", "#remark", function () {
+            hideRemarkSuggestions();
+        });
+        $(document).on("mousedown", ".remark-suggest .rs-item", function (e) {
+            e.preventDefault();
+            const val = $(this).data("val");
+            $("#remark").val(val);
+            $("#remarkSuggest").removeClass("on");
+        });
+
+        $(document).on("click", ".ap-btn[data-action]", function () {
+            submitDecision($(this).data("action"));
+        });
+
+        $(document).on("click", "#historyBtn", function () {
+            openHistory();
+        });
+        $(document).on("click", "#histClose", function () {
+            $("#histOverlay").removeClass("on");
+        });
+        $(document).on("click", "#histOverlay", function (e) {
+            if (e.target.id === "histOverlay") $("#histOverlay").removeClass("on");
+        });
+
+        $(document).on("click", "#goBackBtn", function () {
+            window.location.href = "/approver/applications";
+        });
+    });
+</script>
+
+</body>
+</html>
