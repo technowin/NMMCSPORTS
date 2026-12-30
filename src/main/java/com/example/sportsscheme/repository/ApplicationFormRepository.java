@@ -21,4 +21,6 @@ public interface ApplicationFormRepository extends JpaRepository<ApplicationForm
     List<String> findDistinctRemarks();    
     Optional<ApplicationForm> findByIdAndUser_Id(Integer id, Integer userId);
 
+    boolean existsByAccountNoAndUser_IdNot(String accountNo, Integer userId);
+
 }

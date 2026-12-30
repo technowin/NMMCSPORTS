@@ -469,7 +469,7 @@
                     $("#sentBackAppNo").text(sentBackRow.appNo || "—");
                     $("#sentBackReason").text(sentBackRow.remark || "Please correct and resubmit.");
                     $("#sentBackBtn").off("click").on("click", function () {
-                        window.location.href = "/application/edit?id=" + sentBackRow.id;
+                        window.location.href = "/application/edit?id=" + encodeURIComponent(sentBackRow.encId);
                     });
                 } else {
                     $("#sentBackBanner").addClass("d-none");
@@ -529,19 +529,19 @@
             let actionBtn = "";
             if (statusId === 11) {
                 actionBtn = `<button class="btn-action edit" title="Edit Draft Application"
-                    onclick="window.location.href='/application/edit?id=${r.id}'">
-                    <i class="bi bi-pencil-square"></i> Edit
-                </button>`;
+                                onclick="window.location.href='/application/edit?id=${encodeURIComponent(r.encId)}'">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </button>`;
             } else if (statusId === 2) {
                 actionBtn = `<button class="btn-action edit" title="Make Correction"
-                    onclick="window.location.href='/application/edit?id=${r.id}'">
-                    <i class="bi bi-pencil"></i> Correction
-                </button>`;
+                                onclick="window.location.href='/application/edit?id=${encodeURIComponent(r.encId)}'">
+                                <i class="bi bi-pencil"></i> Correction
+                            </button>`;
             } else {
                 actionBtn = `<button class="btn-action" title="View Application"
-                    onclick="window.location.href='/application/view?id=${r.id}'">
-                    <i class="bi bi-file-earmark-text"></i> View
-                </button>`;
+                                onclick="window.location.href='/application/view?id=${encodeURIComponent(r.encId)}'">
+                                <i class="bi bi-file-earmark-text"></i> View
+                            </button>`;
             }
 
             html += `

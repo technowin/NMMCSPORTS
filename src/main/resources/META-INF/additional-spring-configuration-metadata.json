@@ -5,6 +5,11 @@
       "type": "java.lang.String",
       "description": "Base directory for uploaded user documents (NMMCSports)",
       "defaultValue": "D:/Java Project/Documents"
+    },
+    {
+      "name": "app.crypto.key",
+      "type": "java.lang.String",
+      "description": "Base64-encoded 32-byte AES key used to encrypt application IDs in URLs."
     }
   ]
 }

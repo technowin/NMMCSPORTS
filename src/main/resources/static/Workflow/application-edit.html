@@ -797,8 +797,10 @@
                   <input
                     type="text"
                     class="form-control"
+                    id="ifscCode"
                     name="ifscCode"
                     placeholder="उदा. SBIN0001234"
+                    maxlength="11"
                     required
                   />
                 </div>
@@ -1006,12 +1008,56 @@
     <script>
       const MAX_PDF_SIZE = 2 * 1024 * 1024; // 2 MB
 
+      function isValidIFSC(value) {
+        return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(value.trim().toUpperCase());
+      }
+
+      function validateBankDetails() {
+        const ifsc = ($("#ifscCode").val() || "").trim().toUpperCase();
+        const accountNo = ($("#accountNo").val() || "").trim();
+        const confirmAccountNo = ($("#accountNoConfirm").val() || "").trim();
+
+        // Store normalized values
+        $("#ifscCode").val(ifsc);
+        $("#accountNo").val(accountNo);
+        $("#accountNoConfirm").val(confirmAccountNo);
+
+        if (!isValidIFSC(ifsc)) {
+          Swal.fire(
+            "त्रुटी",
+            "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).",
+            "error",
+          );
+          $("#ifscCode").focus();
+          return false;
+        }
+
+        if (!accountNo || !confirmAccountNo) {
+          Swal.fire("त्रुटी", "कृपया खाते क्रमांक भरा.", "error");
+          $("#accountNo").focus();
+          return false;
+        }
+
+        if (accountNo !== confirmAccountNo) {
+          Swal.fire(
+            "त्रुटी",
+            "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.",
+            "error",
+          );
+          $("#accountNoConfirm").focus();
+          return false;
+        }
+
+        return true;
+      }
+
       const urlParams = new URLSearchParams(window.location.search);
       const appId = urlParams.get("id");
-        if (!appId) {
-            Swal.fire("माहिती", "अर्ज आयडी नाही.", "info")
-                .then(() => window.location.href = "/dashboard");
-        }
+      if (!appId) {
+        Swal.fire("माहिती", "अर्ज आयडी नाही.", "info").then(
+          () => (window.location.href = "/dashboard"),
+        );
+      }
 
       $(document).ready(function () {
         // PDF validation + preview
@@ -1078,11 +1124,6 @@
           }
         });
 
-        function isValidIFSC(v) {
-          // IFSC: 4 letters + 0 + 6 alphanumeric characters (11 total)
-          return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.trim().toUpperCase());
-        }
-
         function validateForm() {
           // collect invalid visible fields
           const form = document.getElementById("applicationForm");
@@ -1133,29 +1174,7 @@
 
           // 1. Check all required fields (includes declaration checkbox)
           if (!validateForm()) return;
-
-          const ifsc = $("input[name='ifscCode']").val().trim().toUpperCase();
-          if (!isValidIFSC(ifsc)) {
-            Swal.fire(
-              "त्रुटी",
-              "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).",
-              "error",
-            );
-            $("input[name='ifscCode']").focus();
-            return;
-          }
-
-          if (
-            $("#accountNo").val().trim() !== $("#accountNoConfirm").val().trim()
-          ) {
-            Swal.fire(
-              "त्रुटी",
-              "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.",
-              "error",
-            );
-            $("#accountNoConfirm").focus();
-            return;
-          }
+          if (!validateBankDetails()) return;
 
           // 3. Association mandatory if authority = Association/Organization
           const orgVal = $("#organisingAuthority").val();
@@ -1218,7 +1237,10 @@
                     "यशस्वी!",
                     "अर्ज सेव्ह झाला. पुढे पहा.",
                     "success",
-                  ).then(() => window.location.href = "/application/view?id=" + appId);
+                  ).then(
+                    () =>
+                      (window.location.href = "/application/view?id=" + appId),
+                  );
                 } else {
                   Swal.fire(
                     "त्रुटी",
@@ -1272,7 +1294,9 @@
               "माहिती",
               "हा अर्ज आधीच सबमिट झाला आहे. बदल करता येणार नाहीत.",
               "info",
-            ).then(() => window.location.href = "/application/view?id=" + appId);
+            ).then(
+              () => (window.location.href = "/application/view?id=" + appId),
+            );
 
             return;
           }
@@ -1425,7 +1449,7 @@
       });
 
       $("#saveDraftBtn").on("click", function () {
-        // validate only the basics needed for draft? For draft, no strict required validation needed
+        if (!validateBankDetails()) return;
         $(
           "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
         ).prop("disabled", false);

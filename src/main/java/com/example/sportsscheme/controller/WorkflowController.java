@@ -16,12 +16,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import com.example.sportsscheme.util.CryptoUtil;
 
 @Controller
 public class WorkflowController {
@@ -36,6 +40,13 @@ public class WorkflowController {
     private final ApplicationNumberService appNumberService;
     private final ApplicationFormHistoryRepository appFormHistoryRepo;
 
+    private Integer decId(String enc) {
+        try {
+            return Integer.valueOf(CryptoUtil.dec(enc));
+        } catch (Exception e) {
+            throw new RuntimeException("Invalid application ID.");
+        }
+    }
 
     @Value("${app.upload.base-dir}")
     private String uploadBaseDir;
@@ -160,6 +171,7 @@ public class WorkflowController {
                 m.put("statusName", sm != null ? sm.getStatus() : "-");
                 m.put("statusColor", sm != null ? sm.getStatusColor() : "#6c757d");
                 m.put("remark", f.getRemark());
+                m.put("encId", CryptoUtil.enc(String.valueOf(f.getId())));
                 rows.add(m);
             }
 
@@ -193,7 +205,8 @@ public class WorkflowController {
 
     @ResponseBody
     @GetMapping("/api/application/prefill")
-    public Map<String, Object> prefill(@RequestParam(required = false) Integer id, HttpSession session) {
+    public Map<String, Object> prefill(@RequestParam(required = false) String id, HttpSession session) {
+        Integer realId = (id != null && !id.isBlank()) ? decId(id) : null;
         Integer userId = (Integer) session.getAttribute("userId");
         User user = userRepo.findById(userId).orElseThrow();
         Map<String, Object> res = new HashMap<>();
@@ -211,8 +224,8 @@ public class WorkflowController {
             if ("Applicant Signature".equals(d.getDocumentMaster().getDocName())) res.put("signaturePath", d.getFilepath());
         }
 
-        if (id != null) {
-            appFormRepo.findByIdAndUser_Id(id, userId).ifPresent(f -> {
+        if (realId != null) {
+            appFormRepo.findByIdAndUser_Id(realId, userId).ifPresent(f -> {
                 Map<String, Object> draft = new HashMap<>();
                 draft.put("id", f.getId());
                 draft.put("statusid", f.getStatusid());
@@ -288,16 +301,41 @@ public class WorkflowController {
             }
 
             // IFSC validation
-            String ifsc = params.get("ifscCode") == null ? "" : params.get("ifscCode").trim().toUpperCase();
+            String ifsc = params.get("ifscCode") == null
+                    ? ""
+                    : params.get("ifscCode").trim().toUpperCase();
+
             if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
-                throw new RuntimeException("कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
+                throw new RuntimeException(
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
+                );
             }
 
-            // Account number match
-            String accNo = params.get("accountNo") == null ? "" : params.get("accountNo").trim();
-            String accNoConfirm = params.get("confirmAccountNo") == null ? "" : params.get("confirmAccountNo").trim();
-            if (accNo.isEmpty() || accNoConfirm.isEmpty()) throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
-            if (!accNo.equals(accNoConfirm)) throw new RuntimeException("खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
+            // Account number validation
+            String accNo = params.get("accountNo") == null
+                    ? ""
+                    : params.get("accountNo").trim();
+
+            String accNoConfirm = params.get("confirmAccountNo") == null
+                    ? ""
+                    : params.get("confirmAccountNo").trim();
+
+            if (accNo.isEmpty() || accNoConfirm.isEmpty()) {
+                throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
+            }
+
+            if (!accNo.equals(accNoConfirm)) {
+                throw new RuntimeException(
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
+                );
+            }
+
+            // Duplicate account number check
+            if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
+                throw new RuntimeException(
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
+                );
+            }
 
             String chosenYear = params.get("year");
             List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
@@ -364,6 +402,7 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Application saved");
             res.put("formId", savedForm.getId());
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));   
         } catch (Exception e) {
             res.put("success", false);
             res.put("message", e.getMessage());
@@ -371,16 +410,37 @@ public class WorkflowController {
         return res;
     }
 
-    private void validatePdf2MB(MultipartFile file) {
-        String ct = file.getContentType();
-        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
-        if (ct == null || !ct.equalsIgnoreCase("application/pdf") || !name.endsWith(".pdf")) {
-            throw new RuntimeException("Only PDF files are allowed.");
+    private void validatePdf2MB(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new RuntimeException("Please select a PDF file.");
         }
+
         if (file.getSize() > 2L * 1024 * 1024) {
             throw new RuntimeException("Max size 2MB allowed.");
         }
+
+        String contentType = file.getContentType();
+        String name = file.getOriginalFilename() == null
+                ? ""
+                : file.getOriginalFilename().toLowerCase();
+
+        if (contentType == null
+                || !contentType.equalsIgnoreCase("application/pdf")
+                || !name.endsWith(".pdf")) {
+            throw new RuntimeException("Only PDF files are allowed.");
+        }
+
+        byte[] fileBytes = file.getBytes();
+
+        if (fileBytes.length < 5
+                || fileBytes[0] != '%'
+                || fileBytes[1] != 'P'
+                || fileBytes[2] != 'D'
+                || fileBytes[3] != 'F'
+                || fileBytes[4] != '-') {
+            throw new RuntimeException("Invalid PDF file.");
     }
+}
 
     private void saveOrReplaceDocument(User user, ApplicationForm form, MultipartFile file, String fieldName) throws Exception {
         String docMasterName = switch (fieldName) {
@@ -414,13 +474,14 @@ public class WorkflowController {
         Path folder = Paths.get(uploadBaseDir, "NMMCSports",
                 user.getUsername(), "Forms", yearFolder, String.valueOf(master.getId()));
         Files.createDirectories(folder);
-        Path target = folder.resolve(file.getOriginalFilename());
-        Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+        String storedFileName = UUID.randomUUID().toString() + ".pdf";
+        Path target = folder.resolve(storedFileName);
+        Files.copy(file.getInputStream(), target);
 
         DocumentDetails details = new DocumentDetails();
         details.setFilename(file.getOriginalFilename());
         details.setFilepath("NMMCSports/" + user.getUsername() + "/Forms/" + yearFolder
-                + "/" + master.getId() + "/" + file.getOriginalFilename());
+                + "/" + master.getId() + "/" + storedFileName);
         details.setDocumentMaster(master);
         details.setUser(user);
         details.setApplication(form);
@@ -443,6 +504,43 @@ public class WorkflowController {
         try {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
+
+            // IFSC validation
+            String ifsc = params.get("ifscCode") == null
+                    ? ""
+                    : params.get("ifscCode").trim().toUpperCase();
+
+            if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
+                throw new RuntimeException(
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
+                );
+            }
+
+            // Account number validation
+            String accNo = params.get("accountNo") == null
+                    ? ""
+                    : params.get("accountNo").trim();
+
+            String accNoConfirm = params.get("confirmAccountNo") == null
+                    ? ""
+                    : params.get("confirmAccountNo").trim();
+
+            if (accNo.isEmpty() || accNoConfirm.isEmpty()) {
+                throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
+            }
+
+            if (!accNo.equals(accNoConfirm)) {
+                throw new RuntimeException(
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
+                );
+            }
+
+            // Duplicate account number check
+            if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
+                throw new RuntimeException(
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
+                );
+            }
             
             String chosenYear = params.get("year");
             List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
@@ -474,10 +572,10 @@ public class WorkflowController {
             form.setAgeGroup(params.get("ageGroup"));
             form.setTrackSuitSize(params.get("trackSuitSize"));
             form.setBankName(params.get("bankName"));
-            form.setIfscCode(params.get("ifscCode"));
+            form.setIfscCode(ifsc);
             form.setAccountName(params.get("accountName"));
-            form.setAccountNo(params.get("accountNo"));
-            form.setConfirmAccountNo(params.get("confirmAccountNo"));
+            form.setAccountNo(accNo);
+            form.setConfirmAccountNo(accNoConfirm);
             boolean isAssociation = "Association/Organization".equals(params.get("organisingAuthority"));
             form.setAssociationName(isAssociation ? params.get("associationName") : null);
             form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
@@ -515,6 +613,7 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Draft saved");
             res.put("draftId", savedForm.getId());
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));
         } catch (Exception e) {
             res.put("success", false);
             res.put("message", e.getMessage());
@@ -525,13 +624,14 @@ public class WorkflowController {
     @ResponseBody
     @PostMapping("/api/application/final-submit")
     @Transactional
-    public Map<String, Object> finalSubmit(@RequestParam Integer id, HttpSession session) {
+    public Map<String, Object> finalSubmit(@RequestParam String id, HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
+            Integer realId = decId(id);                                       
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
-            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)   
                     .orElseThrow(() -> new RuntimeException("No application found to submit."));
 
             validateFinalDocuments(user, form);
@@ -603,10 +703,49 @@ public class WorkflowController {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
-            Integer id = params.get("id") != null ? Integer.valueOf(params.get("id")) : null;
-            if (id == null) throw new RuntimeException("Application id is required.");
+            String encId = params.get("id");
+            if (encId == null || encId.isBlank()) throw new RuntimeException("Application id is required.");
+            Integer id = decId(encId);
+
             ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
                     .orElseThrow(() -> new RuntimeException("Application not found."));
+
+            // IFSC validation
+            String ifsc = params.get("ifscCode") == null
+                    ? ""
+                    : params.get("ifscCode").trim().toUpperCase();
+
+            if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
+                throw new RuntimeException(
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
+                );
+            }
+
+            // Account number validation
+            String accNo = params.get("accountNo") == null
+                    ? ""
+                    : params.get("accountNo").trim();
+
+            String accNoConfirm = params.get("confirmAccountNo") == null
+                    ? ""
+                    : params.get("confirmAccountNo").trim();
+
+            if (accNo.isEmpty() || accNoConfirm.isEmpty()) {
+                throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
+            }
+
+            if (!accNo.equals(accNoConfirm)) {
+                throw new RuntimeException(
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
+                );
+            }
+
+            // Check whether another user is already using this account number
+            if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
+                throw new RuntimeException(
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
+                );
+            }
 
             String declarationAccepted = params.get("declarationAccepted");
             if (!"true".equalsIgnoreCase(declarationAccepted)) {
@@ -623,16 +762,6 @@ public class WorkflowController {
                 MultipartFile p = files.get("parishishtA");
                 if (p == null || p.isEmpty()) throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
             }
-
-            String ifsc = params.get("ifscCode") == null ? "" : params.get("ifscCode").trim().toUpperCase();
-            if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
-                throw new RuntimeException("कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
-            }
-
-            String accNo = params.get("accountNo") == null ? "" : params.get("accountNo").trim();
-            String accNoConfirm = params.get("confirmAccountNo") == null ? "" : params.get("confirmAccountNo").trim();
-            if (accNo.isEmpty() || accNoConfirm.isEmpty()) throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
-            if (!accNo.equals(accNoConfirm)) throw new RuntimeException("खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
 
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
@@ -682,7 +811,9 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Application updated");
             res.put("formId", savedForm.getId());
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));   
         } catch (Exception e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             res.put("success", false);
             res.put("message", e.getMessage());
         }
@@ -700,10 +831,49 @@ public class WorkflowController {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
-            Integer id = params.get("id") != null ? Integer.valueOf(params.get("id")) : null;
-            if (id == null) throw new RuntimeException("Application id is required.");
+            String encId = params.get("id");
+            if (encId == null || encId.isBlank()) throw new RuntimeException("Application id is required.");
+            Integer id = decId(encId);
+
             ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
                     .orElseThrow(() -> new RuntimeException("Application not found."));
+
+            // IFSC validation
+            String ifsc = params.get("ifscCode") == null
+                    ? ""
+                    : params.get("ifscCode").trim().toUpperCase();
+
+            if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
+                throw new RuntimeException(
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
+                );
+            }
+
+            // Account number validation
+            String accNo = params.get("accountNo") == null
+                    ? ""
+                    : params.get("accountNo").trim();
+
+            String accNoConfirm = params.get("confirmAccountNo") == null
+                    ? ""
+                    : params.get("confirmAccountNo").trim();
+
+            if (accNo.isEmpty() || accNoConfirm.isEmpty()) {
+                throw new RuntimeException("खाते क्रमांक आवश्यक आहे.");
+            }
+
+            if (!accNo.equals(accNoConfirm)) {
+                throw new RuntimeException(
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
+                );
+            }
+
+            // Check whether another user is already using this account number
+            if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
+                throw new RuntimeException(
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
+                );
+            }
 
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
@@ -726,10 +896,10 @@ public class WorkflowController {
             form.setAgeGroup(params.get("ageGroup"));
             form.setTrackSuitSize(params.get("trackSuitSize"));
             form.setBankName(params.get("bankName"));
-            form.setIfscCode(params.get("ifscCode"));
+            form.setIfscCode(ifsc);
             form.setAccountName(params.get("accountName"));
-            form.setAccountNo(params.get("accountNo"));
-            form.setConfirmAccountNo(params.get("confirmAccountNo"));
+            form.setAccountNo(accNo);
+            form.setConfirmAccountNo(accNoConfirm);
             boolean isAssociation = "Association/Organization".equals(params.get("organisingAuthority"));
             form.setAssociationName(isAssociation ? params.get("associationName") : null);
             form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
@@ -756,7 +926,9 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Draft updated");
             res.put("draftId", savedForm.getId());
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));  
         } catch (Exception e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             res.put("success", false);
             res.put("message", e.getMessage());
         }
@@ -765,11 +937,12 @@ public class WorkflowController {
 
     @ResponseBody
     @GetMapping("/api/application/view")
-    public Map<String, Object> viewApplication(@RequestParam Integer id, HttpSession session) {
+    public Map<String, Object> viewApplication(@RequestParam String id, HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
+            Integer realId = decId(id);                                     
             Integer userId = (Integer) session.getAttribute("userId");
-            ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)   
                     .orElseThrow(() -> new RuntimeException("Application not found"));
             res.put("success", true);
             res.put("id", form.getId());
