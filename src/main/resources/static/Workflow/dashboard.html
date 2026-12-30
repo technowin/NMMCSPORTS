@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>डॅशबोर्ड - नवी मुंबई महानगरपालिका</title>
+    <title>Dashboard - NMMC Sports</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,8 +19,11 @@
             --border-soft: #dce3ec;
             --bg-page: #e9eef6;
         }
-        html, body { min-height: 100%; }
-        body {
+        html, body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #212529;
             position: relative;
@@ -57,12 +60,23 @@
         .dash-wrap {
             position: relative;
             z-index: 1;
-            max-width: 1280px;
+            width: 100%;
+            max-width: 1600px;
             margin: 24px auto;
-            padding: 0 16px;
+            padding: 0 24px;
+            flex: 1 0 auto;
+        }
+        @media (max-width: 576px) {
+            .dash-wrap { padding: 0 12px; }
+        }
+        body > div[data-include="/fragments/footer.html"] {
+            margin-top: auto;
+            width: 100%;
+            position: relative;
+            z-index: 1;
         }
 
-        /* Top header card */
+        /* Header */
         .dash-header {
             background: linear-gradient(120deg, #062b5b 0%, #0b3d7a 55%, #0e6bb5 100%);
             color: #fff;
@@ -75,7 +89,14 @@
             flex-wrap: wrap;
             box-shadow: 0 14px 34px rgba(6, 43, 91, 0.25);
         }
-        .dash-header .left { min-width: 0; }
+        .dash-header .left { display: flex; align-items: center; gap: 14px; }
+        .avatar-circle {
+            width: 54px; height: 54px; border-radius: 50%;
+            background: #fff; color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+        }
         .dash-header h4 { margin: 0; font-weight: 700; font-size: 1.35rem; }
         .dash-header .badges { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
         .dash-header .badge-soft {
@@ -88,9 +109,7 @@
             font-weight: 600;
             display: inline-flex; align-items: center; gap: 5px;
         }
-        .dash-header .right {
-            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-        }
+        .dash-header .right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .btn-new-app {
             background: #062b5b;
             border: 1px solid rgba(255,255,255,0.25);
@@ -103,28 +122,7 @@
             text-decoration: none;
         }
         .btn-new-app:hover { background: #041f42; color: #fff; }
-        .btn-new-app.disabled {
-            opacity: 0.55; pointer-events: none; cursor: not-allowed;
-        }
-        .btn-year {
-            background: linear-gradient(90deg, #ff8c3a, #ffb066);
-            border: none; color: #fff;
-            border-radius: 10px;
-            padding: 9px 18px;
-            font-weight: 600; font-size: 0.9rem;
-        }
-        .year-pills {
-            display: flex; align-items: center; gap: 6px;
-            background: rgba(255,255,255,0.14);
-            padding: 6px 10px; border-radius: 30px;
-        }
-        .year-pill {
-            background: rgba(255,255,255,0.18);
-            color: #fff; font-size: 0.78rem;
-            padding: 4px 12px; border-radius: 20px;
-            border: none;
-        }
-        .year-pill.active { background: #fff; color: var(--primary); font-weight: 700; }
+        .btn-new-app.disabled { opacity: 0.55; pointer-events: none; cursor: not-allowed; }
 
         /* Summary cards */
         .summary-row {
@@ -135,7 +133,6 @@
         }
         @media (max-width: 991px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 576px) { .summary-row { grid-template-columns: 1fr; } }
-
         .summary-card {
             background: #fff;
             border-radius: 14px;
@@ -153,14 +150,10 @@
         .summary-icon.orange { background: linear-gradient(135deg, #ff8c3a, #ffb066); }
         .summary-icon.green { background: linear-gradient(135deg, #1f9d55, #39db64); }
         .summary-icon.yellow { background: linear-gradient(135deg, #e6a817, #ffc107); }
-        .summary-card .label {
-            font-size: 0.8rem; color: #6c757d; font-weight: 600; margin-bottom: 2px;
-        }
-        .summary-card .value {
-            font-size: 1.45rem; font-weight: 700; color: #0b3d7a; line-height: 1.1;
-        }
+        .summary-card .label { font-size: 0.8rem; color: #6c757d; font-weight: 600; margin-bottom: 2px; }
+        .summary-card .value { font-size: 1.45rem; font-weight: 700; color: #0b3d7a; line-height: 1.1; }
 
-        /* Sent back alert */
+        /* Sent back banner */
         .sentback-banner {
             background: #fff7ef;
             border: 1.5px solid #ffd9b3;
@@ -170,19 +163,12 @@
             display: flex; justify-content: space-between; align-items: center; gap: 14px;
             flex-wrap: wrap;
         }
-        .sentback-banner .title {
-            color: #a55a0a; font-weight: 700; font-size: 0.92rem; margin-bottom: 4px;
-        }
-        .sentback-banner .reason {
-            color: #6c4a16; font-size: 0.85rem; margin: 0;
-        }
+        .sentback-banner .title { color: #a55a0a; font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+        .sentback-banner .reason { color: #6c4a16; font-size: 0.85rem; margin: 0; }
         .sentback-banner .app-no-pill {
-            background: #fff;
-            border: 1px solid #ffd9b3;
-            color: #a55a0a;
-            font-size: 0.76rem; font-weight: 700;
-            padding: 3px 10px; border-radius: 20px;
-            margin-left: 6px;
+            background: #fff; border: 1px solid #ffd9b3;
+            color: #a55a0a; font-size: 0.76rem; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px; margin-left: 6px;
         }
         .btn-correction {
             background: linear-gradient(90deg, #ff8c3a, #ffb066);
@@ -191,7 +177,7 @@
         }
         .btn-correction:hover { color: #fff; opacity: 0.92; }
 
-        /* Applications table card */
+        /* Table card */
         .table-card {
             background: #fff;
             border-radius: 18px;
@@ -204,10 +190,7 @@
             display: flex; align-items: center; justify-content: space-between;
             gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
         }
-
-        .table-card-head h5 {
-            margin: 0; color: var(--primary); font-weight: 700; font-size: 1.15rem;
-        }
+        .table-card-head h5 { margin: 0; color: var(--primary); font-weight: 700; font-size: 1.15rem; }
         .search-box {
             display: flex; align-items: center; gap: 6px;
             border: 1.5px solid #dce3ec; border-radius: 10px;
@@ -218,27 +201,52 @@
             border: none; outline: none; background: transparent;
             width: 100%; font-size: 0.88rem;
         }
-        table.app-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-        table.app-table thead th {
-            font-size: 0.78rem; color: #6c757d; font-weight: 700;
-            padding: 8px 10px; border: none; white-space: nowrap;
-        }
-        table.app-table tbody tr {
+
+        /* Table */
+        table.app-table {
+            width: 100%;
+            border-collapse: collapse;
             background: #fff;
-            box-shadow: 0 4px 14px rgba(6, 43, 91, 0.06);
+        }
+        table.app-table thead th {
+            font-size: 0.78rem;
+            color: #0b3d7a;
+            font-weight: 700;
+            padding: 10px;
+            background: #f4f8fd;
+            border: 1px solid #dce3ec;
+            white-space: nowrap;
+            text-align: left;
         }
         table.app-table tbody td {
-            padding: 14px 10px;
-            border: none;
+            padding: 12px 10px;
+            border: 1px solid #e5edf5;
             font-size: 0.88rem;
             vertical-align: middle;
         }
+        table.app-table tbody tr:nth-child(even) { background: #fafcff; }
+        table.app-table tbody tr:hover { background: #f4f9ff; }
+
+        .filter-row th {
+            background: #fff;
+            padding: 6px;
+            border: 1px solid #e5edf5;
+        }
+        .col-filter {
+            width: 100%;
+            border: 1px solid #dce3ec;
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 0.78rem;
+            background: #fbfdff;
+        }
+
         .row-index {
-            width: 34px; height: 34px; border-radius: 10px;
+            width: 30px; height: 30px; border-radius: 8px;
             display: inline-flex; align-items: center; justify-content: center;
             color: #fff; font-weight: 700;
             background: linear-gradient(135deg, #0b3d7a, #1256a3);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
         .row-index.orange { background: linear-gradient(135deg, #c2185b, #e91e63); }
         .app-no-link { color: #0b3d7a; font-weight: 700; text-decoration: none; }
@@ -250,25 +258,22 @@
         }
         .status-badge.orange { background: #fff7ef; color: #a55a0a; }
         .status-badge.blue { background: #eaf2fd; color: #0b3d7a; }
-        .btn-view {
+
+        .btn-action {
             background: linear-gradient(135deg, #6a3fb5, #8e57e0);
             color: #fff; border: none; border-radius: 8px;
             padding: 7px 12px; font-size: 0.8rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 5px;
         }
-        .btn-view:hover { color: #fff; opacity: 0.92; }
-        .btn-correction-sm {
-            background: linear-gradient(90deg, #ff8c3a, #ffb066);
-            color: #fff; border: none; border-radius: 8px;
-            padding: 5px 12px; font-size: 0.78rem; font-weight: 600;
-            display: inline-flex; align-items: center; gap: 4px;
-        }
-        .btn-correction-sm:hover { color: #fff; opacity: 0.92; }
+        .btn-action:hover { color: #fff; opacity: 0.92; }
+        .btn-action.edit { background: linear-gradient(135deg, #0b3d7a, #1256a3); }
+
         .remark-box {
             background: #fff7ef;
             border: 1px solid #ffd9b3;
             color: #7a4b0a;
             border-radius: 8px;
-            padding: 8px 10px;
+            padding: 6px 9px;
             font-size: 0.78rem;
             max-width: 230px;
         }
@@ -289,34 +294,6 @@
         .page-btn:disabled { opacity: 0.5; }
 
         .empty-row { text-align: center; padding: 30px 10px; color: #6c757d; }
-
-        .dashboard-profile {
-            position: relative;
-            display: grid;
-            width: 120px;
-            height: 120px;
-            place-items: center;
-            overflow: hidden;
-            margin: 12px 0;
-            border: 4px solid #fff;
-            border-radius: 50%;
-            background: #0b3d7a;
-            box-shadow: 0 8px 24px rgba(6, 43, 91, .2);
-        }
-        .dashboard-profile-placeholder { width: 66px; height: 66px; fill: #fff; }
-        .dashboard-profile-photo {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .dashboard-profile-photo[hidden] { display: none; }
-        @media (max-width: 576px) {
-            .dashboard-profile { width: 96px; height: 96px; }
-            .dashboard-profile-placeholder { width: 54px; height: 54px; }
-            .dash-header h4 { font-size: 1.15rem; }
-        }
     </style>
 </head>
 <body>
@@ -325,18 +302,12 @@
 
 <div class="dash-wrap">
 
-    <!-- Top header -->
+    <!-- Header -->
     <div class="dash-header">
         <div class="left">
-            <div class="profile-summary">
-                <h4>नमस्कार, <span id="userFirstName">वापरकर्ता</span> 👋</h4>
-                <div class="dashboard-profile" id="dashboard-profile" role="img" aria-label="Profile picture">
-                    <svg class="dashboard-profile-placeholder" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-                        <circle cx="12" cy="8" r="4"/>
-                        <path d="M4 21a8 8 0 0 1 16 0H4z"/>
-                    </svg>
-                    <img class="dashboard-profile-photo" id="dashboard-profile-photo" alt="" hidden>
-                </div>
+            <div class="avatar-circle" id="avatarLetter">U</div>
+            <div>
+                <h4>Hello, <span id="userFirstName">User</span> 👋</h4>
                 <div class="badges">
                     <span class="badge-soft"><i class="bi bi-person"></i> <span id="userFullName">User</span></span>
                     <span class="badge-soft"><i class="bi bi-person-vcard"></i> Aadhar ID: <span id="userAadhar">—</span></span>
@@ -344,16 +315,9 @@
             </div>
         </div>
         <div class="right">
-            <a href="/application" class="btn-new-app" id="newAppBtn">
-                <i class="bi bi-plus-circle"></i> नवीन अर्ज करा
+            <a href="/application?from=dashboard" class="btn-new-app" id="newAppBtn">
+                <i class="bi bi-plus-circle"></i> New Application
             </a>
-            <button class="btn btn-year"><i class="bi bi-calendar-check"></i> विद्यमान आवाहन करा</button>
-            <div class="year-pills">
-                <span class="year-pill active">सर्व</span>
-                <span class="year-pill">2026-27</span>
-                <span class="year-pill">2025-26</span>
-                <span class="year-pill">2024-25</span>
-            </div>
         </div>
     </div>
 
@@ -362,51 +326,51 @@
         <div class="summary-card">
             <div class="summary-icon blue"><i class="bi bi-file-earmark-text"></i></div>
             <div>
-                <div class="label">अर्ज</div>
+                <div class="label">Applications</div>
                 <div class="value" id="countTotal">0</div>
             </div>
         </div>
         <div class="summary-card">
             <div class="summary-icon orange"><i class="bi bi-pencil-square"></i></div>
             <div>
-                <div class="label">सुधारणेसाठी</div>
+                <div class="label">Sent Back</div>
                 <div class="value" id="countSentBack">0</div>
             </div>
         </div>
         <div class="summary-card">
             <div class="summary-icon green"><i class="bi bi-check2-circle"></i></div>
             <div>
-                <div class="label">मंजूर</div>
+                <div class="label">Approved</div>
                 <div class="value" id="countVerified">0</div>
             </div>
         </div>
         <div class="summary-card">
             <div class="summary-icon yellow"><i class="bi bi-hourglass-split"></i></div>
             <div>
-                <div class="label">प्रलंबित</div>
+                <div class="label">Pending</div>
                 <div class="value" id="countPending">0</div>
             </div>
         </div>
     </div>
 
-    <!-- Sent back alert (optional banner) -->
+    <!-- Sent back banner -->
     <div class="sentback-banner d-none" id="sentBackBanner">
         <div>
             <div class="title">
-                सुधारणेसाठी अर्ज: <span class="app-no-pill" id="sentBackAppNo">—</span>
+                Application Sent Back: <span class="app-no-pill" id="sentBackAppNo">—</span>
             </div>
             <p class="reason" id="sentBackReason">—</p>
         </div>
-        <button class="btn btn-correction" onclick="window.location.href='/application'">सुधारणा करा</button>
+        <button class="btn btn-correction" id="sentBackBtn">Make Correction</button>
     </div>
 
     <!-- Applications table -->
     <div class="table-card">
         <div class="table-card-head">
-            <h5>माझे अर्ज</h5>
+            <h5>My Applications</h5>
             <div class="search-box">
                 <i class="bi bi-search"></i>
-                <input type="text" id="searchInput" placeholder="अर्ज क्रमांक / खेळ / योजना स्तर शोधा">
+                <input type="text" id="searchInput" placeholder="Search app no / sport / level ...">
             </div>
         </div>
         <div class="table-responsive">
@@ -414,19 +378,27 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>अर्ज क्रमांक</th>
-                        <th>योजना स्तर</th>
-                        <th>खेळ</th>
-                        <th>वयोगट</th>
-                        <th>स्पर्धा</th>
-                        <th>स्थिती</th>
-                        <th>सुधारणा मजकूर</th>
-                        <th>आर्थिक वर्ष</th>
-                        <th>फॉर्म</th>
+                        <th>Application No</th>
+                        <th>Scheme Level</th>
+                        <th>Sport</th>
+                        <th>Status</th>
+                        <th>Remark</th>
+                        <th>Financial Year</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr class="filter-row">
+                        <th></th>
+                        <th><input type="text" class="col-filter" data-col="1" placeholder="Search No"></th>
+                        <th><select class="col-filter" data-col="2" id="filterLevel"></select></th>
+                        <th><select class="col-filter" data-col="3" id="filterSport"></select></th>
+                        <th><select class="col-filter" data-col="4" id="filterStatus"></select></th>
+                        <th><input type="text" class="col-filter" data-col="5" placeholder="Search Remark"></th>
+                        <th><select class="col-filter" data-col="6" id="filterYear"></select></th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody id="appTableBody">
-                    <tr><td colspan="10" class="empty-row">लोड होत आहे...</td></tr>
+                    <tr><td colspan="8" class="empty-row">Loading...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -443,11 +415,14 @@
 <script>
     let currentPage = 1;
     const limit = 10;
+    let allRows = [];
+    let columnFilters = {};
 
     $(document).ready(function () {
         loadUserInfo();
         loadApplications(1);
         bindSearch();
+        bindColumnFilters();
     });
 
     function loadUserInfo() {
@@ -458,23 +433,8 @@
             }
             const fullName = data.fullName || data.username || "User";
             $("#userFullName").text(fullName);
-            $("#userFirstName").text((fullName.split(" ")[0] || fullName));
-            const profile = document.getElementById("dashboard-profile");
-            const photo = document.getElementById("dashboard-profile-photo");
-            profile.setAttribute(
-                "aria-label",
-                data.fullName ? `${data.fullName}'s profile picture` : "Profile picture"
-            );
-            if (typeof data.photoPath === "string" && data.photoPath) {
-                const encodedPath = data.photoPath.split("/").map(encodeURIComponent).join("/");
-                photo.src = `/api/files/${encodedPath}`;
-                photo.hidden = false;
-                photo.onerror = () => {
-                    photo.hidden = true;
-                };
-            }
-
-            // Optionally prefill aadhar from /api/application/prefill
+            $("#userFirstName").text(fullName.split(" ")[0] || fullName);
+            $("#avatarLetter").text(fullName.trim().charAt(0).toUpperCase());
             $.get("/api/application/prefill", function (p) {
                 if (p && p.aadhar) $("#userAadhar").text(p.aadhar);
             });
@@ -490,54 +450,73 @@
             data: { page: page, limit: limit, search: search },
             success: function (res) {
                 if (!res.success) {
-                    Swal.fire("त्रुटी", res.message || "त्रुटी आली.", "error");
+                    Swal.fire("Error", res.message || "Failed to load.", "error");
                     return;
                 }
-                // counts
-                $("#countTotal").text(res.counts.total);
+                $("#countTotal").text(res.counts.submitted);
                 $("#countSentBack").text(res.counts.sent_back);
                 $("#countVerified").text(res.counts.verified);
-                $("#countPending").text(res.counts.submitted);
+                $("#countPending").text(res.counts.draft);
 
-                // Disable "new application" only if a submitted (status 1) application exists
                 const rows = res.rows || [];
-                const hasSubmitted = rows.some(r => r.statusId === 1);
-                if (hasSubmitted) {
-                    $("#newAppBtn").addClass("disabled").attr("title", "तुम्ही आधीच अर्ज सबमिट केला आहे");
-                } else {
-                    $("#newAppBtn").removeClass("disabled").removeAttr("title");
-                }
+                allRows = rows;
 
-                // Sent-back banner
+                $("#newAppBtn").removeClass("disabled").removeAttr("title");
+
                 const sentBackRow = rows.find(r => r.statusId === 2);
                 if (sentBackRow) {
                     $("#sentBackBanner").removeClass("d-none");
                     $("#sentBackAppNo").text(sentBackRow.appNo || "—");
-                    $("#sentBackReason").text(sentBackRow.remark || "कृपया सुधारणा करा आणि पुन्हा सबमिट करा.");
+                    $("#sentBackReason").text(sentBackRow.remark || "Please correct and resubmit.");
+                    $("#sentBackBtn").off("click").on("click", function () {
+                        window.location.href = "/application/edit?id=" + sentBackRow.id;
+                    });
                 } else {
                     $("#sentBackBanner").addClass("d-none");
                 }
 
-                renderTable(rows);
+                populateFilterDropdowns(rows);
+                renderTable(applyColumnFilters(rows));
                 renderPagination(res.page, res.totalPages, res.total);
             },
             error: function () {
-                Swal.fire("त्रुटी", "अर्ज लोड करताना त्रुटी आली.", "error");
+                Swal.fire("Error", "Failed to load applications.", "error");
             }
         });
+    }
+
+    function populateFilterDropdowns(rows) {
+        const unique = (arr) => [...new Set(arr.filter(v => v && v.toString().trim() !== ""))].sort();
+        const levels = unique(rows.map(r => r.achievementLevel));
+        const sports = unique(rows.map(r => r.sportType));
+        const statuses = unique(rows.map(r => r.statusName));
+        const years = unique(rows.map(r => r.year));
+
+        fillSelect("#filterLevel", levels, columnFilters["2"]);
+        fillSelect("#filterSport", sports, columnFilters["3"]);
+        fillSelect("#filterStatus", statuses, columnFilters["4"]);
+        fillSelect("#filterYear", years, columnFilters["6"]);
+    }
+
+    function fillSelect(sel, values, current) {
+        let html = '<option value="">All</option>';
+        values.forEach(v => {
+            const escaped = escapeHtml(v);
+            html += `<option value="${escaped}" ${current === v.toLowerCase() ? "selected" : ""}>${escaped}</option>`;
+        });
+        $(sel).html(html);
     }
 
     function renderTable(rows) {
         const tbody = $("#appTableBody");
         if (!rows || rows.length === 0) {
-            tbody.html('<tr><td colspan="10" class="empty-row">कोणतेही अर्ज सापडले नाहीत.</td></tr>');
+            tbody.html('<tr><td colspan="8" class="empty-row">No applications found.</td></tr>');
             return;
         }
         let html = "";
         rows.forEach((r, idx) => {
             const rowIndex = (currentPage - 1) * limit + idx + 1;
             const statusId = r.statusId;
-
             let statusClass = "status-badge";
             if (statusId === 2) statusClass += " orange";
             if (statusId === 1 || statusId === 4) statusClass += " green";
@@ -549,21 +528,21 @@
 
             let actionBtn = "";
             if (statusId === 11) {
-                // Draft → continue editing
-                actionBtn = `<button class="btn btn-view" onclick="window.location.href='/application-form'">
-                    <i class="bi bi-pencil-square"></i> फॉर्म भरा
+                actionBtn = `<button class="btn-action edit" title="Edit Draft Application"
+                    onclick="window.location.href='/application/edit?id=${r.id}'">
+                    <i class="bi bi-pencil-square"></i> Edit
+                </button>`;
+            } else if (statusId === 2) {
+                actionBtn = `<button class="btn-action edit" title="Make Correction"
+                    onclick="window.location.href='/application/edit?id=${r.id}'">
+                    <i class="bi bi-pencil"></i> Correction
                 </button>`;
             } else {
-                actionBtn = `<button class="btn btn-view" onclick="window.location.href='/application/view'">
-                    <i class="bi bi-file-earmark-text"></i> फॉर्म पहा
+                actionBtn = `<button class="btn-action" title="View Application"
+                    onclick="window.location.href='/application/view?id=${r.id}'">
+                    <i class="bi bi-file-earmark-text"></i> View
                 </button>`;
             }
-
-            const correctionBtn = statusId === 2
-                ? `<button class="btn-correction-sm mt-1" onclick="window.location.href='/application-form'">
-                    <i class="bi bi-pencil"></i> सुधारणा
-                </button>`
-                : "";
 
             html += `
                 <tr>
@@ -571,23 +550,46 @@
                     <td><a href="#" class="app-no-link">${escapeHtml(r.appNo || '—')}</a></td>
                     <td>${escapeHtml(r.achievementLevel || '—')}</td>
                     <td><strong>${escapeHtml(r.sportType || '—')}</strong></td>
-                    <td>${escapeHtml(r.ageGroup || '—')}</td>
-                    <td>${escapeHtml(r.achievement || '—')}</td>
                     <td><span class="${statusClass}">${escapeHtml(r.statusName || '—')}</span></td>
                     <td>${remarkHtml}</td>
                     <td>${escapeHtml(r.year || '—')}</td>
-                    <td>${actionBtn}${correctionBtn}</td>
+                    <td>${actionBtn}</td>
                 </tr>
             `;
         });
         tbody.html(html);
     }
 
+    function bindColumnFilters() {
+        $(document).on("input change", ".col-filter", function () {
+            const col = $(this).data("col");
+            columnFilters[col] = $(this).val().trim().toLowerCase();
+            renderTable(applyColumnFilters(allRows));
+        });
+    }
+
+    function applyColumnFilters(rows) {
+        if (!rows) return [];
+        return rows.filter(r => {
+            const values = [
+                r.appNo, r.achievementLevel, r.sportType,
+                r.statusName, r.remark, r.year
+            ].map(v => (v || "").toString().toLowerCase());
+
+            for (let col in columnFilters) {
+                const filterVal = columnFilters[col];
+                if (!filterVal) continue;
+                const idx = parseInt(col) - 1;
+                if (!values[idx].includes(filterVal)) return false;
+            }
+            return true;
+        });
+    }
+
     function renderPagination(page, totalPages, total) {
         const from = total === 0 ? 0 : (page - 1) * limit + 1;
         const to = Math.min(page * limit, total);
         $("#pageInfo").text(`Showing ${from}–${to} of ${total}`);
-
         let btns = "";
         btns += `<button class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="loadApplications(${page - 1})">Prev</button>`;
         for (let i = 1; i <= totalPages; i++) {
@@ -609,11 +611,6 @@
         });
     }
 
-    function viewApplication(id) {
-        // placeholder — later route to detail page
-        Swal.fire("माहिती", "अर्ज तपशील पृष्ठ लवकरच येईल (ID: " + id + ")", "info");
-    }
-
     function escapeHtml(s) {
         if (s === null || s === undefined) return "";
         return String(s)
@@ -623,8 +620,6 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
     }
-
 </script>
-
 </body>
 </html>
