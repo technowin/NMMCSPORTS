@@ -379,7 +379,10 @@
                             }).then(() => {
                                 if (data.roleId === 3) {
                                     window.location.href = "/verifier/dashboard";
-                                } else {
+                                }
+                                else if (data.roleId === 4) {
+                                    window.location.href = "/approver/dashboard";                                
+                                }else {
                                     window.location.href = "/dashboard";
                                 }
                             });
