@@ -1069,6 +1069,7 @@ public class WorkflowController {
 
     // -------- VERIFIER API: list applications by tab --------
     // tab = to_be_verified | verified | sent_back | all
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/applications")
     public Map<String, Object> verifierApplications(@RequestParam(defaultValue = "to_be_verified") String tab,
@@ -1136,7 +1137,7 @@ public class WorkflowController {
     }
 
     // -------- API: Remarks history for an application (from application_form_history) --------
-
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/application/{id}/remarks-history")
     public Map<String, Object> verifierRemarksHistory(@PathVariable String id, HttpSession session) {
@@ -1175,7 +1176,7 @@ public class WorkflowController {
     }
 
     // -------- API: load one application with details + documents --------
-
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/application/{id}")
     public Map<String, Object> verifierApplicationDetail(@PathVariable String id, HttpSession session) {
@@ -1290,7 +1291,7 @@ public class WorkflowController {
     }
 
     // -------- API: save decision + toggle states + remark --------
-
+    @LoginRequired
     @ResponseBody
     @PostMapping("/api/verifier/application/{id}/decision")
     @Transactional
@@ -1370,7 +1371,7 @@ public class WorkflowController {
     }
 
     // -------- API: Existing remarks (for dropdown) --------
-
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/remarks")
     public Map<String, Object> verifierRemarks(HttpSession session) {
@@ -1387,7 +1388,7 @@ public class WorkflowController {
     }
 
     // -------- API: Check History by Name & Aadhar (for one application) --------
-
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/application/{id}/history")
     public Map<String, Object> verifierApplicationHistory(@PathVariable String id, HttpSession session) {
@@ -1462,32 +1463,33 @@ public class WorkflowController {
         return "forward:/Workflow/Verifier/verification_view.html";
     }
 
-@ResponseBody
-@GetMapping("/api/verifier/dashboard")
-public Map<String, Object> verifierDashboardData(@RequestParam(defaultValue = "") String year,
-                                                 HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-    List<Map<String, Object>> rows = new ArrayList<>();
-    res.put("years", Collections.emptyList());
-    res.put("sports", Collections.emptyList());
-    res.put("rows", rows);
+    @LoginRequired    
+    @ResponseBody
+    @GetMapping("/api/verifier/dashboard")
+    public Map<String, Object> verifierDashboardData(@RequestParam(defaultValue = "") String year,
+                                                    HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        res.put("years", Collections.emptyList());
+        res.put("sports", Collections.emptyList());
+        res.put("rows", rows);
 
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    if (roleId == null || roleId != 3) {
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 3) {
+            return res;
+        }
+
+        for (Object[] r : appFormRepo.dashboardCounts(year)) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("sport", r[0]);
+            m.put("statusId", r[1]);
+            m.put("count", r[2]);
+            rows.add(m);
+        }
+        res.put("years", paramRepo.findActiveValues("Year"));
+        res.put("sports", paramRepo.findActiveValues("Game"));
         return res;
     }
-
-    for (Object[] r : appFormRepo.dashboardCounts(year)) {
-        Map<String, Object> m = new HashMap<>();
-        m.put("sport", r[0]);
-        m.put("statusId", r[1]);
-        m.put("count", r[2]);
-        rows.add(m);
-    }
-    res.put("years", paramRepo.findActiveValues("Year"));
-    res.put("sports", paramRepo.findActiveValues("Game"));
-    return res;
-}
 
 // -------------------  VERIFICATION REGION END -------------------------------
 
@@ -1505,6 +1507,7 @@ public String approverApplicationsPage() {
     return "forward:/Workflow/Approver/approver_index.html";
 }
 
+@LoginRequired
 @ResponseBody
 @GetMapping("/api/approver/applications")
 public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to_be_approved") String tab,
@@ -1570,7 +1573,7 @@ private Map<String, Object> approverTabCounts() {
 }
 
 // -------- Bulk / single decision (approve / reject) --------
-
+@LoginRequired
 @ResponseBody
 @PostMapping("/api/approver/applications/decision")
 @Transactional
@@ -1633,7 +1636,7 @@ public Map<String, Object> approverDecision(@RequestBody Map<String, Object> bod
 }
 
 // -------- Disbursal (bulk) --------
-
+@LoginRequired
 @ResponseBody
 @PostMapping("/api/approver/applications/disburse")
 @Transactional
@@ -1702,7 +1705,7 @@ public String approverApprovePage(@PathVariable String id) {
 }
 
 // -------- API: load one application (approver view) --------
-
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/approver/application/{id}")
     public Map<String, Object> approverApplicationDetail(@PathVariable String id, HttpSession session) {
@@ -1815,7 +1818,7 @@ public String approverApprovePage(@PathVariable String id) {
     }
 
 // -------- API: approver decision (approve / reject / sent_back) --------
-
+    @LoginRequired
     @ResponseBody
     @PostMapping("/api/approver/application/{id}/decision")
     @Transactional
@@ -1897,7 +1900,7 @@ public String approverApprovePage(@PathVariable String id) {
     }
 
 // -------- API: approver existing remarks (dropdown) --------
-
+@LoginRequired
 @ResponseBody
 @GetMapping("/api/approver/remarks")
 public Map<String, Object> approverRemarks(HttpSession session) {
@@ -1914,7 +1917,7 @@ public Map<String, Object> approverRemarks(HttpSession session) {
 }
 
 // -------- API: approver history (by name & aadhar) --------
-
+@LoginRequired
 @ResponseBody
 @GetMapping("/api/approver/application/{id}/history")
 public Map<String, Object> approverApplicationHistory(@PathVariable String id, HttpSession session) {
@@ -1963,6 +1966,7 @@ public String approverViewPage(@PathVariable String id) {
     return "forward:/Workflow/Approver/approver_view.html";
 }
 
+@LoginRequired
 @ResponseBody
 @GetMapping("/api/approver/dashboard")
 public Map<String, Object> approverDashboardData(@RequestParam(defaultValue = "") String year,
