@@ -353,7 +353,7 @@
 
 <script>
     const pathParts = window.location.pathname.split("/");
-    const APPLICATION_ID = parseInt(pathParts[pathParts.length - 1], 10);
+    const APPLICATION_ID = pathParts[pathParts.length - 1];
 
     let currentForm = null;
     let currentDocs = [];

@@ -441,7 +441,7 @@
 
 <script>
     const pathParts = window.location.pathname.split("/");
-    const APPLICATION_ID = parseInt(pathParts[pathParts.length - 1], 10);
+    const APPLICATION_ID = pathParts[pathParts.length - 1];
 
     let currentForm = null;
     let currentDocs = [];
@@ -578,7 +578,7 @@
         const list = [];
         $("#docBody .doc-toggle").each(function () {
             list.push({
-                id: parseInt($(this).data("doc-row"), 10),
+                id: $(this).data("doc-row"),
                 verified: this.checked ? 1 : 0
             });
         });
