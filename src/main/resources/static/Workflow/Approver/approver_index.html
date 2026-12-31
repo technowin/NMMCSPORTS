@@ -798,7 +798,7 @@
 
         // Row checkbox
         $(document).on("change", ".row-chk", function () {
-            const id = parseInt($(this).data("id"), 10);
+            const id = $(this).data("id");
             if (this.checked) selectedIds.add(id); else selectedIds.delete(id);
             syncSelectAll();
             updateBulkBar();
