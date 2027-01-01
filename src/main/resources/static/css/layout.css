@@ -43,6 +43,38 @@ body.english .en { display: inline; }
 }
 .topbar a { color: #fff; }
 .topbar a:hover { color: #ffd3a8; }
+.announcement-marquee {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, #000 0, #000 94%, transparent 100%);
+}
+.announcement-track {
+    display: flex;
+    width: max-content;
+    animation: announcement-scroll 32s linear infinite;
+}
+.announcement-track > span {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 44px;
+    padding-right: 44px;
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 600;
+}
+.announcement-track > span::before {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 3px rgba(242,140,40,.18);
+    content: "";
+}
+.announcement-marquee:hover .announcement-track { animation-play-state: paused; }
+@keyframes announcement-scroll { to { transform: translateX(-50%); } }
 .masthead { background: #fff; border-bottom: 1px solid var(--line); }
 .brand-row {
     min-height: 94px;
@@ -227,10 +259,47 @@ body.english .en { display: inline; }
     stroke-width: 2;
 }
 
+.sports-marquee {
+    margin: -10px 0 20px;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.sports-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 12px;
+    animation: sports-marquee 38s linear infinite;
+}
+.sports-marquee:hover .sports-marquee-track { animation-play-state: paused; }
+.sports-marquee-group { display: flex; flex: none; gap: 12px; }
+.sports-marquee-item {
+    display: flex;
+    min-width: 128px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: #fff;
+    color: var(--navy);
+    font-size: .86rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.sports-marquee-item span { font-size: 1.55rem; }
+@keyframes sports-marquee { to { transform: translateX(-50%); } }
+
+@media (max-width: 700px) {
+    .sports-marquee-item { min-width: 112px; height: 54px; }
+}
+
 @media (max-width: 700px) {
     .wrap { width: min(100% - 28px, 560px); }
     .topbar-inner { justify-content: center; text-align: center; }
     .topbar-inner > :last-child { display: none; }
+    .announcement-track > span { gap: 28px; padding-right: 28px; font-size: 11px; }
     .brand-row {
         min-height: 78px;
         flex-wrap: wrap;

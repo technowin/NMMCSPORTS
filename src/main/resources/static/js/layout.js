@@ -130,6 +130,7 @@ async function loadFragments() {
         if (!response.ok) {
             throw new Error(`Failed to load ${path}: HTTP ${response.status}`);
         }
+
         host.innerHTML = await response.text();
     }));
 
