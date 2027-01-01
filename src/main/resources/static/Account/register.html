@@ -213,6 +213,21 @@
             .register-right { padding: 22px 16px; }
             .register-right h3 { font-size: 1.3rem; }
         }
+        .aadhar-mask {
+            position: absolute;
+            left: 38px;              /* past the icon */
+            right: 34px;             /* before eye icon */
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-input);
+            color: #212529;
+            font-size: 0.88rem;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            padding-left: 1px;
+            z-index: 2;
+        }
+        .input-group-box { position: relative; }   /* needed for absolute mask */
     </style>
 </head>
 <body>
@@ -321,7 +336,17 @@
                             placeholder="12-digit Aadhaar"
                             autocomplete="off"
                             required
-                            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); validateAadhar()">
+                            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); validateAadhar(); updateAadharMask();"
+                            onfocus="showAadharReal()"
+                            onblur="updateAadharMask()">
+                        <!-- Masked overlay -->
+                        <span id="aadharMask" class="aadhar-mask" style="display:none;"></span>
+                        <i class="bi bi-eye-fill password-toggle"
+                        onmouseenter="showAadharReal()"
+                        onmouseleave="updateAadharMask()"
+                        ontouchstart="showAadharReal()"
+                        ontouchend="updateAadharMask()"
+                        ontouchcancel="updateAadharMask()"></i>
                     </div>
                     <div class="field-note" id="aadharNote"></div>
                 </div>
@@ -331,8 +356,18 @@
                     <label class="form-label-custom" for="password">8. Password / पासवर्ड <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxPassword">
                         <i class="bi bi-lock-fill"></i>
-                        <input type="password" id="password" placeholder="Minimum 8 characters" required oninput="validatePassword()" autocomplete="new-password">
-                        <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('password', this)"></i>
+                        <input type="password" id="password" placeholder="Minimum 8 characters" required
+                            oninput="validatePassword()" autocomplete="new-password"
+                            onpaste="return false;" oncopy="return false;" oncut="return false;"
+                            oncontextmenu="return false;">
+                        <i class="bi bi-eye-fill password-toggle"
+                            onmousedown="showPassword('password', this)"
+                            onmouseup="hidePassword('password', this)"
+                            onmouseleave="hidePassword('password', this)"
+                            ontouchstart="showPassword('password', this)"
+                            ontouchend="hidePassword('password', this)"
+                            ontouchcancel="hidePassword('password', this)">
+                        </i>
                     </div>
                     <div class="field-note" id="passwordNote">Minimum 8 characters.</div>
                 </div>
@@ -342,8 +377,19 @@
                     <label class="form-label-custom" for="confirmPassword">9. Confirm Password / पासवर्ड पुन्हा <span class="req-star">*</span></label>
                     <div class="input-group-box" id="boxConfirmPassword">
                         <i class="bi bi-shield-lock-fill"></i>
-                        <input type="password" id="confirmPassword" placeholder="Re-enter password" required oninput="validateConfirmPassword()" autocomplete="new-password">
-                        <i class="bi bi-eye-fill password-toggle" onclick="togglePassword('confirmPassword', this)"></i>
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" required
+                            disabled
+                            oninput="validateConfirmPassword()" autocomplete="new-password"
+                            onpaste="return false;" oncopy="return false;" oncut="return false;"
+                            oncontextmenu="return false;">
+                        <i class="bi bi-eye-fill password-toggle"
+                            onmousedown="showPassword('confirmPassword', this)"
+                            onmouseup="hidePassword('confirmPassword', this)"
+                            onmouseleave="hidePassword('confirmPassword', this)"
+                            ontouchstart="showPassword('confirmPassword', this)"
+                            ontouchend="hidePassword('confirmPassword', this)"
+                            ontouchcancel="hidePassword('confirmPassword', this)">
+                        </i>
                     </div>
                     <div class="field-note" id="confirmPasswordNote"></div>
                 </div>
@@ -514,12 +560,50 @@
         updateSubmitState();
     }
 
+    function updateAadharMask() {
+        const input = document.getElementById("aadhar");
+        const mask = document.getElementById("aadharMask");
+        const value = input.value.trim();
+
+        // Only mask when field is NOT focused and has a full 12-digit value
+        if (document.activeElement === input) {
+            mask.style.display = "none";
+            return;
+        }
+
+        if (value.length === 12) {
+            mask.textContent = "********" + value.slice(-4);
+            mask.style.display = "block";
+        } else {
+            mask.style.display = "none";
+        }
+    }
+
+    function showAadharReal() {
+        const mask = document.getElementById("aadharMask");
+        mask.style.display = "none";
+    }
+
     function validatePassword() {
         const password = document.getElementById("password").value;
+        const confirmField = document.getElementById("confirmPassword");
         const note = document.getElementById("passwordNote");
         const box = document.getElementById("boxPassword");
 
         box.classList.remove("invalid", "valid");
+
+        // Enable confirm password only after password has at least 1 char
+        if (password.length > 0) {
+            confirmField.disabled = false;
+        } else {
+            confirmField.disabled = true;
+            confirmField.value = "";
+            // Clear confirm field state
+            document.getElementById("boxConfirmPassword").classList.remove("invalid", "valid");
+            document.getElementById("confirmPasswordNote").textContent = "";
+            document.getElementById("confirmPasswordNote").className = "field-note";
+        }
+
         if (password.length === 0) {
             note.className = "field-note";
             note.textContent = "Minimum 8 characters.";
@@ -536,13 +620,18 @@
             note.className = "field-note error";
             note.textContent = "Password must be at least 8 characters.";
         }
-        validateConfirmPassword();
+
+        // Re-validate confirm if it has a value
+        if (confirmField.value.length > 0) {
+            validateConfirmPassword();
+        }
         updateSubmitState();
     }
 
     function validateConfirmPassword() {
         const password = document.getElementById("password").value;
-        const confirm = document.getElementById("confirmPassword").value;
+        const confirmField = document.getElementById("confirmPassword");
+        const confirm = confirmField.value;
         const note = document.getElementById("confirmPasswordNote");
         const box = document.getElementById("boxConfirmPassword");
 
@@ -602,15 +691,18 @@
         return true;
     }
 
-    function togglePassword(id, icon) {
+    function showPassword(id, icon) {
         const field = document.getElementById(id);
-        if (field.type === "password") {
-            field.type = "text";
-            icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
-        } else {
-            field.type = "password";
-            icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
-        }
+        if (!field) return;
+        field.type = "text";
+        icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+    }
+
+    function hidePassword(id, icon) {
+        const field = document.getElementById(id);
+        if (!field) return;
+        field.type = "password";
+        icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
     }
 
     function isFormValid() {
