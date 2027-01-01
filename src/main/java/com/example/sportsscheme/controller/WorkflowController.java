@@ -1107,10 +1107,9 @@ public class WorkflowController {
             Map<String, Object> m = new HashMap<>();
             m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
             m.put("appNo", f.getAppNo());
+            m.put("fullName", f.getFullName());            
             m.put("schemeLevel", f.getAchievementLevel());
             m.put("sport", f.getSportType());
-            m.put("age", f.getAgeGroup());
-            m.put("competition", f.getAchievement());
             m.put("statusId", f.getStatusid());
             m.put("statusName", sm != null ? sm.getStatus() : "-");
             m.put("statusColor", sm != null ? sm.getStatusColor() : null);
@@ -1226,6 +1225,7 @@ public class WorkflowController {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
+        form.put("branch", f.getBranch());        
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
@@ -1543,6 +1543,7 @@ public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to
         Map<String, Object> m = new HashMap<>();
         m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
         m.put("appNo", f.getAppNo());
+        m.put("fullName", f.getFullName());        
         m.put("schemeLevel", f.getAchievementLevel());
         m.put("sport", f.getSportType());
         m.put("age", f.getAgeGroup());
@@ -1755,6 +1756,7 @@ public String approverApprovePage(@PathVariable String id) {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
+        form.put("branch", f.getBranch());        
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
