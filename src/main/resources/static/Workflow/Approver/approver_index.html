@@ -723,7 +723,10 @@
                         Swal.fire("Error", data.message || "Could not save.", "error");
                         return;
                     }
-                    Swal.fire("Saved", data.message || "Done.", "success")
+                    const okMsg = action === "approve"
+                        ? "Approved Successfully !!"
+                        : "Rejected Successfully !!";
+                    Swal.fire("Success", okMsg, "success")
                         .then(() => { selectedIds.clear(); loadTab(currentTab); });
                 },
                 error: function () {
@@ -759,7 +762,7 @@
                         Swal.fire("Error", data.message || "Could not save.", "error");
                         return;
                     }
-                    Swal.fire("Saved", data.message || "Done.", "success")
+                    Swal.fire("Success", "Disbursed Successfully !!", "success")
                         .then(() => { selectedIds.clear(); loadTab(currentTab); });
                 },
                 error: function () {

@@ -1,0 +1,30 @@
+[
+  {
+    "src": "/gallery/img-1.PNG",
+    "alt": "NMMC sports gallery photo 1"
+  },
+  {
+    "src": "/gallery/img-2.avif",
+    "alt": "NMMC sports gallery photo 2"
+  },
+  {
+    "src": "/gallery/img-3.avif",
+    "alt": "NMMC sports gallery photo 3"
+  },
+  {
+    "src": "/gallery/img-4.avif",
+    "alt": "NMMC sports gallery photo 4"
+  },
+  {
+    "src": "/gallery/img-5.avif",
+    "alt": "NMMC sports gallery photo 5"
+  },
+  {
+    "src": "/gallery/img-6.avif",
+    "alt": "NMMC sports gallery photo 6"
+  },
+  {
+    "src": "/gallery/img-7.jpeg",
+    "alt": "NMMC sports gallery photo 7"
+  }
+]
