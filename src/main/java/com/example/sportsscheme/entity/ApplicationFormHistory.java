@@ -71,6 +71,9 @@ public class ApplicationFormHistory {
     @Column(name = "bank_name")
     private String bankName;
 
+    @Column(name = "branch", length = 150)
+    private String branch;
+
     @Column(name = "ifsc_code")
     private String ifscCode;
 
@@ -227,6 +230,14 @@ public class ApplicationFormHistory {
 
     public String getBankName() { return bankName; }
     public void setBankName(String bankName) { this.bankName = bankName; }
+
+    public String getBranch() {
+        return branch;
+    }
+
+    public void setBranch(String branch) {
+        this.branch = branch;
+    }    
 
     public String getIfscCode() { return ifscCode; }
     public void setIfscCode(String ifscCode) { this.ifscCode = ifscCode; }

@@ -39,6 +39,10 @@ public class ApplicationForm {
     @Column(name = "track_suit_size") private String trackSuitSize;
 
     @Column(name = "bank_name") private String bankName;
+
+    @Column(name = "branch", length = 150)
+    private String branch;
+
     @Column(name = "ifsc_code") private String ifscCode;
     @Column(name = "account_name") private String accountName;
     @Column(name = "account_no") private String accountNo;
@@ -136,6 +140,14 @@ public class ApplicationForm {
     public void setTrackSuitSize(String trackSuitSize) { this.trackSuitSize = trackSuitSize; }
     public String getBankName() { return bankName; }
     public void setBankName(String bankName) { this.bankName = bankName; }
+    public String getBranch() {
+        return branch;
+    }
+
+    public void setBranch(String branch) {
+        this.branch = branch;
+    }
+
     public String getIfscCode() { return ifscCode; }
     public void setIfscCode(String ifscCode) { this.ifscCode = ifscCode; }
     public String getAccountName() { return accountName; }
