@@ -514,6 +514,7 @@
 
                 $("#bankGrid").html(
                     field("Bank Name", currentForm.bankName) +
+                    field("Branch", currentForm.branch) +
                     field("IFSC", currentForm.ifscCode) +
                     field("Account Name", currentForm.accountName) +
                     field("Account No", currentForm.accountNo)
@@ -656,9 +657,15 @@
                 success: function (res) {
                     $(".ap-btn").prop("disabled", false);
                     if (res.success) {
-                        Swal.fire("Saved", res.message || "Decision saved.", "success")
+                        const okMsg = action === "approve"
+                            ? "Application Approved Successfully !!"
+                            : action === "sent_back"
+                                ? "Application Sent Back to Verifier !!"
+                                : "Application Rejected Successfully !!";
+                        Swal.fire("Success", okMsg, "success")
                             .then(() => window.location.href = "/approver/applications");
-                    } else {
+                    }
+                    else {
                         Swal.fire("Error", res.message || "Could not save.", "error");
                     }
                 },

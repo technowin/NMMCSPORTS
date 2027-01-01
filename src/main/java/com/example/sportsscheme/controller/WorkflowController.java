@@ -1132,10 +1132,9 @@ public class WorkflowController {
             Map<String, Object> m = new HashMap<>();
             m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
             m.put("appNo", f.getAppNo());
+            m.put("fullName", f.getFullName());            
             m.put("schemeLevel", f.getAchievementLevel());
             m.put("sport", f.getSportType());
-            m.put("age", f.getAgeGroup());
-            m.put("competition", f.getAchievement());
             m.put("statusId", f.getStatusid());
             m.put("statusName", sm != null ? sm.getStatus() : "-");
             m.put("statusColor", sm != null ? sm.getStatusColor() : null);
@@ -1252,6 +1251,7 @@ public class WorkflowController {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
+        form.put("branch", f.getBranch());        
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
@@ -1573,20 +1573,21 @@ public class WorkflowController {
         for (ApplicationForm f : rows) {
             StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
 
-            Map<String, Object> m = new HashMap<>();
-            m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
-            m.put("appNo", f.getAppNo());
-            m.put("schemeLevel", f.getAchievementLevel());
-            m.put("sport", f.getSportType());
-            m.put("age", f.getAgeGroup());
-            m.put("competition", f.getAchievement());
-            m.put("statusId", f.getStatusid());
-            m.put("statusName", sm != null ? sm.getStatus() : "-");
-            m.put("statusColor", sm != null ? sm.getStatusColor() : null);
-            m.put("remark", f.getRemark() != null ? f.getRemark() : "");
-            m.put("financialYear", f.getYear());
-            out.add(m);
-        }
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
+        m.put("appNo", f.getAppNo());
+        m.put("fullName", f.getFullName());        
+        m.put("schemeLevel", f.getAchievementLevel());
+        m.put("sport", f.getSportType());
+        m.put("age", f.getAgeGroup());
+        m.put("competition", f.getAchievement());
+        m.put("statusId", f.getStatusid());
+        m.put("statusName", sm != null ? sm.getStatus() : "-");
+        m.put("statusColor", sm != null ? sm.getStatusColor() : null);
+        m.put("remark", f.getRemark() != null ? f.getRemark() : "");
+        m.put("financialYear", f.getYear());
+        out.add(m);
+    }
 
         res.put("success", true);
         res.put("rows", out);
@@ -1790,6 +1791,7 @@ public class WorkflowController {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
+        form.put("branch", f.getBranch());        
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
