@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+    <title>My Profile | NMMC Sports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/portal-pages.css">
+    <style>
+        .profile-card {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: clamp(18px, 4vw, 32px);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 22px rgba(23,50,77,.06);
+        }
+        .profile-section-title {
+            margin: 24px 0 12px;
+            color: var(--navy);
+            font-size: 1.08rem;
+        }
+        .profile-section-title:first-child { margin-top: 0; }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .profile-field { display: grid; gap: 5px; }
+        .profile-field label { color: var(--ink); font-size: .88rem; font-weight: 700; }
+        .profile-field input {
+            width: 100%;
+            min-height: 43px;
+            padding: 9px 11px;
+            border: 1px solid #c9d6e3;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+        .profile-field input[readonly] { background: #f0f4f8; color: #53677b; }
+        .profile-note { margin: 10px 0 0; color: var(--muted); font-size: .82rem; }
+        .profile-actions { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+        .profile-message { min-height: 24px; margin: 12px 0 0; font-weight: 600; }
+        .profile-message[data-state="error"] { color: #a52222; }
+        .profile-message[data-state="success"] { color: #167447; }
+        .profile-actions button:disabled { cursor: wait; opacity: .65; }
+        @media (max-width: 620px) {
+            .profile-grid { grid-template-columns: 1fr; }
+            .profile-actions { align-items: stretch; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div data-include="/fragments/header.html"></div>
+    <main class="portal-page">
+        <section class="portal-hero">
+            <div class="wrap">
+                <nav class="portal-breadcrumb"><a href="/Workflow/dashboard.html">Dashboard</a> / My Profile</nav>
+                <span class="portal-eyebrow">Account</span>
+                <h1>My Profile</h1>
+                <p>View your account information and update your personal details.</p>
+            </div>
+        </section>
+        <section class="portal-content">
+            <div class="wrap">
+                <form class="profile-card" id="profile-form">
+                    <p class="profile-message" id="profile-message" role="status" aria-live="polite"></p>
+                    <h2 class="profile-section-title">Personal details</h2>
+                    <div class="profile-grid">
+                        <div class="profile-field"><label for="id">User ID</label><input id="id" readonly></div>
+                        <div class="profile-field"><label for="username">Username</label><input id="username" readonly></div>
+                        <div class="profile-field"><label for="firstName">First name</label><input id="firstName" name="firstName" maxlength="255" required></div>
+                        <div class="profile-field"><label for="middleName">Middle name</label><input id="middleName" name="middleName" maxlength="255"></div>
+                        <div class="profile-field"><label for="lastName">Last name</label><input id="lastName" name="lastName" maxlength="255" required></div>
+                        <div class="profile-field"><label for="fullName">Full name</label><input id="fullName" name="fullName" maxlength="255" required></div>
+                        <div class="profile-field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+                        <div class="profile-field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="15" autocomplete="tel"></div>
+                        <div class="profile-field"><label for="benefecieryName">Beneficiary name</label><input id="benefecieryName" name="benefecieryName" maxlength="255"></div>
+                        <div class="profile-field"><label for="aadhar">Aadhaar number</label><input id="aadhar" readonly aria-describedby="aadhar-note"></div>
+                    </div>
+                    <p class="profile-note" id="aadhar-note">Aadhaar is shown decrypted for your account and cannot be changed here.</p>
+
+                    <h2 class="profile-section-title">Account information (read-only)</h2>
+                    <div class="profile-grid">
+                        <div class="profile-field"><label for="firstTimeLogin">First-time login</label><input id="firstTimeLogin" readonly></div>
+                        <div class="profile-field"><label for="lastLogin">Last login</label><input id="lastLogin" readonly></div>
+                        <div class="profile-field"><label for="isActive">Active</label><input id="isActive" readonly></div>
+                        <div class="profile-field"><label for="isStaff">Staff</label><input id="isStaff" readonly></div>
+                        <div class="profile-field"><label for="isSuperuser">Superuser</label><input id="isSuperuser" readonly></div>
+                        <div class="profile-field"><label for="roleId">Role ID</label><input id="roleId" readonly></div>
+                        <div class="profile-field"><label for="emailVerified">Email verified</label><input id="emailVerified" readonly></div>
+                        <div class="profile-field"><label for="isLoggedIn">Logged in</label><input id="isLoggedIn" readonly></div>
+                        <div class="profile-field"><label for="lastActivity">Last activity</label><input id="lastActivity" readonly></div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="button button-primary" id="save-profile" type="submit">Save changes</button>
+                        <a class="button button-outline" href="/Workflow/dashboard.html">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <div data-include="/fragments/footer.html"></div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/layout.js" defer></script>
+    <script src="/js/profile.js" defer></script>
+</body>
+</html>

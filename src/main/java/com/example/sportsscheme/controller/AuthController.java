@@ -8,10 +8,13 @@ import com.example.sportsscheme.util.CryptoUtil;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -199,6 +202,148 @@ public class AuthController {
                     .ifPresent(photo -> res.put("photoPath", photo.getFilepath()));
         }
         return res;
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> profile(HttpSession session) {
+        Integer userId = (Integer) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "Please log in to view your profile."));
+        }
+
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "Your session is no longer valid. Please log in again."));
+        }
+
+        String aadhar = user.getAadharEnc() == null || user.getAadharEnc().isBlank()
+                ? user.getAadhar()
+                : CryptoUtil.dec(user.getAadharEnc());
+
+        return ResponseEntity.ok(new ProfileResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getFirstName(),
+                user.getMiddleName(),
+                user.getLastName(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getFirstTimeLogin(),
+                user.getLastLogin(),
+                user.getIsActive(),
+                user.getIsStaff(),
+                user.getIsSuperuser(),
+                user.getRoleId(),
+                user.getEmailVerified(),
+                user.getIsLoggedIn(),
+                user.getLastActivity(),
+                aadhar,
+                user.getBenefecieryName()));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<Map<String, Object>> updateProfile(
+            @RequestBody ProfileUpdateRequest request, HttpSession session) {
+        Integer userId = (Integer) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "Please log in to update your profile."));
+        }
+
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "Your session is no longer valid. Please log in again."));
+        }
+
+        String firstName = trimToNull(request.firstName());
+        String middleName = trimToNull(request.middleName());
+        String lastName = trimToNull(request.lastName());
+        String fullName = trimToNull(request.fullName());
+        String email = trimToNull(request.email());
+        String phone = trimToNull(request.phone());
+        String benefecieryName = trimToNull(request.benefecieryName());
+
+        if (firstName == null || lastName == null || fullName == null || email == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "First name, last name, full name, and email are required."));
+        }
+        if (firstName.length() > 255 || lastName.length() > 255 || fullName.length() > 255
+                || (middleName != null && middleName.length() > 255)
+                || (benefecieryName != null && benefecieryName.length() > 255)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "Names must be 255 characters or fewer."));
+        }
+        if (email.length() > 254 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "Enter a valid email address (254 characters or fewer)."));
+        }
+        if (phone != null && phone.length() > 15) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "Phone number must be 15 characters or fewer."));
+        }
+        if (userRepository.existsByEmailAndIdNot(email, userId)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "That email address is already in use."));
+        }
+
+        user.setFirstName(firstName);
+        user.setMiddleName(middleName);
+        user.setLastName(lastName);
+        user.setFullName(fullName);
+        if (!email.equals(user.getEmail())) {
+            user.setEmailVerified(false);
+        }
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setBenefecieryName(benefecieryName);
+        userRepository.save(user);
+        session.setAttribute("fullName", fullName);
+
+        return ResponseEntity.ok(Map.of("success", true, "message", "Profile updated successfully."));
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    public record ProfileUpdateRequest(
+            String firstName,
+            String middleName,
+            String lastName,
+            String fullName,
+            String email,
+            String phone,
+            String benefecieryName) {
+    }
+
+    public record ProfileResponse(
+            Integer id,
+            String username,
+            String firstName,
+            String middleName,
+            String lastName,
+            String fullName,
+            String email,
+            String phone,
+            Integer firstTimeLogin,
+            LocalDateTime lastLogin,
+            Boolean isActive,
+            Boolean isStaff,
+            Boolean isSuperuser,
+            Long roleId,
+            Boolean emailVerified,
+            Boolean isLoggedIn,
+            LocalDateTime lastActivity,
+            String aadhar,
+            String benefecieryName) {
     }
 
     @PostMapping("/logout")
