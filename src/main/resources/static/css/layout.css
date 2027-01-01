@@ -344,3 +344,7 @@ body.english .en { display: inline; }
     .back-to-top { right: 16px; bottom: 16px; width: 54px; height: 54px; }
     .back-to-top svg { width: 27px; height: 27px; }
 }
+
+.role-menu[hidden] {
+    display: none !important;
+}

@@ -21,6 +21,7 @@ public class ApplicationForm {
     @Column(name = "middle_name") private String middleName;
     @Column(name = "last_name") private String lastName;
     @Column(name = "full_name") private String fullName;
+    @Column(name = "aadhar", length = 255)
     private String aadhar;
     private String mobile;
     private LocalDate dob;
@@ -38,6 +39,10 @@ public class ApplicationForm {
     @Column(name = "track_suit_size") private String trackSuitSize;
 
     @Column(name = "bank_name") private String bankName;
+
+    @Column(name = "branch", length = 150)
+    private String branch;
+
     @Column(name = "ifsc_code") private String ifscCode;
     @Column(name = "account_name") private String accountName;
     @Column(name = "account_no") private String accountNo;
@@ -81,12 +86,15 @@ public class ApplicationForm {
     private Integer approvedby;
 
     @Column(name = "disbursaldate")
-    private LocalDateTime disbursaldate;
+    private LocalDate disbursaldate;
     @Column(name = "created_at") private LocalDateTime createdAt;
     @Column(name = "updated_at") private LocalDateTime updatedAt;
 
     @Column(name = "declaration_accepted", nullable = false)
     private Boolean declarationAccepted = false;
+
+    @Column(name = "username", nullable = false, length = 150)
+    private String username;
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -132,6 +140,14 @@ public class ApplicationForm {
     public void setTrackSuitSize(String trackSuitSize) { this.trackSuitSize = trackSuitSize; }
     public String getBankName() { return bankName; }
     public void setBankName(String bankName) { this.bankName = bankName; }
+    public String getBranch() {
+        return branch;
+    }
+
+    public void setBranch(String branch) {
+        this.branch = branch;
+    }
+
     public String getIfscCode() { return ifscCode; }
     public void setIfscCode(String ifscCode) { this.ifscCode = ifscCode; }
     public String getAccountName() { return accountName; }
@@ -177,12 +193,24 @@ public class ApplicationForm {
     public Integer getApprovedby() { return approvedby; }
     public void setApprovedby(Integer approvedby) { this.approvedby = approvedby; }
 
-    public LocalDateTime getDisbursaldate() { return disbursaldate; }
-    public void setDisbursaldate(LocalDateTime disbursaldate) { this.disbursaldate = disbursaldate; }    
+    public LocalDate getDisbursaldate() {
+        return disbursaldate;
+    }
+
+    public void setDisbursaldate(LocalDate disbursaldate) {
+        this.disbursaldate = disbursaldate;
+    }   
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Boolean getDeclarationAccepted() { return declarationAccepted; }
     public void setDeclarationAccepted(Boolean declarationAccepted) { this.declarationAccepted = declarationAccepted; }
+    public String getUsername() {
+        return username;
+    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
 }

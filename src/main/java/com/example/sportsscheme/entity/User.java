@@ -68,6 +68,9 @@ public class User {
     @Column(name = "aadhar", unique = true, length = 20)
     private String aadhar;
 
+    @Column(name = "aadhar_enc", length = 255)
+    private String aadharEnc;     
+
     @Column(name = "benefeciery_name")
     private String benefecieryName;
 
@@ -114,4 +117,6 @@ public class User {
     public void setAadhar(String aadhar) { this.aadhar = aadhar; }
     public String getBenefecieryName() { return benefecieryName; }
     public void setBenefecieryName(String benefecieryName) { this.benefecieryName = benefecieryName; }
+    public String getAadharEnc() { return aadharEnc; }
+    public void setAadharEnc(String aadharEnc) { this.aadharEnc = aadharEnc; }
 }

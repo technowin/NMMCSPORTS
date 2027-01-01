@@ -71,11 +71,65 @@
             display: flex; flex-direction: column; gap: 4px;
             font-size: .76rem; font-weight: 700; color: #64788c;
         }
-        .vv-field span:last-child {
+        .vv-field > span:last-child {
             background: #f4f7fb; color: #14263b;
             border: 1px solid #e3ebf3; border-radius: 9px;
             padding: 8px 11px; font-size: .9rem; font-weight: 500;
             min-height: 36px; overflow-wrap: anywhere;
+        }
+
+        /* Aadhar field: masked text + eye icon on right; full shows on hovering eye icon */
+        .vv-field > span.aadhar-cell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-right: 38px;
+            cursor: default;
+        }
+        .aadhar-masked {
+            font-weight: 600;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        .aadhar-eye-wrap {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            color: #0b3d7a;
+            cursor: pointer;
+            font-size: .95rem;
+        }
+        .aadhar-eye-wrap:hover {
+            background: #e2ecf7;
+        }
+        .aadhar-full {
+            display: none;
+            position: absolute;
+            left: 11px;
+            right: 38px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f4f7fb;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #14263b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+        }
+        .aadhar-eye-wrap:hover ~ .aadhar-full,
+        .aadhar-eye-wrap:hover + .aadhar-full {
+            display: block;
         }
 
         /* Overview: year on left, photo + signature on right */
@@ -233,6 +287,54 @@
         }
 
         .empty { text-align: center; color: #64788c; padding: 24px; }
+
+        /* History modal Aadhar mask + hover on eye icon */
+        .hist-aadhar {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 115px;
+        }
+        .hist-aadhar-masked {
+            font-weight: 600;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        .hist-aadhar-eye {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            color: #0b3d7a;
+            cursor: pointer;
+            font-size: .8rem;
+        }
+        .hist-aadhar-eye:hover {
+            background: #e2ecf7;
+        }
+        .hist-aadhar-full {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #14263b;
+            white-space: nowrap;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(6, 43, 91, .15);
+            pointer-events: none;
+        }
+        .hist-aadhar-eye:hover ~ .hist-aadhar-full {
+            display: inline-block;
+        }
     </style>
 </head>
 <body>
@@ -242,7 +344,7 @@
 <main class="vv-main">
     <div class="vv-head">
         <h1>👁 View Application</h1>
-        <span class="appno" id="appNo">—</span>
+        <span class="appno">Application No - <span class="appno" id="appNo">—</span></span>
     </div>
 
     <div class="vv-layout">
@@ -360,7 +462,7 @@
 
 <script>
     const pathParts = window.location.pathname.split("/");
-    const APPLICATION_ID = parseInt(pathParts[pathParts.length - 1], 10);
+    const APPLICATION_ID = pathParts[pathParts.length - 1];
 
     let currentForm = null;
     let currentDocs = [];
@@ -374,6 +476,26 @@
 
     function field(label, value) {
         return `<div class="vv-field"><span>${esc(label)}</span><span>${esc(value ?? "") || "—"}</span></div>`;
+    }
+
+    function maskAadhar(a) {
+        if (!a) return "";
+        const digits = String(a).replace(/\D/g, "");
+        if (digits.length <= 4) return digits;
+        return "********" + digits.slice(-4);
+    }
+
+    function aadharField(a) {
+        if (!a) return field("Aadhar", "—");
+        const masked = maskAadhar(a);
+        return `<div class="vv-field">
+            <span>Aadhar</span>
+            <span class="aadhar-cell">
+                <span class="aadhar-masked">${esc(masked)}</span>
+                <span class="aadhar-eye-wrap" title="Hover to view full Aadhar"><i class="bi bi-eye-fill"></i></span>
+                <span class="aadhar-full">${esc(a)}</span>
+            </span>
+        </div>`;
     }
 
     function findDocByName(namePart) {
@@ -408,7 +530,7 @@
 
                 $("#personalGrid").html(
                     field("Full Name", currentForm.fullName) +
-                    field("Aadhar", currentForm.aadhar) +
+                    aadharField(currentForm.aadhar) +
                     field("Mobile", currentForm.mobile) +
                     field("DOB", currentForm.dob) +
                     field("Gender", currentForm.gender) +
@@ -438,6 +560,7 @@
 
                 $("#bankGrid").html(
                     field("Bank Name", currentForm.bankName) +
+                    field("Branch", currentForm.branch) +                    
                     field("IFSC", currentForm.ifscCode) +
                     field("Account Name", currentForm.accountName) +
                     field("Account No", currentForm.accountNo)
@@ -482,10 +605,17 @@
         }
         body.html(html);
     }
+
     function historyRow(r) {
         return `<tr class="${r.isCurrent ? "current" : ""}">
             <td>${esc(r.fullName)}${r.isCurrent ? '<span class="hist-badge">Current</span>' : ""}</td>
-            <td>${esc(r.aadhar)}</td>
+            <td>
+                <span class="hist-aadhar">
+                    <span class="hist-aadhar-masked">${esc(maskAadhar(r.aadhar))}</span>
+                    <span class="hist-aadhar-eye" title="Hover to view full Aadhar"><i class="bi bi-eye-fill"></i></span>
+                    <span class="hist-aadhar-full">${esc(r.aadhar)}</span>
+                </span>
+            </td>
             <td>${esc(r.appNo || "-")}</td>
             <td>${esc(r.schemeLevel)}</td>
             <td>${esc(r.sport)}</td>
@@ -538,7 +668,7 @@
                     ) +
                     historySection(
                         "Searched By Aadhar",
-                        `All applications with Aadhar: ${data.searchAadhar || "—"}`,
+                        `All applications with Aadhar: ${data.searchAadhar ? maskAadhar(data.searchAadhar) : "—"}`,
                         data.byAadhar
                     );
                 $("#histBody").html(html);

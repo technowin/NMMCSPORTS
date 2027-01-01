@@ -8,6 +8,8 @@ import com.example.sportsscheme.repository.DocumentDetailsRepository;
 import com.example.sportsscheme.repository.DocumentMasterRepository;
 import com.example.sportsscheme.repository.PasswordStorageRepository;
 import com.example.sportsscheme.repository.UserRepository;
+import com.example.sportsscheme.util.CryptoUtil;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -58,6 +60,7 @@ public class AuthService {
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
+        String plainAadhar = aadhar.trim();
 
         User user = new User();
         user.setUsername(username);
@@ -67,7 +70,6 @@ public class AuthService {
         user.setMiddleName(middleName);
         user.setLastName(lastName);
         user.setPhone(phone);
-        user.setAadhar(aadhar);
         user.setBenefecieryName(benefecieryName);
         user.setRoleId(roleId != null ? roleId : 2L);
         user.setPassword(passwordEncoder.encode(rawPassword));
@@ -79,6 +81,8 @@ public class AuthService {
         user.setFirstTimeLogin(1);
         user.setLastLogin(LocalDateTime.now());
         user.setLastActivity(LocalDateTime.now());
+        // user.setAadhar(plainAadhar);
+        user.setAadharEnc(CryptoUtil.enc(plainAadhar));
 
         User saved = userRepository.save(user);
 

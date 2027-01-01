@@ -1,230 +1,689 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="mr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>अर्ज पहा - नवी मुंबई महानगरपालिका</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/layout.css" />
     <style>
-        :root {
-            --primary-dark: #062b5b;
-            --primary: #0b3d7a;
-            --primary-light: #1256a3;
-            --accent: #ff8c3a;
-            --border-soft: #dce3ec;
-            --bg-page: #e9eef6;
-        }
-        html, body { min-height: 100%; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #212529;
-            position: relative;
-            background:
-                radial-gradient(circle at 12% 18%, rgba(18, 86, 163, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 88% 78%, rgba(255, 140, 58, 0.07) 0%, transparent 42%),
-                linear-gradient(160deg, #f4f7fc 0%, #e9eef6 55%, #e3ebf5 100%);
-            overflow-x: hidden;
-        }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image: url('/images/logo.png');
-            background-repeat: no-repeat;
-            background-position: center 62%;
-            background-size: 520px;
-            opacity: 0.035;
-            pointer-events: none;
-            z-index: 0;
-            filter: grayscale(100%);
-        }
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(11, 61, 122, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(11, 61, 122, 0.035) 1px, transparent 1px);
-            background-size: 44px 44px;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .view-wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-        .view-card { background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 10px 28px rgba(6,43,91,0.08); margin-bottom: 20px; border: 1px solid #e7eef7; }
-        .view-head { color: #0b3d7a; font-weight: 700; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px dashed #e5ecf5; }
-        .row-item { margin-bottom: 10px; }
-        .row-item .label { font-size: 0.78rem; color: #6c757d; font-weight: 600; }
-        .row-item .val { font-size: 0.92rem; font-weight: 500; color: #1b2a3d; }
-        .action-bar { display: flex; gap: 14px; justify-content: flex-end; margin-top: 20px; }
-        .btn-edit { background: #fff; border: 1.5px solid #0b3d7a; color: #0b3d7a; border-radius: 12px; padding: 12px 24px; font-weight: 700; }
-        .btn-edit:hover { background: #eef4fb; color: #0b3d7a; }
-        .btn-final { background: linear-gradient(90deg, #062b5b, #0b3d7a); color: #fff; border: none; border-radius: 12px; padding: 12px 26px; font-weight: 700; box-shadow: 0 10px 22px rgba(11,61,122,0.3); }
-        .btn-final:hover { color: #fff; opacity: .92; }
-        .doc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #fbfdff; border: 1px solid #e7eef7; margin-bottom: 8px; }
-        .doc-item a { color: #0b3d7a; font-weight: 600; text-decoration: none; }
-        .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; background: #fff7ef; color: #a55a0a; }
+      :root {
+        --primary-dark: #062b5b;
+        --primary: #0b3d7a;
+        --primary-light: #1256a3;
+        --accent: #ff8c3a;
+        --border-soft: #dce3ec;
+        --bg-page: #e9eef6;
+      }
+      html,
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        color: #212529;
+        position: relative;
+        background:
+          radial-gradient(
+            circle at 12% 18%,
+            rgba(18, 86, 163, 0.08) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 88% 78%,
+            rgba(255, 140, 58, 0.07) 0%,
+            transparent 42%
+          ),
+          linear-gradient(160deg, #f4f7fc 0%, #e9eef6 55%, #e3ebf5 100%);
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("/images/logo.png");
+        background-repeat: no-repeat;
+        background-position: center 62%;
+        background-size: 520px;
+        opacity: 0.035;
+        pointer-events: none;
+        z-index: 0;
+        filter: grayscale(100%);
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(11, 61, 122, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(11, 61, 122, 0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .view-wrap {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1320px;
+        margin: 24px auto;
+        padding: 0 16px;
+        flex: 1 0 auto;
+      }
+      body > div[data-include="/fragments/footer.html"] {
+        margin-top: auto;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Section card */
+      .view-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: 0 10px 28px rgba(6, 43, 91, 0.08);
+        margin-bottom: 20px;
+        border: 1px solid #e7eef7;
+        position: relative;
+        overflow: hidden;
+      }
+      .view-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: linear-gradient(180deg, var(--primary), var(--accent));
+      }
+      .view-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px dashed #e5ecf5;
+      }
+      .view-head i {
+        font-size: 1.15rem;
+        background: #eef4fb;
+        padding: 6px;
+        border-radius: 8px;
+      }
+
+      .row-item {
+        background: #fbfdff;
+        border: 1px solid #e7eef7;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+      }
+      .row-item .label {
+        font-size: 0.74rem;
+        color: #6c757d;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 3px;
+      }
+      .row-item .val {
+        font-size: 0.93rem;
+        font-weight: 600;
+        color: #1b2a3d;
+        word-break: break-word;
+      }
+
+      /* Status pill dynamic color */
+      .status-pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-block;
+        background: #fff7ef;
+        color: #a55a0a;
+      }
+      .status-pill.submitted {
+        background: #e9f9ef;
+        color: #1f9d55;
+      }
+      .status-pill.verified {
+        background: #eaf2fd;
+        color: #0b3d7a;
+      }
+      .status-pill.sentback {
+        background: #fff1f0;
+        color: #b02a37;
+      }
+
+      /* Documents */
+      .doc-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: #fbfdff;
+        border: 1px solid #e7eef7;
+        margin-bottom: 10px;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+      }
+      .doc-item:hover {
+        background: #eef4fb;
+        transform: translateY(-1px);
+      }
+      .doc-item .doc-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #1b2a3d;
+      }
+      .doc-item .doc-name i {
+        color: #b02a37;
+        font-size: 1.2rem;
+      }
+      .doc-item .doc-file {
+        font-size: 0.78rem;
+        color: #6c757d;
+        margin-left: 6px;
+      }
+      .doc-item a {
+        color: #0b3d7a;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #0b3d7a;
+        font-size: 0.8rem;
+      }
+      .doc-item a:hover {
+        background: #0b3d7a;
+        color: #fff;
+      }
+
+      /* Declaration */
+      .declaration-text {
+        background: #f4f7fb;
+        border-left: 4px solid var(--primary);
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-size: 0.92rem;
+        line-height: 1.8;
+        color: #243447;
+        margin-bottom: 14px;
+      }
+      .agree-box {
+        background: #fff7ef;
+        border: 1.5px solid #ffd9b3;
+        border-radius: 10px;
+        padding: 12px 16px;
+      }
+      .agree-box .form-check-input {
+        width: 1.15em;
+        height: 1.15em;
+        margin-top: 0.2em;
+      }
+      .agree-box .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+      }
+      .agree-box .form-check-label {
+        font-weight: 600;
+      }
+
+      /* Action bar */
+      .action-bar {
+        display: flex;
+        gap: 14px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+      .btn-edit {
+        background: #fff;
+        border: 1.5px solid #0b3d7a;
+        color: #0b3d7a;
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 700;
+      }
+      .btn-edit:hover {
+        background: #eef4fb;
+        color: #0b3d7a;
+      }
+      .btn-final {
+        background: linear-gradient(90deg, #062b5b, #0b3d7a);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 26px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px rgba(11, 61, 122, 0.3);
+      }
+      .btn-final:hover {
+        color: #fff;
+        opacity: 0.92;
+      }
     </style>
-</head>
-<body>
-<div data-include="/fragments/header.html"></div>
+    <style>
+      .breadcrumb-bar {
+        width: 100%;
+        max-width: 1320px;
+        margin: 18px auto 0 auto;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #e7eef7;
+        font-size: 0.85rem;
+        color: #6c757d;
+        box-shadow: 0 4px 12px rgba(6, 43, 91, 0.05);
+      }
+      .breadcrumb-nav a {
+        color: #0b3d7a;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .breadcrumb-nav a:hover {
+        text-decoration: underline;
+      }
+      .breadcrumb-nav i {
+        font-size: 0.78rem;
+      }
+      .breadcrumb-btn-back {
+        background: #fff;
+        border: 1.5px solid #0b3d7a;
+        color: #0b3d7a;
+        border-radius: 10px;
+        padding: 7px 14px;
+        font-weight: 600;
+        font-size: 0.83rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .breadcrumb-btn-back:hover {
+        background: #eef4fb;
+        color: #0b3d7a;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-include="/fragments/header.html"></div>
 
-<div class="view-wrap">
-    <div class="view-card">
-        <div class="d-flex justify-content-between align-items-center">
-            <h4 class="view-head mb-0">अर्ज तपशील</h4>
-            <span class="status-pill" id="statusPill">—</span>
-        </div>
-        <div class="row mt-3">
-            <div class="col-md-4 row-item"><div class="label">अर्ज क्रमांक</div><div class="val" id="vAppNo">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">वर्ष</div><div class="val" id="vYear">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">पूर्ण नाव</div><div class="val" id="vFullName">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">जन्म दिनांक</div><div class="val" id="vDob">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">लिंग</div><div class="val" id="vGender">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">मोबाईल</div><div class="val" id="vMobile">—</div></div>
-            <div class="col-12 row-item"><div class="label">पत्ता</div><div class="val" id="vAddress">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">प्रभाग क्रमांक</div><div class="val" id="vWardNo">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">प्रभागाचे नाव</div><div class="val" id="vWardName">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">वर्षे</div><div class="val" id="vYears">—</div></div>
-        </div>
+    <div class="breadcrumb-bar">
+      <div class="breadcrumb-nav">
+        <a href="/dashboard"><i class="bi bi-house-fill"></i> Dashboard</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>View Application</span>
+      </div>
+      <a href="/dashboard" class="breadcrumb-btn-back">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
     </div>
 
-    <div class="view-card">
-        <h5 class="view-head">क्रीडा विषयक माहिती</h5>
+    <div class="view-wrap">
+      <!-- PERSONAL -->
+      <div class="view-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="view-head mb-0">
+            <i class="bi bi-person-vcard"></i> Application Details / अर्ज तपशील
+          </h4>
+          <span class="status-pill" id="statusPill">—</span>
+        </div>
         <div class="row">
-            <div class="col-md-4 row-item"><div class="label">यश स्तर</div><div class="val" id="vLevel">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">खेळ प्रकार</div><div class="val" id="vSport">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">यश</div><div class="val" id="vAch">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">आयोजक प्राधिकरण</div><div class="val" id="vAuth">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">वयोगट</div><div class="val" id="vAge">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">ट्रॅक सूट साइज</div><div class="val" id="vTrack">—</div></div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Application No / अर्ज क्रमांक</div>
+              <div class="val" id="vAppNo">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Year / वर्ष</div>
+              <div class="val" id="vYear">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Full Name / पूर्ण नाव</div>
+              <div class="val" id="vFullName">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Date of Birth / जन्म दिनांक</div>
+              <div class="val" id="vDob">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Gender / लिंग</div>
+              <div class="val" id="vGender">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Mobile / मोबाईल</div>
+              <div class="val" id="vMobile">—</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="row-item">
+              <div class="label">Address / पत्ता</div>
+              <div class="val" id="vAddress">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Ward No / प्रभाग क्रमांक</div>
+              <div class="val" id="vWardNo">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Ward Name / प्रभागाचे नाव</div>
+              <div class="val" id="vWardName">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Years / वर्षे</div>
+              <div class="val" id="vYears">—</div>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div class="view-card">
-        <h5 class="view-head">बँक माहिती</h5>
+      <!-- SPORTS -->
+      <div class="view-card">
+        <h5 class="view-head">
+          <i class="bi bi-trophy"></i> Sports Details / क्रीडा विषयक माहिती
+        </h5>
         <div class="row">
-            <div class="col-md-4 row-item"><div class="label">बँक</div><div class="val" id="vBank">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">IFSC</div><div class="val" id="vIfsc">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">खातेदाराचे नाव</div><div class="val" id="vAccName">—</div></div>
-            <div class="col-md-4 row-item"><div class="label">खाते क्रमांक</div><div class="val" id="vAccNo">—</div></div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Achievement Level / यश स्तर</div>
+              <div class="val" id="vLevel">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Sport Type / खेळ प्रकार</div>
+              <div class="val" id="vSport">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Achievement / यश</div>
+              <div class="val" id="vAch">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Organising Authority / आयोजक प्राधिकरण</div>
+              <div class="val" id="vAuth">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Age Group / वयोगट</div>
+              <div class="val" id="vAge">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Track Suit Size / ट्रॅक सूट साइज</div>
+              <div class="val" id="vTrack">—</div>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div class="view-card">
-        <h5 class="view-head">कागदपत्रे</h5>
+      <!-- BANK -->
+      <div class="view-card">
+        <h5 class="view-head"><i class="bi bi-bank"></i> Bank Details / बँक माहिती</h5>
+        <div class="row">
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Bank / बँक</div>
+              <div class="val" id="vBank">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">IFSC</div>
+              <div class="val" id="vIfsc">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Account Holder Name / खातेदाराचे नाव</div>
+              <div class="val" id="vAccName">—</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row-item">
+              <div class="label">Account No / खाते क्रमांक</div>
+              <div class="val" id="vAccNo">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div class="view-card">
+        <h5 class="view-head">
+          <i class="bi bi-cloud-arrow-up"></i> Documents / कागदपत्रे
+        </h5>
         <div id="docsList">—</div>
-    </div>
+      </div>
 
-    <div class="col-md-4 row-item"><div class="label">घोषणा</div><div class="val" id="vDeclaration">—</div></div>
+      <!-- DECLARATION -->
+      <div class="view-card">
+        <h5 class="view-head">
+          <i class="bi bi-file-earmark-check"></i> Declaration / घोषणा
+        </h5>
+        <div class="declaration-text">
+          वरील नमूद माहिती अगदी सत्य असून, यामध्ये खोटी माहिती आढळून आल्यास
+          होणाऱ्या कायदेशीर कार्यवाहीबद्दल मला जाणीव आहे. उपरोक्त अर्जात दिलेली
+          सर्व माहिती ही सत्य असून, मला क्रीडा शिष्यवृत्ती मिळावोस विनंती आहे.
+        </div>
+        <div class="agree-box">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="viewDeclarationCheck"
+              disabled
+            />
+            <label class="form-check-label" for="viewDeclarationCheck">
+              वरील घोषणा मी वाचली असून ती मला मान्य आहे.
+            </label>
+          </div>
+        </div>
+      </div>
 
-    <div class="action-bar d-none" id="actionBar">
-        <button class="btn btn-edit" onclick="window.location.href='/application-form'">
-            <i class="bi bi-pencil-square me-1"></i> Edit Form
+      <!-- ACTION BAR -->
+      <div class="action-bar d-none" id="actionBar">
+        <button class="btn btn-edit" id="editBtn">
+          <i class="bi bi-pencil-square me-1"></i> Edit Form
         </button>
         <button class="btn btn-final" id="finalSubmitBtn">
-            <i class="bi bi-send-check me-1"></i> Final Submit
+          <i class="bi bi-send-check me-1"></i> Final Submit
         </button>
+      </div>
     </div>
-</div>
 
-<div data-include="/fragments/footer.html"></div>
-<script src="/js/layout.js" defer></script>
+    <div data-include="/fragments/footer.html"></div>
+    <script src="/js/layout.js" defer></script>
 
-<script>
-    $(document).ready(function () {
+    <script>
+      const appId = new URLSearchParams(window.location.search).get("id");
+      if (!appId) {
+        Swal.fire("Error", "Application ID missing.", "error").then(
+          () => (window.location.href = "/dashboard"),
+        );
+      }
+
+      $(document).ready(function () {
         loadView();
-        $("#finalSubmitBtn").on("click", function () { finalSubmit(); });
-    });
-
-    function loadView() {
-        $.get("/api/application/view", function (data) {
-            if (!data.success) {
-                Swal.fire("त्रुटी", data.message || "अर्ज सापडला नाही.", "error")
-                    .then(() => window.location.href = "/dashboard");
-                return;
-            }
-            $("#vAppNo").text(data.appNo || "—");
-            $("#vYear").text(data.year || "—");
-            $("#vFullName").text(data.fullName || "—");
-            $("#vDob").text(data.dob || "—");
-            $("#vGender").text(data.gender || "—");
-            $("#vMobile").text(data.mobile || "—");
-            $("#vAddress").text(data.address || "—");
-            $("#vWardNo").text(data.wardNo || "—");
-            $("#vWardName").text(data.wardName || "—");
-            $("#vYears").text(data.yearsInWard || "—");
-            $("#vLevel").text(data.achievementLevel || "—");
-            $("#vSport").text(data.sportType || "—");
-            $("#vAch").text(data.achievement || "—");
-            $("#vAuth").text(data.organisingAuthority || "—");
-            $("#vAge").text(data.ageGroup || "—");
-            $("#vTrack").text(data.trackSuitSize || "—");
-            $("#vBank").text(data.bankName || "—");
-            $("#vIfsc").text(data.ifscCode || "—");
-            $("#vAccName").text(data.accountName || "—");
-            $("#vAccNo").text(data.accountNo || "—");
-            $("#vDeclaration").text(data.declarationAccepted ? "मान्य (Accepted)" : "नामंजूर / Not Accepted");
-
-            const statusMap = {1: "Application Submitted", 2: "Sent Back", 4: "Verified", 11: "Draft"};
-            $("#statusPill").text(statusMap[data.statusid] || "Draft");
-
-            // Show action buttons ONLY for draft (11) or sent back (2)
-            const editable = (data.statusid === 11 || data.statusid === 2);
-            if (editable) {
-                $(".action-bar").removeClass("d-none");
-            } else {
-                $(".action-bar").addClass("d-none");
-            }
-
-            const docs = data.documents || [];
-            if (docs.length === 0) {
-                $("#docsList").html('<div class="text-muted">कोणतेही कागदपत्रे अपलोड केलेली नाहीत.</div>');
-            } else {
-                let html = "";
-                docs.forEach(d => {
-                    html += `<div class="doc-item">
-                        <span>${d.docName}</span>
-                        <a href="/api/files/${encodeURI(d.filepath)}" target="_blank">
-                            <i class="bi bi-eye-fill me-1"></i> पहा
-                        </a>
-                    </div>`;
-                });
-                $("#docsList").html(html);
-            }
+        $("#finalSubmitBtn").on("click", function () {
+          finalSubmit();
         });
-    }
 
-    function finalSubmit() {
-        Swal.fire({
-            title: 'अंतिम सबमिट करायचा?',
-            text: 'एकदा सबमिट केल्यावर बदल करता येणार नाहीत.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'होय, अंतिम सबमिट',
-            cancelButtonText: 'रद्द करा',
-            confirmButtonColor: '#0b3d7a'
-        }).then(r => {
-            if (!r.isConfirmed) return;
-            Swal.fire({ title: 'सबमिट करत आहे...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            $.ajax({
-                url: "/api/application/final-submit",
-                type: "POST",
-                success: function (res) {
-                    if (res.success) {
-                        Swal.fire("यशस्वी!", "अर्ज सबमिट झाला. अर्ज क्रमांक: " + (res.appNo || ""), "success")
-                            .then(() => window.location.href = "/dashboard");
-                    } else {
-                        Swal.fire("त्रुटी", res.message || "सबमिट अयशस्वी.", "error");
-                    }
-                },
-                error: function () { Swal.fire("त्रुटी", "सर्व्हर त्रुटी.", "error"); }
+        $("#editBtn").on("click", function () {
+          window.location.href = "/application/edit?id=" + appId;
+        });
+      });
+
+      function loadView() {
+        $.get("/api/application/view", { id: appId }, function (data) {
+          if (!data.success) {
+            Swal.fire(
+              "Error",
+              data.message || "Application not found.",
+              "error",
+            ).then(() => (window.location.href = "/dashboard"));
+            return;
+          }
+
+          $("#vAppNo").text(data.appNo || "—");
+          $("#vYear").text(data.year || "—");
+          $("#vFullName").text(data.fullName || "—");
+          $("#vDob").text(data.dob || "—");
+          $("#vGender").text(data.gender || "—");
+          $("#vMobile").text(data.mobile || "—");
+          $("#vAddress").text(data.address || "—");
+          $("#vWardNo").text(data.wardNo || "—");
+          $("#vWardName").text(data.wardName || "—");
+          $("#vYears").text(data.yearsInWard || "—");
+          $("#vLevel").text(data.achievementLevel || "—");
+          $("#vSport").text(data.sportType || "—");
+          $("#vAch").text(data.achievement || "—");
+          $("#vAuth").text(data.organisingAuthority || "—");
+          $("#vAge").text(data.ageGroup || "—");
+          $("#vTrack").text(data.trackSuitSize || "—");
+          $("#vBank").text(data.bankName || "—");
+          $("#vIfsc").text(data.ifscCode || "—");
+          $("#vAccName").text(data.accountName || "—");
+          $("#vAccNo").text(data.accountNo || "—");
+
+          // Declaration checkbox
+          $("#viewDeclarationCheck").prop(
+            "checked",
+            !!data.declarationAccepted,
+          );
+
+          // Status pill + color class
+          const pill = $("#statusPill");
+          const statusMap = {
+            1: "Application Submitted",
+            2: "Sent Back",
+            4: "Verified",
+            11: "Draft",
+          };
+          pill.text(statusMap[data.statusid] || "Draft");
+          pill.removeClass("submitted verified sentback");
+          if (data.statusid === 1) pill.addClass("submitted");
+          else if (data.statusid === 4) pill.addClass("verified");
+          else if (data.statusid === 2) pill.addClass("sentback");
+
+          // Action buttons only for draft / sent back
+          const editable = data.statusid === 11 || data.statusid === 2;
+          if (editable) {
+            $("#actionBar").removeClass("d-none");
+          } else {
+            $("#actionBar").addClass("d-none");
+          }
+
+          // Documents
+          const docs = data.documents || [];
+          if (docs.length === 0) {
+            $("#docsList").html(
+              '<div class="text-muted">No documents uploaded.</div>',
+            );
+          } else {
+            let html = "";
+            docs.forEach((d) => {
+              const fileUrl =
+                "/api/files/" +
+                d.filepath.split("/").map(encodeURIComponent).join("/");
+              html += `
+                        <div class="doc-item">
+                            <div class="doc-name">
+                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                <div>
+                                    <div>${escapeHtml(d.docName)}</div>
+                                    <div class="doc-file">${escapeHtml(d.filename || "")}</div>
+                                </div>
+                            </div>
+                            <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">
+                                <i class="bi bi-eye-fill me-1"></i> View
+                            </a>
+                        </div>
+                    `;
             });
+            $("#docsList").html(html);
+          }
         });
-    }
-</script>
-</body>
+      }
+
+      function finalSubmit() {
+        $.ajax({
+          url: "/api/application/final-submit",
+          type: "POST",
+          data: { id: appId },
+          success: function (res) {
+            if (res.success) {
+              window.location.href = "/dashboard";
+            } else {
+              Swal.fire("Error", res.message || "Submit failed.", "error");
+            }
+          },
+          error: function () {
+            Swal.fire("Error", "Server error.", "error");
+          },
+        });
+      }
+
+      function escapeHtml(s) {
+        if (s === null || s === undefined) return "";
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+    </script>
+  </body>
 </html>
