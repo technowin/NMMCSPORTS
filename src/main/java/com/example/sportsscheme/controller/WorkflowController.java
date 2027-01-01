@@ -1234,7 +1234,13 @@ public class WorkflowController {
         form.put("middleName", f.getMiddleName());
         form.put("lastName", f.getLastName());
         form.put("fullName", f.getFullName());
-        form.put("aadhar", f.getAadhar());
+        String plainAadhar = "";
+        try {
+            plainAadhar = CryptoUtil.dec(f.getAadhar());
+        } catch (Exception e) {
+            plainAadhar = f.getAadhar() != null ? f.getAadhar() : "";
+        }
+        form.put("aadhar", plainAadhar);
         form.put("mobile", f.getMobile());
         form.put("dob", f.getDob() != null
                 ? f.getDob().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"))
@@ -1461,7 +1467,13 @@ public class WorkflowController {
 
         res.put("success", true);
         res.put("searchName", current.getFullName());
-        res.put("searchAadhar", current.getAadhar());
+        String plainSearchAadhar;
+        try {
+            plainSearchAadhar = CryptoUtil.dec(current.getAadhar());
+        } catch (Exception e) {
+            plainSearchAadhar = current.getAadhar() != null ? current.getAadhar() : "";
+        }
+        res.put("searchAadhar", plainSearchAadhar);
         res.put("byName", toHistoryRows(byName, current.getId(), statusNames));
         res.put("byAadhar", toHistoryRows(byAadhar, current.getId(), statusNames));
         return res;
@@ -1476,7 +1488,13 @@ public class WorkflowController {
             m.put("id", f.getId());
             m.put("isCurrent", f.getId().equals(currentId));
             m.put("fullName", f.getFullName());
-            m.put("aadhar", f.getAadhar());
+            String plainAadhar;
+            try {
+                plainAadhar = CryptoUtil.dec(f.getAadhar());
+            } catch (Exception e) {
+                plainAadhar = f.getAadhar() != null ? f.getAadhar() : "";
+            }
+            m.put("aadhar", plainAadhar);
             m.put("appNo", f.getAppNo());
             m.put("schemeLevel", f.getAchievementLevel());
             m.put("sport", f.getSportType());
@@ -1774,7 +1792,13 @@ public class WorkflowController {
         form.put("middleName", f.getMiddleName());
         form.put("lastName", f.getLastName());
         form.put("fullName", f.getFullName());
-        form.put("aadhar", f.getAadhar());
+        String plainAadhar;
+        try {
+            plainAadhar = CryptoUtil.dec(f.getAadhar());
+        } catch (Exception e) {
+            plainAadhar = f.getAadhar() != null ? f.getAadhar() : "";
+        }
+        form.put("aadhar", plainAadhar);
         form.put("mobile", f.getMobile());
         form.put("dob", f.getDob() != null
                 ? f.getDob().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"))
@@ -1998,7 +2022,13 @@ public class WorkflowController {
 
         res.put("success", true);
         res.put("searchName", current.getFullName());
-        res.put("searchAadhar", current.getAadhar());
+        String plainSearchAadhar;
+        try {
+            plainSearchAadhar = CryptoUtil.dec(current.getAadhar());
+        } catch (Exception e) {
+            plainSearchAadhar = current.getAadhar() != null ? current.getAadhar() : "";
+        }
+        res.put("searchAadhar", plainSearchAadhar);
         res.put("byName", toHistoryRows(byName, current.getId(), statusNames));
         res.put("byAadhar", toHistoryRows(byAadhar, current.getId(), statusNames));
         return res;
