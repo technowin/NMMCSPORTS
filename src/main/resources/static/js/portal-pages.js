@@ -256,9 +256,9 @@ async function renderGallery(host) {
             <div class="gallery-grid"></div>
             <section class="gallery-empty" hidden>
                 <h2>${bilingual("फोटो जोडण्याची पद्धत", "How to add photos")}</h2>
-                <p>${bilingual("तुमचे फोटो src/main/resources/static/images/gallery/ या फोल्डरमध्ये ठेवा आणि खालील नमुन्याप्रमाणे src/main/resources/static/data/gallery.json मध्ये त्यांची नोंद करा.", "Put your photos in src/main/resources/static/images/gallery/ and list them in src/main/resources/static/data/gallery.json using the example below.")}</p>
+                <p>${bilingual("तुमचे फोटो src/main/resources/static/gallery/ या फोल्डरमध्ये ठेवा आणि खालील नमुन्याप्रमाणे src/main/resources/static/data/gallery.json मध्ये त्यांची नोंद करा.", "Put your photos in src/main/resources/static/gallery/ and list them in src/main/resources/static/data/gallery.json using the example below.")}</p>
                 <pre><code>{
-  "src": "/images/gallery/event-01.jpg",
+  "src": "/gallery/event-01.jpg",
   "alt": "Athletes at a sports event",
   "captionMr": "क्रीडा स्पर्धेतील क्षण",
   "captionEn": "A moment from a sports event"
@@ -280,8 +280,8 @@ async function renderGallery(host) {
     }
 
     photos.forEach((photo, index) => {
-        if (!photo || typeof photo.src !== "string" || !photo.src.startsWith("/images/gallery/")) {
-            throw new TypeError(`Gallery photo ${index + 1} must use a path under /images/gallery/.`);
+        if (!photo || typeof photo.src !== "string" || !photo.src.startsWith("/gallery/")) {
+            throw new TypeError(`Gallery photo ${index + 1} must use a path under /gallery/.`);
         }
         const figure = document.createElement("figure");
         figure.className = `gallery-item${index % 5 === 0 ? " gallery-item-wide" : ""}${index % 7 === 1 ? " gallery-item-tall" : ""}`;
