@@ -268,7 +268,7 @@ body.english .en { display: inline; }
     display: flex;
     width: max-content;
     gap: 12px;
-    animation: sports-marquee 38s linear infinite;
+    animation: sports-marquee 60s linear infinite;
 }
 .sports-marquee:hover .sports-marquee-track { animation-play-state: paused; }
 .sports-marquee-group { display: flex; flex: none; gap: 12px; }
