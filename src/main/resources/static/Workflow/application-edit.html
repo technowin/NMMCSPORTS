@@ -500,6 +500,33 @@
         </div>
 
         <div class="col-lg-9">
+          <div
+            id="sentBackBanner"
+            class="section-card d-none"
+            style="border-left-color: #dc3545"
+          >
+            <div
+              class="section-head"
+              style="color: #0b3d7a; border-bottom-color: #e5ecf5"
+            >
+              <i class="bi bi-person-vcard"></i> Application Details / अर्ज
+              तपशील
+            </div>
+            <div
+              id="remarkBox"
+              style="
+                background: #fff1f0;
+                border: 1.5px solid #f5c2c7;
+                border-left: 5px solid #dc3545;
+                border-radius: 10px;
+                padding: 12px 16px;
+                color: #dc3545;
+                font-weight: 700;
+                font-size: 0.95rem;
+                line-height: 1.6;
+              "
+            ></div>
+          </div>
           <form id="applicationForm" enctype="multipart/form-data" novalidate>
             <!-- PERSONAL -->
             <div class="section-card">
@@ -1171,9 +1198,9 @@
           const blobUrl = URL.createObjectURL(file);
           previewEl.removeClass("d-none").html(
             `<span>${file.name}</span>
-                 <a class="view-btn" href="${blobUrl}" target="_blank" title="View">
-                     <i class="bi bi-eye-fill"></i>
-                 </a>`,
+                       <a class="view-btn" href="${blobUrl}" target="_blank" title="View">
+                           <i class="bi bi-eye-fill"></i>
+                       </a>`,
           );
         });
 
@@ -1273,7 +1300,11 @@
               !parishishtPreview.hasClass("d-none") &&
               parishishtPreview.text().trim() !== "";
             if (!name || !addr || !contact) {
-              Swal.fire("Error", "Please fill the association details.", "error");
+              Swal.fire(
+                "Error",
+                "Please fill the association details.",
+                "error",
+              );
               return;
             }
             if (!parishishtFile && !hasExistingParishisht) {
@@ -1314,11 +1345,7 @@
               }
             },
             error: function () {
-              Swal.fire(
-                "Error",
-                "Server error. Please try again.",
-                "error",
-              );
+              Swal.fire("Error", "Server error. Please try again.", "error");
             },
           });
         });
@@ -1363,6 +1390,14 @@
             );
 
             return;
+          }
+
+          // Sent-back (status 2): banner + hide save-draft
+          if (data.draft && data.draft.statusid === 2) {
+            $("#sentBackBanner").removeClass("d-none");
+            const remark = (data.draft.remark || "").trim();
+            $("#remarkBox").text(remark || "—");
+            $("#saveDraftBtn").addClass("d-none");
           }
 
           // Populate application details
@@ -1444,22 +1479,41 @@
               previewEl.removeClass("d-none");
 
               previewEl.html(`
-                        <div class="d-flex align-items-center justify-content-between p-2 border rounded">
-                            <span>
-                                <i class="bi bi-file-earmark-pdf"></i>
-                                ${doc.filename}
-                            </span>
+                    <div class="d-flex align-items-center justify-content-between p-2 border rounded">
+                        <span>
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            ${doc.filename}
+                        </span>
 
-                            <a href="${fileUrl}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-sm btn-outline-primary"
-                            title="View uploaded document" style= "margin-left:20px">
-                                <i class="bi bi-eye-fill"></i>
-                            </a>
-                        </div>
-                    `);
+                        <a href="${fileUrl}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-sm btn-outline-primary"
+                        title="View uploaded document" style="margin-left:20px">
+                            <i class="bi bi-eye-fill"></i>
+                        </a>
+                    </div>
+                `);
 
+              // Show informational red note for docs marked incorrect (documentVerified === 0)
+              if (doc.documentVerified === 0) {
+                const docName = doc.docName || "This document";
+                const $note = $("<div>")
+                  .addClass("doc-incorrect-note")
+                  .css({
+                    color: "#dc3545",
+                    fontWeight: "700",
+                    fontSize: "0.8rem",
+                    marginTop: "6px",
+                  })
+                  .text(
+                    docName +
+                      " was marked incorrect. Please upload a corrected copy.",
+                  );
+                previewEl.after($note);
+              }
+
+              // User can re-upload any document freely — file input stays enabled
               $("#" + inputId).prop("required", false);
             });
           }
@@ -1545,11 +1599,7 @@
                 () => (window.location.href = "/dashboard"),
               );
             } else {
-              Swal.fire(
-                "Error",
-                res.message || "Draft save failed.",
-                "error",
-              );
+              Swal.fire("Error", res.message || "Draft save failed.", "error");
             }
           },
           error: function () {

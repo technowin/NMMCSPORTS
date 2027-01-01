@@ -189,10 +189,11 @@ public class WorkflowController {
             Map<String, Object> counts = new HashMap<>();
             counts.put("total", total);
             counts.put("submitted", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 1).count());
-            counts.put("verified", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 4).count());
-            counts.put("sent_back", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 2).count());
             counts.put("draft", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 11).count());
-
+            counts.put("sent_back", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 2).count());
+            counts.put("corrected_resubmitted", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 3).count());
+            counts.put("approved", all.stream().filter(f -> f.getStatusid() != null && f.getStatusid() == 5).count());
+            
             res.put("success", true);
             res.put("rows", rows);
             res.put("page", page);
@@ -266,6 +267,7 @@ public class WorkflowController {
                 draft.put("associationContactNo", f.getAssociationContactNo());
                 draft.put("appNo", f.getAppNo());
                 draft.put("declarationAccepted", f.getDeclarationAccepted() != null && f.getDeclarationAccepted());
+                draft.put("remark", f.getRemark());
                 res.put("draft", draft);
 
                 List<Map<String, Object>> docList = new ArrayList<>();
@@ -275,6 +277,7 @@ public class WorkflowController {
                         dm.put("docName", d.getDocumentMaster().getDocName());
                         dm.put("filename", d.getFilename());
                         dm.put("filepath", d.getFilepath());
+                        dm.put("documentVerified", d.getDocumentVerified());
                         docList.add(dm);
                     }
                 }
@@ -506,6 +509,7 @@ public class WorkflowController {
         details.setApplication(form);
         details.setUsername(user.getUsername());
         details.setYear(yearFolder);
+        details.setDocumentVerified(null);
         details.setCreatedAt(LocalDateTime.now());
         details.setCreatedBy(user.getUsername());
         details.setUpdatedAt(LocalDateTime.now());
@@ -655,7 +659,12 @@ public class WorkflowController {
             ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)
                     .orElseThrow(() -> new RuntimeException("No application found to submit."));
 
-            validateFinalDocuments(user, form);
+            boolean sentBack = Integer.valueOf(2).equals(form.getStatusid());
+
+            // skip document-existence check for sent-back re-submission
+            if (!sentBack) {
+                validateFinalDocuments(user, form);
+            }
 
             if (form.getYear() == null || form.getYear().isBlank()
                     || form.getSportType() == null || form.getSportType().isBlank()
@@ -671,7 +680,7 @@ public class WorkflowController {
                 throw new RuntimeException("कृपया घोषणा मान्य करा.");
             }
 
-            form.setStatusid(1);
+            form.setStatusid(sentBack ? 3 : 1);
             form.setUpdatedAt(LocalDateTime.now());
             form.setUpdatedby(userId);
             appFormRepo.save(form);
@@ -814,7 +823,9 @@ public class WorkflowController {
             form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
             form.setAssociationContactNo(isAssociation ? params.get("associationContactNo") : null);
             form.setDeclarationAccepted(true);
-            form.setStatusid(11);
+            if (!Integer.valueOf(2).equals(form.getStatusid())) {
+                form.setStatusid(11);
+            }
             form.setUpdatedAt(LocalDateTime.now());
             form.setUpdatedby(userId);
 
@@ -1132,7 +1143,7 @@ public class WorkflowController {
             Map<String, Object> m = new HashMap<>();
             m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
             m.put("appNo", f.getAppNo());
-            m.put("fullName", f.getFullName());            
+            m.put("fullName", f.getFullName());
             m.put("schemeLevel", f.getAchievementLevel());
             m.put("sport", f.getSportType());
             m.put("statusId", f.getStatusid());
@@ -1257,7 +1268,7 @@ public class WorkflowController {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
-        form.put("branch", f.getBranch());        
+        form.put("branch", f.getBranch());
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
@@ -1591,21 +1602,21 @@ public class WorkflowController {
         for (ApplicationForm f : rows) {
             StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
 
-        Map<String, Object> m = new HashMap<>();
-        m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
-        m.put("appNo", f.getAppNo());
-        m.put("fullName", f.getFullName());        
-        m.put("schemeLevel", f.getAchievementLevel());
-        m.put("sport", f.getSportType());
-        m.put("age", f.getAgeGroup());
-        m.put("competition", f.getAchievement());
-        m.put("statusId", f.getStatusid());
-        m.put("statusName", sm != null ? sm.getStatus() : "-");
-        m.put("statusColor", sm != null ? sm.getStatusColor() : null);
-        m.put("remark", f.getRemark() != null ? f.getRemark() : "");
-        m.put("financialYear", f.getYear());
-        out.add(m);
-    }
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
+            m.put("appNo", f.getAppNo());
+            m.put("fullName", f.getFullName());
+            m.put("schemeLevel", f.getAchievementLevel());
+            m.put("sport", f.getSportType());
+            m.put("age", f.getAgeGroup());
+            m.put("competition", f.getAchievement());
+            m.put("statusId", f.getStatusid());
+            m.put("statusName", sm != null ? sm.getStatus() : "-");
+            m.put("statusColor", sm != null ? sm.getStatusColor() : null);
+            m.put("remark", f.getRemark() != null ? f.getRemark() : "");
+            m.put("financialYear", f.getYear());
+            out.add(m);
+        }
 
         res.put("success", true);
         res.put("rows", out);
@@ -1815,7 +1826,7 @@ public class WorkflowController {
         form.put("ageGroup", f.getAgeGroup());
         form.put("trackSuitSize", f.getTrackSuitSize());
         form.put("bankName", f.getBankName());
-        form.put("branch", f.getBranch());        
+        form.put("branch", f.getBranch());
         form.put("ifscCode", f.getIfscCode());
         form.put("accountName", f.getAccountName());
         form.put("accountNo", f.getAccountNo());
