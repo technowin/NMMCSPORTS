@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -1306,7 +1307,8 @@ public class WorkflowController {
                 m.put("docName", dm.getDocName());
                 m.put("filename", d.getFilename());
                 m.put("filepath", d.getFilepath());
-                m.put("viewUrl", "/api/files/" + d.getFilepath());
+                String encPath = CryptoUtil.enc(d.getFilepath());
+                m.put("viewUrl", "/document/view?path=" + java.net.URLEncoder.encode(encPath, java.nio.charset.StandardCharsets.UTF_8));                
                 m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
                 docOut.add(m);
             }
@@ -1325,7 +1327,8 @@ public class WorkflowController {
             m.put("docName", dm != null ? dm.getDocName() : "-");
             m.put("filename", d.getFilename());
             m.put("filepath", d.getFilepath());
-            m.put("viewUrl", "/api/files/" + d.getFilepath());
+            String encPath = CryptoUtil.enc(d.getFilepath());
+            m.put("viewUrl", "/document/view?path=" + java.net.URLEncoder.encode(encPath, java.nio.charset.StandardCharsets.UTF_8));
             m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
             docOut.add(m);
         }
@@ -1863,7 +1866,8 @@ public class WorkflowController {
                 m.put("docName", dm.getDocName());
                 m.put("filename", d.getFilename());
                 m.put("filepath", d.getFilepath());
-                m.put("viewUrl", "/api/files/" + d.getFilepath());
+                String encPath = CryptoUtil.enc(d.getFilepath());
+                m.put("viewUrl", "/document/view?path=" + java.net.URLEncoder.encode(encPath, java.nio.charset.StandardCharsets.UTF_8));
                 m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
                 docOut.add(m);
             }
@@ -1881,7 +1885,8 @@ public class WorkflowController {
             m.put("docName", dm != null ? dm.getDocName() : "-");
             m.put("filename", d.getFilename());
             m.put("filepath", d.getFilepath());
-            m.put("viewUrl", "/api/files/" + d.getFilepath());
+            String encPath = CryptoUtil.enc(d.getFilepath());
+            m.put("viewUrl", "/document/view?path=" + java.net.URLEncoder.encode(encPath, java.nio.charset.StandardCharsets.UTF_8));
             m.put("documentVerified", d.getDocumentVerified() != null ? d.getDocumentVerified() : 0);
             docOut.add(m);
         }
@@ -2077,6 +2082,41 @@ public class WorkflowController {
         res.put("years", paramRepo.findActiveValues("Year"));
         res.put("sports", paramRepo.findActiveValues("Game"));
         return res;
+    }
+
+    @LoginRequired
+    @GetMapping("/document/view")
+    public ResponseEntity<Resource> viewDocument(@RequestParam("path") String encryptedPath,
+                                                HttpSession session) {
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || (roleId != 3 && roleId != 4)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        try {
+            String relative = CryptoUtil.dec(encryptedPath);
+
+            Path filePath = Paths.get(uploadBaseDir, relative).normalize();
+            Resource resource = new FileSystemResource(filePath);
+
+            if (!resource.exists() || !resource.isReadable()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            String contentType = Files.probeContentType(filePath);
+            if (contentType == null) contentType = "application/octet-stream";
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "inline; filename=\"" + filePath.getFileName() + "\"")
+                    .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                    .body(resource);
+
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // ------------------- APPROVER REGION END -------------------------------
