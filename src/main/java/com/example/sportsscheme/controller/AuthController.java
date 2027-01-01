@@ -4,6 +4,8 @@ import com.example.sportsscheme.entity.User;
 import com.example.sportsscheme.repository.DocumentDetailsRepository;
 import com.example.sportsscheme.repository.UserRepository;
 import com.example.sportsscheme.service.AuthService;
+import com.example.sportsscheme.util.CryptoUtil;
+
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -64,8 +66,13 @@ public class AuthController {
                 throw new RuntimeException("Please enter a valid 12-digit Aadhaar number.");
             }
 
-            // Check duplicate Aadhaar
-            if (userRepository.existsByAadhar(normalizedAadhar)) {
+            boolean aadharAlreadyExists = userRepository.findAll().stream()
+                    .map(User::getAadharEnc)
+                    .filter(enc -> enc != null && !enc.isBlank())
+                    .map(CryptoUtil::dec)
+                    .anyMatch(plain -> plain.equals(normalizedAadhar));
+
+            if (aadharAlreadyExists) {
                 throw new RuntimeException("This Aadhaar number is already registered.");
             }
 

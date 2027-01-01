@@ -356,6 +356,37 @@
         padding: 16px;
         margin-top: 8px;
       }
+
+      /* Aadhaar mask + eye */
+      .aadhar-wrap {
+        position: relative;
+      }
+      .aadhar-mask {
+        position: absolute;
+        left: 12px;
+        right: 34px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #eef4fb;
+        color: #1b2a3d;
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 2px 0;
+        pointer-events: none;
+        display: none;
+      }
+      .aadhar-eye {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #0b3d7a;
+        font-size: 0.95rem;
+      }
+      .aadhar-eye:hover {
+        color: #ff8c3a;
+      }
     </style>
     <style>
       .breadcrumb-bar {
@@ -473,12 +504,13 @@
             <!-- PERSONAL -->
             <div class="section-card">
               <div class="section-head">
-                <i class="bi bi-person-vcard"></i> वैयक्तिक माहिती
+                <i class="bi bi-person-vcard"></i> Personal Details / वैयक्तिक
+                माहिती
               </div>
               <div class="row g-3">
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >वर्ष <span class="req-star">*</span></label
+                    >Year / वर्ष <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -490,7 +522,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >पहिले नाव <span class="req-star">*</span></label
+                    >First Name / पहिले नाव
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -502,7 +535,9 @@
                   />
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label-custom">वडिलांचे नाव</label>
+                  <label class="form-label-custom"
+                    >Middle Name / वडिलांचे नाव</label
+                  >
                   <input
                     type="text"
                     class="form-control"
@@ -514,7 +549,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >आडनाव <span class="req-star">*</span></label
+                    >Last Name / आडनाव <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -527,7 +562,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >पूर्ण नाव / लाभार्थ्याचे नाव
+                    >Full Name / पूर्ण नाव
                     <span class="req-star">*</span></label
                   >
                   <input
@@ -541,20 +576,33 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >आधार कार्ड क्रमांक <span class="req-star">*</span></label
+                    >Aadhar No / आधार क्रमांक
+                    <span class="req-star">*</span></label
                   >
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="aadhar"
-                    name="aadhar"
-                    readonly
-                    disabled
-                  />
+                  <div class="aadhar-wrap">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="aadhar"
+                      name="aadhar"
+                      readonly
+                      disabled
+                    />
+                    <span id="aadharMask" class="aadhar-mask"></span>
+                    <i
+                      class="bi bi-eye-fill aadhar-eye"
+                      onmouseenter="revealAadhar()"
+                      onmouseleave="maskAadhar()"
+                      ontouchstart="revealAadhar()"
+                      ontouchend="maskAadhar()"
+                      ontouchcancel="maskAadhar()"
+                    ></i>
+                  </div>
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >मोबाईल क्रमांक <span class="req-star">*</span></label
+                    >Mobile No / मोबाईल क्रमांक
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -567,13 +615,14 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >जन्म दिनांक <span class="req-star">*</span></label
+                    >Date of Birth / जन्म दिनांक
+                    <span class="req-star">*</span></label
                   >
                   <input type="date" class="form-control" name="dob" required />
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >लिंग <span class="req-star">*</span></label
+                    >Gender / लिंग <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -586,7 +635,7 @@
                 </div>
                 <div class="col-12">
                   <label class="form-label-custom"
-                    >पत्ता <span class="req-star">*</span></label
+                    >Address / पत्ता <span class="req-star">*</span></label
                   >
                   <textarea
                     class="form-control"
@@ -598,7 +647,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >प्रभाग क्रमांक <span class="req-star">*</span></label
+                    >Ward No / प्रभाग क्रमांक
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="number"
@@ -610,7 +660,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >प्रभागाचे नाव <span class="req-star">*</span></label
+                    >Ward Name / प्रभागाचे नाव
+                    <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -623,7 +674,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >त्या प्रभागात किती वर्षे राहत आहात?
+                    >Years in Ward / त्या प्रभागात किती वर्षे राहत आहात?
                     <span class="req-star">*</span></label
                   >
                   <input
@@ -640,12 +691,13 @@
             <!-- SPORTS -->
             <div class="section-card">
               <div class="section-head">
-                <i class="bi bi-trophy"></i> क्रीडा विषयक माहिती
+                <i class="bi bi-trophy"></i> Sports Details / क्रीडा विषयक
+                माहिती
               </div>
               <div class="row g-3">
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >कोणत्या स्तरावर यश मिळाले
+                    >Achievement Level / कोणत्या स्तरावर यश मिळाले
                     <span class="req-star">*</span></label
                   >
                   <select
@@ -659,7 +711,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >खेळ प्रकार <span class="req-star">*</span></label
+                    >Sport Type / खेळ प्रकार
+                    <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -672,7 +725,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >यश <span class="req-star">*</span></label
+                    >Achievement / यश <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -685,7 +738,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >आयोजक प्राधिकरण <span class="req-star">*</span></label
+                    >Organising Authority / आयोजक प्राधिकरण
+                    <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -698,7 +752,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >वयोगट <span class="req-star">*</span></label
+                    >Age Group / वयोगट <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -711,7 +765,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >ट्रॅक सूट साइज <span class="req-star">*</span></label
+                    >Track Suit Size / ट्रॅक सूट साइज
+                    <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -728,7 +783,7 @@
                     <div class="row g-3">
                       <div class="col-md-4">
                         <label class="form-label-custom"
-                          >असोसिएशन / संस्थेचे नाव
+                          >Association Name / असोसिएशनचे नाव
                           <span class="req-star">*</span></label
                         >
                         <input
@@ -741,7 +796,8 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label-custom"
-                          >असोसिएशन पत्ता <span class="req-star">*</span></label
+                          >Association Address / असोसिएशन पत्ता
+                          <span class="req-star">*</span></label
                         >
                         <input
                           type="text"
@@ -753,7 +809,7 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label-custom"
-                          >असोसिएशन संपर्क क्रमांक
+                          >Association Contact No / असोसिएशन संपर्क क्रमांक
                           <span class="req-star">*</span></label
                         >
                         <input
@@ -774,12 +830,12 @@
             <!-- BANK -->
             <div class="section-card">
               <div class="section-head">
-                <i class="bi bi-bank"></i> बँक माहिती
+                <i class="bi bi-bank"></i> Bank Details / बँक माहिती
               </div>
               <div class="row g-3">
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >बँक नाव <span class="req-star">*</span></label
+                    >Bank Name / बँक नाव <span class="req-star">*</span></label
                   >
                   <select
                     class="form-select"
@@ -792,7 +848,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >IFSC कोड <span class="req-star">*</span></label
+                    >IFSC Code / IFSC कोड <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -806,7 +862,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >खातेदाराचे नाव <span class="req-star">*</span></label
+                    >Account Holder Name / खातेदाराचे नाव
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -818,7 +875,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >खाते क्रमांक <span class="req-star">*</span></label
+                    >Account No / खाते क्रमांक
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -831,7 +889,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >खाते क्रमांक पुन्हा <span class="req-star">*</span></label
+                    >Confirm Account No / खाते क्रमांक पुन्हा
+                    <span class="req-star">*</span></label
                   >
                   <input
                     type="text"
@@ -848,7 +907,8 @@
             <!-- DOCUMENTS -->
             <div class="section-card">
               <div class="section-head">
-                <i class="bi bi-cloud-arrow-up"></i> कागदपत्रे अपलोड
+                <i class="bi bi-cloud-arrow-up"></i> Documents Upload /
+                कागदपत्रे अपलोड
               </div>
               <div class="note-pill-danger">
                 <i class="bi bi-exclamation-triangle-fill me-1"></i>
@@ -857,7 +917,8 @@
               <div class="row g-3">
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >आधार कार्ड (PDF) <span class="req-star">*</span></label
+                    >Aadhar Card (PDF) / आधार कार्ड (PDF)
+                    <span class="req-star">*</span></label
                   >
                   <div class="upload-box">
                     <input
@@ -876,7 +937,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >बँक पासबुक (PDF) <span class="req-star">*</span></label
+                    >Bank Passbook (PDF) / बँक पासबुक (PDF)
+                    <span class="req-star">*</span></label
                   >
                   <div class="upload-box">
                     <input
@@ -895,7 +957,7 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >क्रीडा प्रमाणपत्र (PDF)
+                    >Sports Certificate (PDF) / क्रीडा प्रमाणपत्र (PDF)
                     <span class="req-star">*</span></label
                   >
                   <div class="upload-box">
@@ -915,7 +977,8 @@
                 </div>
                 <div class="col-md-4">
                   <label class="form-label-custom"
-                    >स्वयंघोषणापत्र (PDF) <span class="req-star">*</span></label
+                    >Self Declaration (PDF) / स्वयंघोषणापत्र (PDF)
+                    <span class="req-star">*</span></label
                   >
                   <div class="upload-box">
                     <input
@@ -934,7 +997,7 @@
                 </div>
                 <div class="col-md-4 d-none" id="parishishtABlock">
                   <label class="form-label-custom"
-                    >परिशिष्ट "अ" (संस्था / असोसिएशनसाठी) (PDF)
+                    >Parishisht "A" (PDF) / परिशिष्ट "अ" (PDF)
                     <span class="req-star">*</span></label
                   >
                   <div class="upload-box">
@@ -957,7 +1020,7 @@
             <!-- DECLARATION -->
             <div class="section-card">
               <div class="section-head">
-                <i class="bi bi-file-earmark-check"></i> घोषणा / Declaration
+                <i class="bi bi-file-earmark-check"></i> Declaration / घोषणा
               </div>
               <div class="declaration-text">
                 वरील नमूद माहिती अगदी सत्य असून, यामध्ये खोटी माहिती आढळून
@@ -990,7 +1053,7 @@
                 id="saveDraftBtn"
                 class="btn btn-outline-secondary w-50 py-2"
               >
-                <i class="bi bi-save me-1"></i> ड्राफ्ट सेव्ह करा
+                <i class="bi bi-save me-1"></i> Save As Draft
               </button>
               <button type="submit" id="submitBtn" class="btn btn-submit w-50">
                 <i class="bi bi-send-check me-1"></i> Submit (View)
@@ -1007,6 +1070,28 @@
 
     <script>
       const MAX_PDF_SIZE = 2 * 1024 * 1024; // 2 MB
+
+      let aadharFull = "";
+
+      function setAadharValue(full) {
+        aadharFull = (full || "").trim();
+        maskAadhar();
+      }
+
+      function maskAadhar() {
+        const mask = document.getElementById("aadharMask");
+        if (!aadharFull || aadharFull.length < 4) {
+          mask.style.display = "none";
+          return;
+        }
+        mask.textContent =
+          "*".repeat(aadharFull.length - 4) + aadharFull.slice(-4);
+        mask.style.display = "block";
+      }
+
+      function revealAadhar() {
+        document.getElementById("aadharMask").style.display = "none";
+      }
 
       function isValidIFSC(value) {
         return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(value.trim().toUpperCase());
@@ -1054,7 +1139,7 @@
       const urlParams = new URLSearchParams(window.location.search);
       const appId = urlParams.get("id");
       if (!appId) {
-        Swal.fire("माहिती", "अर्ज आयडी नाही.", "info").then(
+        Swal.fire("Info", "Application ID is missing.", "info").then(
           () => (window.location.href = "/dashboard"),
         );
       }
@@ -1073,12 +1158,12 @@
             file.type !== "application/pdf" ||
             !file.name.toLowerCase().endsWith(".pdf")
           ) {
-            Swal.fire("त्रुटी", "फक्त PDF फाईल अपलोड करा.", "error");
+            Swal.fire("Error", "Please upload only PDF files.", "error");
             $(this).val("");
             return;
           }
           if (file.size > MAX_PDF_SIZE) {
-            Swal.fire("त्रुटी", "फाईल 2MB पेक्षा जास्त आहे.", "error");
+            Swal.fire("Error", "File size exceeds 2MB.", "error");
             $(this).val("");
             return;
           }
@@ -1161,7 +1246,7 @@
           }
 
           if (firstInvalid) {
-            Swal.fire("त्रुटी", "कृपया सर्व आवश्यक माहिती भरा.", "error");
+            Swal.fire("Error", "Please fill all required fields.", "error");
             firstInvalid.focus();
             return false;
           }
@@ -1182,81 +1267,59 @@
             const name = $("#associationName").val().trim();
             const addr = $("#associationAddress").val().trim();
             const contact = $("#associationContactNo").val().trim();
-            const parishisht = $("#parishishtA")[0].files[0];
+            const parishishtFile = $("#parishishtA")[0].files[0];
+            const parishishtPreview = $("#preview-parishishtA");
+            const hasExistingParishisht =
+              !parishishtPreview.hasClass("d-none") &&
+              parishishtPreview.text().trim() !== "";
             if (!name || !addr || !contact) {
-              Swal.fire("त्रुटी", "कृपया असोसिएशनची माहिती भरा.", "error");
+              Swal.fire("Error", "Please fill the association details.", "error");
               return;
             }
-            if (!parishisht) {
-              Swal.fire("त्रुटी", 'कृपया परिशिष्ट "अ" अपलोड करा.', "error");
+            if (!parishishtFile && !hasExistingParishisht) {
+              Swal.fire("Error", 'Please upload the "A" annexure.', "error");
               return;
             }
           }
 
-          // 4. Confirm dialog
-          Swal.fire({
-            title: "अर्ज सबमिट करायचा?",
-            text: "तुम्ही सर्व माहिती तपासली आहे का?",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "होय, सबमिट करा",
-            cancelButtonText: "रद्द करा",
-            confirmButtonColor: "#0b3d7a",
-          }).then((result) => {
-            if (!result.isConfirmed) return;
+          // enable disabled fields + add declarationAccepted flag
+          $(
+            "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
+          ).prop("disabled", false);
+          let formData = new FormData(this);
+          formData.append("id", appId);
+          formData.append(
+            "declarationAccepted",
+            $("#declarationCheck").is(":checked") ? "true" : "false",
+          );
+          $(
+            "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
+          ).prop("disabled", true);
 
-            // enable disabled fields + add declarationAccepted flag
-            $(
-              "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
-            ).prop("disabled", false);
-            let formData = new FormData(this);
-            formData.append("id", appId);
-            formData.append(
-              "declarationAccepted",
-              $("#declarationCheck").is(":checked") ? "true" : "false",
-            );
-            $(
-              "#year, #firstName, #middleName, #lastName, #fullName, #aadhar, #mobile",
-            ).prop("disabled", true);
-
-            Swal.fire({
-              title: "अर्ज पाठवत आहे...",
-              allowOutsideClick: false,
-              didOpen: () => Swal.showLoading(),
-            });
-
-            $.ajax({
-              url: "/api/application/update",
-              type: "POST",
-              data: formData,
-              processData: false,
-              contentType: false,
-              success: function (res) {
-                if (res.success) {
-                  Swal.fire(
-                    "यशस्वी!",
-                    "अर्ज सेव्ह झाला. पुढे पहा.",
-                    "success",
-                  ).then(
-                    () =>
-                      (window.location.href = "/application/view?id=" + appId),
-                  );
-                } else {
-                  Swal.fire(
-                    "त्रुटी",
-                    res.message || "काहीतरी चूक झाली.",
-                    "error",
-                  );
-                }
-              },
-              error: function () {
+          $.ajax({
+            url: "/api/application/update",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (res) {
+              if (res.success) {
+                window.location.href = "/application/view?id=" + appId;
+              } else {
                 Swal.fire(
-                  "त्रुटी",
-                  "सर्व्हर त्रुटी. पुन्हा प्रयत्न करा.",
+                  "Error",
+                  res.message || "Something went wrong.",
                   "error",
                 );
-              },
-            });
+              }
+            },
+            error: function () {
+              Swal.fire(
+                "Error",
+                "Server error. Please try again.",
+                "error",
+              );
+            },
           });
         });
       });
@@ -1265,8 +1328,8 @@
         $.get("/api/application/prefill", { id: appId }, function (data) {
           if (!data.draft) {
             Swal.fire(
-              "माहिती",
-              "ड्राफ्ट सापडला नाही. नवीन अर्ज भरा.",
+              "Info",
+              "Draft not found. Please create a new application.",
               "info",
             ).then(() => (window.location.href = "/application-form"));
             return;
@@ -1276,6 +1339,7 @@
           $("#lastName").val(data.lastName || "");
           $("#fullName").val(data.fullName || "");
           $("#aadhar").val(data.aadhar || "");
+          setAadharValue(data.aadhar || "");
           $("#mobile").val(data.mobile || "");
 
           if (data.photoPath) {
@@ -1291,8 +1355,8 @@
             (data.draft.statusid === 1 || data.draft.statusid === 4)
           ) {
             Swal.fire(
-              "माहिती",
-              "हा अर्ज आधीच सबमिट झाला आहे. बदल करता येणार नाहीत.",
+              "Info",
+              "This application has already been submitted. Changes are not allowed.",
               "info",
             ).then(
               () => (window.location.href = "/application/view?id=" + appId),
@@ -1464,7 +1528,7 @@
         ).prop("disabled", true);
 
         Swal.fire({
-          title: "ड्राफ्ट सेव्ह करत आहे...",
+          title: "Saving draft...",
           allowOutsideClick: false,
           didOpen: () => Swal.showLoading(),
         });
@@ -1477,19 +1541,19 @@
           contentType: false,
           success: function (res) {
             if (res.success) {
-              Swal.fire("यशस्वी!", "ड्राफ्ट सेव्ह झाला.", "success").then(
+              Swal.fire("Success!", "Draft saved.", "success").then(
                 () => (window.location.href = "/dashboard"),
               );
             } else {
               Swal.fire(
-                "त्रुटी",
-                res.message || "ड्राफ्ट सेव्ह अयशस्वी.",
+                "Error",
+                res.message || "Draft save failed.",
                 "error",
               );
             }
           },
           error: function () {
-            Swal.fire("त्रुटी", "सर्व्हर त्रुटी.", "error");
+            Swal.fire("Error", "Server error.", "error");
           },
         });
       });

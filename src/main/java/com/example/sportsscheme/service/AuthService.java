@@ -81,7 +81,7 @@ public class AuthService {
         user.setFirstTimeLogin(1);
         user.setLastLogin(LocalDateTime.now());
         user.setLastActivity(LocalDateTime.now());
-        user.setAadhar(plainAadhar);
+        // user.setAadhar(plainAadhar);
         user.setAadharEnc(CryptoUtil.enc(plainAadhar));
 
         User saved = userRepository.save(user);

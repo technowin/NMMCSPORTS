@@ -22,7 +22,12 @@ public class CryptoUtil {
     private static byte[] KEY;
 
     @Value("${app.crypto.key}")
-    public void setKey(String k) {
+    public void setKeyValue(String k) {
+        KEY = Base64.getDecoder().decode(k);
+    }
+
+    /** For the dev CLI (and any code that runs outside a Spring context). */
+    public static void setKey(String k) {
         KEY = Base64.getDecoder().decode(k);
     }
 

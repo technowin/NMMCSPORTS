@@ -36,10 +36,10 @@ public class WorkflowController {
     private final ApplicationFormRepository appFormRepo;
     private final UserRepository userRepo;
     private final ParameterMasterRepository paramRepo;
-    private final StatusMasterRepository statusRepo;    
+    private final StatusMasterRepository statusRepo;
     private final ApplicationNumberService appNumberService;
     private final ApplicationFormHistoryRepository appFormHistoryRepo;
-    private final DisbursalRepository disbursalRepo;    
+    private final DisbursalRepository disbursalRepo;
 
     private Integer decId(String enc) {
         try {
@@ -49,30 +49,36 @@ public class WorkflowController {
         }
     }
 
+    private String encAadhar(String plain) {
+        if (plain == null || plain.isBlank())
+            return null;
+        return CryptoUtil.enc(plain.trim());
+    }
+
     @Value("${app.upload.base-dir}")
     private String uploadBaseDir;
 
     public WorkflowController(ContentMasterRepository contentRepo,
-                          DocumentMasterRepository docMasterRepo,
-                          DocumentDetailsRepository docDetailRepo,
-                          ApplicationFormRepository appFormRepo,
-                          UserRepository userRepo,
-                          ParameterMasterRepository paramRepo,
-                          StatusMasterRepository statusRepo,
-                          ApplicationNumberService appNumberService,
-                          ApplicationFormHistoryRepository appFormHistoryRepo,
-                          DisbursalRepository disbursalRepo) {
-    this.contentRepo = contentRepo;
-    this.docMasterRepo = docMasterRepo;
-    this.docDetailRepo = docDetailRepo;
-    this.appFormRepo = appFormRepo;
-    this.userRepo = userRepo;
-    this.paramRepo = paramRepo;
-    this.statusRepo = statusRepo;         // <-- assign
-    this.appNumberService = appNumberService;
-    this.appFormHistoryRepo = appFormHistoryRepo; 
-    this.disbursalRepo = disbursalRepo;   
-}
+            DocumentMasterRepository docMasterRepo,
+            DocumentDetailsRepository docDetailRepo,
+            ApplicationFormRepository appFormRepo,
+            UserRepository userRepo,
+            ParameterMasterRepository paramRepo,
+            StatusMasterRepository statusRepo,
+            ApplicationNumberService appNumberService,
+            ApplicationFormHistoryRepository appFormHistoryRepo,
+            DisbursalRepository disbursalRepo) {
+        this.contentRepo = contentRepo;
+        this.docMasterRepo = docMasterRepo;
+        this.docDetailRepo = docDetailRepo;
+        this.appFormRepo = appFormRepo;
+        this.userRepo = userRepo;
+        this.paramRepo = paramRepo;
+        this.statusRepo = statusRepo; // <-- assign
+        this.appNumberService = appNumberService;
+        this.appFormHistoryRepo = appFormHistoryRepo;
+        this.disbursalRepo = disbursalRepo;
+    }
 
     @ResponseBody
     @GetMapping("/api/params")
@@ -136,20 +142,21 @@ public class WorkflowController {
             // Filter by search
             if (search != null && !search.trim().isEmpty()) {
                 String q = search.trim().toLowerCase();
-                all = all.stream().filter(f ->
-                    (f.getAppNo() != null && f.getAppNo().toLowerCase().contains(q))
-                    || (f.getAchievementLevel() != null && f.getAchievementLevel().toLowerCase().contains(q))
-                    || (f.getSportType() != null && f.getSportType().toLowerCase().contains(q))
-                    || (f.getAchievement() != null && f.getAchievement().toLowerCase().contains(q))
-                    || (f.getYear() != null && f.getYear().toLowerCase().contains(q))
-                ).toList();
+                all = all.stream().filter(f -> (f.getAppNo() != null && f.getAppNo().toLowerCase().contains(q))
+                        || (f.getAchievementLevel() != null && f.getAchievementLevel().toLowerCase().contains(q))
+                        || (f.getSportType() != null && f.getSportType().toLowerCase().contains(q))
+                        || (f.getAchievement() != null && f.getAchievement().toLowerCase().contains(q))
+                        || (f.getYear() != null && f.getYear().toLowerCase().contains(q))).toList();
             }
 
             int total = all.size();
             int totalPages = (int) Math.ceil((double) total / limit);
-            if (totalPages == 0) totalPages = 1;
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
+            if (totalPages == 0)
+                totalPages = 1;
+            if (page < 1)
+                page = 1;
+            if (page > totalPages)
+                page = totalPages;
 
             int from = (page - 1) * limit;
             int to = Math.min(from + limit, total);
@@ -217,14 +224,18 @@ public class WorkflowController {
         res.put("middleName", user.getMiddleName());
         res.put("lastName", user.getLastName());
         res.put("fullName", user.getFullName());
-        res.put("aadhar", user.getAadhar());
+        res.put("aadhar", user.getAadharEnc() != null && !user.getAadharEnc().isBlank()
+                ? CryptoUtil.dec(user.getAadharEnc())
+                : user.getAadhar());
         res.put("mobile", user.getPhone());
         res.put("username", user.getUsername());
 
         List<DocumentDetails> docs = docDetailRepo.findByUser_Id(userId);
         for (DocumentDetails d : docs) {
-            if ("Applicant Photo".equals(d.getDocumentMaster().getDocName())) res.put("photoPath", d.getFilepath());
-            if ("Applicant Signature".equals(d.getDocumentMaster().getDocName())) res.put("signaturePath", d.getFilepath());
+            if ("Applicant Photo".equals(d.getDocumentMaster().getDocName()))
+                res.put("photoPath", d.getFilepath());
+            if ("Applicant Signature".equals(d.getDocumentMaster().getDocName()))
+                res.put("signaturePath", d.getFilepath());
         }
 
         if (realId != null) {
@@ -273,13 +284,13 @@ public class WorkflowController {
 
         return res;
     }
-    
+
     @ResponseBody
     @PostMapping(value = "/api/application/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @org.springframework.transaction.annotation.Transactional
     public Map<String, Object> submitForm(@RequestParam Map<String, String> params,
-                                        @RequestParam Map<String, MultipartFile> files,
-                                        HttpSession session) {
+            @RequestParam Map<String, MultipartFile> files,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
@@ -297,10 +308,12 @@ public class WorkflowController {
             if (isAssociation) {
                 if (params.get("associationName") == null || params.get("associationName").trim().isEmpty()
                         || params.get("associationAddress") == null || params.get("associationAddress").trim().isEmpty()
-                        || params.get("associationContactNo") == null || params.get("associationContactNo").trim().isEmpty())
+                        || params.get("associationContactNo") == null
+                        || params.get("associationContactNo").trim().isEmpty())
                     throw new RuntimeException("कृपया असोसिएशनची माहिती भरा.");
                 MultipartFile p = files.get("parishishtA");
-                if (p == null || p.isEmpty()) throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
+                if (p == null || p.isEmpty())
+                    throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
             }
 
             // IFSC validation
@@ -310,8 +323,7 @@ public class WorkflowController {
 
             if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
                 throw new RuntimeException(
-                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
-                );
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
             }
 
             // Account number validation
@@ -329,21 +341,20 @@ public class WorkflowController {
 
             if (!accNo.equals(accNoConfirm)) {
                 throw new RuntimeException(
-                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
-                );
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
             }
 
             // Duplicate account number check
             if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
                 throw new RuntimeException(
-                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
-                );
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे.");
             }
 
             String chosenYear = params.get("year");
             List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
             if (!sameYear.isEmpty()) {
-                throw new RuntimeException("You have already filled the form for this year (Draft or Submitted). Please check your index.");
+                throw new RuntimeException(
+                        "You have already filled the form for this year (Draft or Submitted). Please check your index.");
             }
             ApplicationForm form = new ApplicationForm();
 
@@ -354,7 +365,7 @@ public class WorkflowController {
             form.setMiddleName(params.get("middleName"));
             form.setLastName(params.get("lastName"));
             form.setFullName(params.get("fullName"));
-            form.setAadhar(params.get("aadhar"));
+            form.setAadhar(encAadhar(params.get("aadhar")));
             form.setMobile(params.get("mobile"));
             form.setDob(LocalDate.parse(params.get("dob")));
             form.setGender(params.get("gender"));
@@ -376,7 +387,7 @@ public class WorkflowController {
             form.setAssociationName(isAssociation ? params.get("associationName") : null);
             form.setAssociationAddress(isAssociation ? params.get("associationAddress") : null);
             form.setAssociationContactNo(isAssociation ? params.get("associationContactNo") : null);
-            form.setStatusid(11);  // still draft until FINAL SUBMIT
+            form.setStatusid(11); // still draft until FINAL SUBMIT
             boolean isNew = (form.getId() == null);
             if (form.getCreatedAt() == null) {
                 form.setCreatedAt(LocalDateTime.now());
@@ -394,11 +405,14 @@ public class WorkflowController {
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
                 String field = entry.getKey();
                 MultipartFile file = entry.getValue();
-                if (file == null || file.isEmpty()) continue;
+                if (file == null || file.isEmpty())
+                    continue;
                 if (!field.equals("aadharCard") && !field.equals("bankPassbook")
                         && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
-                        && !field.equals("parishishtA")) continue;
-                if ("parishishtA".equals(field) && !isAssociation) continue;
+                        && !field.equals("parishishtA"))
+                    continue;
+                if ("parishishtA".equals(field) && !isAssociation)
+                    continue;
                 validatePdf2MB(file);
                 saveOrReplaceDocument(user, savedForm, file, field);
             }
@@ -406,7 +420,7 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Application saved");
             res.put("formId", savedForm.getId());
-            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));   
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));
         } catch (Exception e) {
             res.put("success", false);
             res.put("message", e.getMessage());
@@ -443,10 +457,11 @@ public class WorkflowController {
                 || fileBytes[3] != 'F'
                 || fileBytes[4] != '-') {
             throw new RuntimeException("Invalid PDF file.");
+        }
     }
-}
 
-    private void saveOrReplaceDocument(User user, ApplicationForm form, MultipartFile file, String fieldName) throws Exception {
+    private void saveOrReplaceDocument(User user, ApplicationForm form, MultipartFile file, String fieldName)
+            throws Exception {
         String docMasterName = switch (fieldName) {
             case "aadharCard" -> "Aadhar Card";
             case "bankPassbook" -> "Bank Passbook";
@@ -489,8 +504,8 @@ public class WorkflowController {
         details.setDocumentMaster(master);
         details.setUser(user);
         details.setApplication(form);
-        details.setUsername(user.getUsername());   
-        details.setYear(yearFolder);              
+        details.setUsername(user.getUsername());
+        details.setYear(yearFolder);
         details.setCreatedAt(LocalDateTime.now());
         details.setCreatedBy(user.getUsername());
         details.setUpdatedAt(LocalDateTime.now());
@@ -502,8 +517,8 @@ public class WorkflowController {
     @PostMapping(value = "/api/application/save-draft", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @org.springframework.transaction.annotation.Transactional
     public Map<String, Object> saveDraft(@RequestParam Map<String, String> params,
-                                        @RequestParam Map<String, MultipartFile> files,
-                                        HttpSession session) {
+            @RequestParam Map<String, MultipartFile> files,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
@@ -516,8 +531,7 @@ public class WorkflowController {
 
             if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
                 throw new RuntimeException(
-                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
-                );
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
             }
 
             // Account number validation
@@ -535,23 +549,22 @@ public class WorkflowController {
 
             if (!accNo.equals(accNoConfirm)) {
                 throw new RuntimeException(
-                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
-                );
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
             }
 
             // Duplicate account number check
             if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
                 throw new RuntimeException(
-                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
-                );
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे.");
             }
-            
+
             String chosenYear = params.get("year");
             List<ApplicationForm> sameYear = appFormRepo.findByUser_IdAndYear(userId, chosenYear);
             if (!sameYear.isEmpty()) {
-                throw new RuntimeException("You have already filled the form for this year (Draft or Submitted). Please check your index.");
+                throw new RuntimeException(
+                        "You have already filled the form for this year (Draft or Submitted). Please check your index.");
             }
-            ApplicationForm form = new ApplicationForm();   
+            ApplicationForm form = new ApplicationForm();
 
             form.setUser(user);
             form.setUsername(user.getUsername());
@@ -560,7 +573,7 @@ public class WorkflowController {
             form.setMiddleName(params.get("middleName"));
             form.setLastName(params.get("lastName"));
             form.setFullName(params.get("fullName"));
-            form.setAadhar(params.get("aadhar"));
+            form.setAadhar(encAadhar(params.get("aadhar")));
             form.setMobile(params.get("mobile"));
             if (params.get("dob") != null && !params.get("dob").isBlank())
                 form.setDob(LocalDate.parse(params.get("dob")));
@@ -606,11 +619,14 @@ public class WorkflowController {
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
                 String field = entry.getKey();
                 MultipartFile file = entry.getValue();
-                if (file == null || file.isEmpty()) continue;
+                if (file == null || file.isEmpty())
+                    continue;
                 if (!field.equals("aadharCard") && !field.equals("bankPassbook")
                         && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
-                        && !field.equals("parishishtA")) continue;
-                if ("parishishtA".equals(field) && !isAssociation) continue;
+                        && !field.equals("parishishtA"))
+                    continue;
+                if ("parishishtA".equals(field) && !isAssociation)
+                    continue;
                 validatePdf2MB(file);
                 saveOrReplaceDocument(user, savedForm, file, field);
             }
@@ -632,11 +648,11 @@ public class WorkflowController {
     public Map<String, Object> finalSubmit(@RequestParam String id, HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
-            Integer realId = decId(id);                                       
+            Integer realId = decId(id);
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
-            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)   
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)
                     .orElseThrow(() -> new RuntimeException("No application found to submit."));
 
             validateFinalDocuments(user, form);
@@ -677,8 +693,7 @@ public class WorkflowController {
                 "Aadhar Card",
                 "Bank Passbook",
                 "Sports Certificate",
-                "Self Declaration (signed)"
-        ));
+                "Self Declaration (signed)"));
 
         boolean isAssociation = "Association/Organization".equals(form.getOrganisingAuthority());
         if (isAssociation) {
@@ -686,11 +701,9 @@ public class WorkflowController {
         }
 
         for (String docName : requiredDocNames) {
-            boolean exists = docs.stream().anyMatch(d ->
-                d.getApplication() != null
+            boolean exists = docs.stream().anyMatch(d -> d.getApplication() != null
                     && d.getApplication().getId().equals(form.getId())
-                    && d.getDocumentMaster().getDocName().equals(docName)
-            );
+                    && d.getDocumentMaster().getDocName().equals(docName));
             if (!exists) {
                 throw new RuntimeException("कृपया " + docName + " अपलोड करा.");
             }
@@ -701,15 +714,16 @@ public class WorkflowController {
     @PostMapping(value = "/api/application/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Transactional
     public Map<String, Object> updateApplication(@RequestParam Map<String, String> params,
-                                                @RequestParam Map<String, MultipartFile> files,
-                                                HttpSession session) {
+            @RequestParam Map<String, MultipartFile> files,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
             String encId = params.get("id");
-            if (encId == null || encId.isBlank()) throw new RuntimeException("Application id is required.");
+            if (encId == null || encId.isBlank())
+                throw new RuntimeException("Application id is required.");
             Integer id = decId(encId);
 
             ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
@@ -722,8 +736,7 @@ public class WorkflowController {
 
             if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
                 throw new RuntimeException(
-                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
-                );
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
             }
 
             // Account number validation
@@ -741,15 +754,13 @@ public class WorkflowController {
 
             if (!accNo.equals(accNoConfirm)) {
                 throw new RuntimeException(
-                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
-                );
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
             }
 
             // Check whether another user is already using this account number
             if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
                 throw new RuntimeException(
-                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
-                );
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे.");
             }
 
             String declarationAccepted = params.get("declarationAccepted");
@@ -762,17 +773,25 @@ public class WorkflowController {
             if (isAssociation) {
                 if (params.get("associationName") == null || params.get("associationName").trim().isEmpty()
                         || params.get("associationAddress") == null || params.get("associationAddress").trim().isEmpty()
-                        || params.get("associationContactNo") == null || params.get("associationContactNo").trim().isEmpty())
+                        || params.get("associationContactNo") == null
+                        || params.get("associationContactNo").trim().isEmpty())
                     throw new RuntimeException("कृपया असोसिएशनची माहिती भरा.");
                 MultipartFile p = files.get("parishishtA");
-                if (p == null || p.isEmpty()) throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
+                boolean hasNewParishisht = p != null && !p.isEmpty();
+                boolean hasExistingParishisht = docDetailRepo.findByApplication_Id(id).stream()
+                        .anyMatch(d -> d.getDocumentMaster() != null
+                                && "Parishisht \"A\" (for Association / Organization)"
+                                        .equals(d.getDocumentMaster().getDocName()));
+                if (!hasNewParishisht && !hasExistingParishisht) {
+                    throw new RuntimeException("कृपया परिशिष्ट \"अ\" अपलोड करा.");
+                }
             }
 
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
             form.setLastName(params.get("lastName"));
             form.setFullName(params.get("fullName"));
-            form.setAadhar(params.get("aadhar"));
+            form.setAadhar(encAadhar(params.get("aadhar")));
             form.setMobile(params.get("mobile"));
             form.setDob(LocalDate.parse(params.get("dob")));
             form.setGender(params.get("gender"));
@@ -804,11 +823,14 @@ public class WorkflowController {
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
                 String field = entry.getKey();
                 MultipartFile file = entry.getValue();
-                if (file == null || file.isEmpty()) continue;
+                if (file == null || file.isEmpty())
+                    continue;
                 if (!field.equals("aadharCard") && !field.equals("bankPassbook")
                         && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
-                        && !field.equals("parishishtA")) continue;
-                if ("parishishtA".equals(field) && !isAssociation) continue;
+                        && !field.equals("parishishtA"))
+                    continue;
+                if ("parishishtA".equals(field) && !isAssociation)
+                    continue;
                 validatePdf2MB(file);
                 saveOrReplaceDocument(user, savedForm, file, field);
             }
@@ -816,7 +838,7 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Application updated");
             res.put("formId", savedForm.getId());
-            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));   
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));
         } catch (Exception e) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             res.put("success", false);
@@ -829,15 +851,16 @@ public class WorkflowController {
     @PostMapping(value = "/api/application/update-draft", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Transactional
     public Map<String, Object> updateDraft(@RequestParam Map<String, String> params,
-                                        @RequestParam Map<String, MultipartFile> files,
-                                        HttpSession session) {
+            @RequestParam Map<String, MultipartFile> files,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
             Integer userId = (Integer) session.getAttribute("userId");
             User user = userRepo.findById(userId).orElseThrow();
 
             String encId = params.get("id");
-            if (encId == null || encId.isBlank()) throw new RuntimeException("Application id is required.");
+            if (encId == null || encId.isBlank())
+                throw new RuntimeException("Application id is required.");
             Integer id = decId(encId);
 
             ApplicationForm form = appFormRepo.findByIdAndUser_Id(id, userId)
@@ -850,8 +873,7 @@ public class WorkflowController {
 
             if (!ifsc.matches("^[A-Z]{4}0[A-Z0-9]{6}$")) {
                 throw new RuntimeException(
-                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234)."
-                );
+                        "कृपया योग्य IFSC कोड टाका (उदा. SBIN0001234).");
             }
 
             // Account number validation
@@ -869,22 +891,20 @@ public class WorkflowController {
 
             if (!accNo.equals(accNoConfirm)) {
                 throw new RuntimeException(
-                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत."
-                );
+                        "खाते क्रमांक आणि खाते क्रमांक पुन्हा जुळत नाहीत.");
             }
 
             // Check whether another user is already using this account number
             if (appFormRepo.existsByAccountNoAndUser_IdNot(accNo, userId)) {
                 throw new RuntimeException(
-                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे."
-                );
+                        "हा खाते क्रमांक दुसऱ्या वापरकर्त्याने आधीच वापरला आहे.");
             }
 
             form.setFirstName(params.get("firstName"));
             form.setMiddleName(params.get("middleName"));
             form.setLastName(params.get("lastName"));
             form.setFullName(params.get("fullName"));
-            form.setAadhar(params.get("aadhar"));
+            form.setAadhar(encAadhar(params.get("aadhar")));
             form.setMobile(params.get("mobile"));
             if (params.get("dob") != null && !params.get("dob").isBlank())
                 form.setDob(LocalDate.parse(params.get("dob")));
@@ -919,11 +939,14 @@ public class WorkflowController {
             for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
                 String field = entry.getKey();
                 MultipartFile file = entry.getValue();
-                if (file == null || file.isEmpty()) continue;
+                if (file == null || file.isEmpty())
+                    continue;
                 if (!field.equals("aadharCard") && !field.equals("bankPassbook")
                         && !field.equals("sportsCertificate") && !field.equals("selfDeclaration")
-                        && !field.equals("parishishtA")) continue;
-                if ("parishishtA".equals(field) && !isAssociation) continue;
+                        && !field.equals("parishishtA"))
+                    continue;
+                if ("parishishtA".equals(field) && !isAssociation)
+                    continue;
                 validatePdf2MB(file);
                 saveOrReplaceDocument(user, savedForm, file, field);
             }
@@ -931,7 +954,7 @@ public class WorkflowController {
             res.put("success", true);
             res.put("message", "Draft updated");
             res.put("draftId", savedForm.getId());
-            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));  
+            res.put("encId", CryptoUtil.enc(String.valueOf(savedForm.getId())));
         } catch (Exception e) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             res.put("success", false);
@@ -945,9 +968,9 @@ public class WorkflowController {
     public Map<String, Object> viewApplication(@RequestParam String id, HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         try {
-            Integer realId = decId(id);                                     
+            Integer realId = decId(id);
             Integer userId = (Integer) session.getAttribute("userId");
-            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)   
+            ApplicationForm form = appFormRepo.findByIdAndUser_Id(realId, userId)
                     .orElseThrow(() -> new RuntimeException("Application not found"));
             res.put("success", true);
             res.put("id", form.getId());
@@ -1044,15 +1067,16 @@ public class WorkflowController {
         }
 
         String contentType = Files.probeContentType(filePath);
-        if (contentType == null) contentType = "application/octet-stream";
+        if (contentType == null)
+            contentType = "application/octet-stream";
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filePath.getFileName() + "\"")
                 .body(resource);
     }
-    
-// -------------------  VERIFICATION REGION START -------------------------------
+
+    // ------------------- VERIFICATION REGION START -------------------------------
     // -------- VERIFIER PAGE ROUTES --------
 
     @LoginRequired
@@ -1073,10 +1097,11 @@ public class WorkflowController {
     @ResponseBody
     @GetMapping("/api/verifier/applications")
     public Map<String, Object> verifierApplications(@RequestParam(defaultValue = "to_be_verified") String tab,
-                                                    HttpSession session) {
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
 
-        // Menu is only assigned to role 3; if any other role hits this, return empty — no error.
+        // Menu is only assigned to role 3; if any other role hits this, return empty —
+        // no error.
         Integer roleId = (Integer) session.getAttribute("roleId");
         if (roleId == null || roleId != 3) {
             res.put("success", true);
@@ -1087,12 +1112,12 @@ public class WorkflowController {
 
         List<ApplicationForm> rows;
         switch (tab) {
-            case "verified"  -> rows = appFormRepo.findByStatusidOrderByIdDesc(4);
-            case "reject"    -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
+            case "verified" -> rows = appFormRepo.findByStatusidOrderByIdDesc(4);
+            case "reject" -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
             case "sent_back" -> rows = appFormRepo.findByStatusidOrderByIdDesc(2);
-            case "all"       -> rows = appFormRepo.findAllByOrderByIdDesc();
-            default          -> rows = appFormRepo.findByStatusidInOrderByIdDesc(
-                                        Arrays.asList(1, 3, 9));
+            case "all" -> rows = appFormRepo.findAllByOrderByIdDesc();
+            default -> rows = appFormRepo.findByStatusidInOrderByIdDesc(
+                    Arrays.asList(1, 3, 9));
         }
 
         // statusId -> StatusMaster (active only)
@@ -1127,15 +1152,16 @@ public class WorkflowController {
     private Map<String, Object> tabCounts() {
         Map<String, Object> c = new HashMap<>();
         c.put("to_be_verified", appFormRepo.findByStatusidInOrderByIdDesc(
-                                    Arrays.asList(1, 3, 9)).size());
-        c.put("verified",       appFormRepo.findByStatusidOrderByIdDesc(4).size());
-        c.put("reject",         appFormRepo.findByStatusidOrderByIdDesc(7).size());
-        c.put("sent_back",      appFormRepo.findByStatusidOrderByIdDesc(2).size());
-        c.put("all",            appFormRepo.findAllByOrderByIdDesc().size());
+                Arrays.asList(1, 3, 9)).size());
+        c.put("verified", appFormRepo.findByStatusidOrderByIdDesc(4).size());
+        c.put("reject", appFormRepo.findByStatusidOrderByIdDesc(7).size());
+        c.put("sent_back", appFormRepo.findByStatusidOrderByIdDesc(2).size());
+        c.put("all", appFormRepo.findAllByOrderByIdDesc().size());
         return c;
     }
 
-    // -------- API: Remarks history for an application (from application_form_history) --------
+    // -------- API: Remarks history for an application (from
+    // application_form_history) --------
     @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/application/{id}/remarks-history")
@@ -1149,10 +1175,9 @@ public class WorkflowController {
             return res;
         }
 
-        Integer realId = decId(id);        
+        Integer realId = decId(id);
 
-        List<ApplicationFormHistory> hist =
-                appFormHistoryRepo.findByApplicationFormIdOrderByActionDateDesc(realId);
+        List<ApplicationFormHistory> hist = appFormHistoryRepo.findByApplicationFormIdOrderByActionDateDesc(realId);
 
         List<String> remarks = new ArrayList<>();
         for (ApplicationFormHistory h : hist) {
@@ -1198,10 +1223,11 @@ public class WorkflowController {
         }
 
         StatusMaster sm = f.getStatusid() != null
-                ? statusRepo.findById(f.getStatusid()).orElse(null) : null;
+                ? statusRepo.findById(f.getStatusid()).orElse(null)
+                : null;
 
         Map<String, Object> form = new HashMap<>();
-        form.put("id", f.getId());                       // plain — not a URL id
+        form.put("id", f.getId()); // plain — not a URL id
         form.put("appNo", f.getAppNo());
         form.put("year", f.getYear());
         form.put("firstName", f.getFirstName());
@@ -1251,12 +1277,14 @@ public class WorkflowController {
             List<DocumentDetails> userDocs = docDetailRepo.findByUser_Id(appUserId);
             for (DocumentDetails d : userDocs) {
                 DocumentMaster dm = d.getDocumentMaster();
-                if (dm == null) continue;
+                if (dm == null)
+                    continue;
                 Integer dmId = dm.getId();
-                if (dmId == null || (dmId != 1 && dmId != 2)) continue;
+                if (dmId == null || (dmId != 1 && dmId != 2))
+                    continue;
 
                 Map<String, Object> m = new HashMap<>();
-                m.put("id", CryptoUtil.enc(String.valueOf(d.getId())));   // <-- changed (encrypt doc row id)
+                m.put("id", CryptoUtil.enc(String.valueOf(d.getId()))); // <-- changed (encrypt doc row id)
                 m.put("docId", dmId);
                 m.put("docName", dm.getDocName());
                 m.put("filename", d.getFilename());
@@ -1275,7 +1303,7 @@ public class WorkflowController {
                 continue;
             }
             Map<String, Object> m = new HashMap<>();
-            m.put("id", CryptoUtil.enc(String.valueOf(d.getId())));       // <-- changed (encrypt doc row id)
+            m.put("id", CryptoUtil.enc(String.valueOf(d.getId()))); // <-- changed (encrypt doc row id)
             m.put("docId", dm != null ? dm.getId() : null);
             m.put("docName", dm != null ? dm.getDocName() : "-");
             m.put("filename", d.getFilename());
@@ -1296,8 +1324,8 @@ public class WorkflowController {
     @PostMapping("/api/verifier/application/{id}/decision")
     @Transactional
     public Map<String, Object> verifierDecision(@PathVariable String id,
-                                                @RequestBody Map<String, Object> body,
-                                                HttpSession session) {
+            @RequestBody Map<String, Object> body,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
 
         Integer roleId = (Integer) session.getAttribute("roleId");
@@ -1317,9 +1345,9 @@ public class WorkflowController {
 
             int newStatus;
             switch (action) {
-                case "verify"  -> newStatus = 4;
+                case "verify" -> newStatus = 4;
                 case "sent_back" -> newStatus = 2;
-                case "reject"  -> newStatus = 7;
+                case "reject" -> newStatus = 7;
                 default -> throw new RuntimeException("Invalid action.");
             }
 
@@ -1330,22 +1358,27 @@ public class WorkflowController {
             ApplicationForm f = appFormRepo.findById(realId)
                     .orElseThrow(() -> new RuntimeException("Application not found."));
 
-            // Save toggles: body.docStates = [{ id: <encrypted document_details.id>, verified: 0|1 }, ...]
+            // Save toggles: body.docStates = [{ id: <encrypted document_details.id>,
+            // verified: 0|1 }, ...]
             Object dsObj = body.get("docStates");
             if (dsObj instanceof List<?> list) {
                 List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(realId);
                 Map<Integer, DocumentDetails> docById = new HashMap<>();
-                for (DocumentDetails d : docs) docById.put(d.getId(), d);
+                for (DocumentDetails d : docs)
+                    docById.put(d.getId(), d);
 
                 for (Object o : list) {
-                    if (!(o instanceof Map<?, ?> row)) continue;
+                    if (!(o instanceof Map<?, ?> row))
+                        continue;
                     Object idObj = row.get("id");
                     Object vObj = row.get("verified");
-                    if (idObj == null || vObj == null) continue;
-                    Integer docRowId = decId(String.valueOf(idObj));      // <-- changed (decrypt doc row id)
+                    if (idObj == null || vObj == null)
+                        continue;
+                    Integer docRowId = decId(String.valueOf(idObj)); // <-- changed (decrypt doc row id)
                     Integer verifiedVal = Integer.valueOf(String.valueOf(vObj));
                     DocumentDetails d = docById.get(docRowId);
-                    if (d == null) continue;
+                    if (d == null)
+                        continue;
                     d.setDocumentVerified(verifiedVal == 1 ? 1 : 0);
                     d.setUpdatedAt(LocalDateTime.now());
                     d.setUpdatedBy(verifierName != null ? verifierName : "verifier");
@@ -1435,8 +1468,8 @@ public class WorkflowController {
     }
 
     private List<Map<String, Object>> toHistoryRows(List<ApplicationForm> rows,
-                                                    Integer currentId,
-                                                    Map<Integer, String> statusNames) {
+            Integer currentId,
+            Map<Integer, String> statusNames) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (ApplicationForm f : rows) {
             Map<String, Object> m = new HashMap<>();
@@ -1455,7 +1488,7 @@ public class WorkflowController {
             out.add(m);
         }
         return out;
-    }    
+    }
 
     @LoginRequired
     @GetMapping("/verifier/view/{id}")
@@ -1463,11 +1496,11 @@ public class WorkflowController {
         return "forward:/Workflow/Verifier/verification_view.html";
     }
 
-    @LoginRequired    
+    @LoginRequired
     @ResponseBody
     @GetMapping("/api/verifier/dashboard")
     public Map<String, Object> verifierDashboardData(@RequestParam(defaultValue = "") String year,
-                                                    HttpSession session) {
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
         List<Map<String, Object>> rows = new ArrayList<>();
         res.put("years", Collections.emptyList());
@@ -1491,54 +1524,54 @@ public class WorkflowController {
         return res;
     }
 
-// -------------------  VERIFICATION REGION END -------------------------------
+    // ------------------- VERIFICATION REGION END -------------------------------
 
-// -------------------  APPROVER REGION START -------------------------------
+    // ------------------- APPROVER REGION START -------------------------------
 
-@LoginRequired
-@GetMapping("/approver/dashboard")
-public String approverDashboardPage() {
-    return "forward:/Workflow/Approver/approver_dashboard.html";
-}
-
-@LoginRequired
-@GetMapping("/approver/applications")
-public String approverApplicationsPage() {
-    return "forward:/Workflow/Approver/approver_index.html";
-}
-
-@LoginRequired
-@ResponseBody
-@GetMapping("/api/approver/applications")
-public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to_be_approved") String tab,
-                                                HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    if (roleId == null || roleId != 4) {
-        res.put("success", true);
-        res.put("rows", Collections.emptyList());
-        res.put("counts", approverTabCounts());
-        return res;
+    @LoginRequired
+    @GetMapping("/approver/dashboard")
+    public String approverDashboardPage() {
+        return "forward:/Workflow/Approver/approver_dashboard.html";
     }
 
-    List<ApplicationForm> rows;
-    switch (tab) {
-        case "approved"     -> rows = appFormRepo.findByStatusidOrderByIdDesc(5);
-        case "recommend_reject" -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
-        case "sent_back"    -> rows = appFormRepo.findByStatusidOrderByIdDesc(9);
-        case "rejected"     -> rows = appFormRepo.findByStatusidOrderByIdDesc(6);
-        case "all"          -> rows = appFormRepo.findAllByOrderByIdDesc();
-        default             -> rows = appFormRepo.findByStatusidOrderByIdDesc(4); // to_be_approved
+    @LoginRequired
+    @GetMapping("/approver/applications")
+    public String approverApplicationsPage() {
+        return "forward:/Workflow/Approver/approver_index.html";
     }
 
-    Map<Integer, StatusMaster> statusMap = statusRepo.findAll().stream()
-            .filter(s -> s.getIsActive() != null && s.getIsActive() == 1)
-            .collect(Collectors.toMap(StatusMaster::getStatusId, s -> s, (a, b) -> a));
+    @LoginRequired
+    @ResponseBody
+    @GetMapping("/api/approver/applications")
+    public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to_be_approved") String tab,
+            HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
 
-    List<Map<String, Object>> out = new ArrayList<>();
-    for (ApplicationForm f : rows) {
-        StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 4) {
+            res.put("success", true);
+            res.put("rows", Collections.emptyList());
+            res.put("counts", approverTabCounts());
+            return res;
+        }
+
+        List<ApplicationForm> rows;
+        switch (tab) {
+            case "approved" -> rows = appFormRepo.findByStatusidOrderByIdDesc(5);
+            case "recommend_reject" -> rows = appFormRepo.findByStatusidOrderByIdDesc(7);
+            case "sent_back" -> rows = appFormRepo.findByStatusidOrderByIdDesc(9);
+            case "rejected" -> rows = appFormRepo.findByStatusidOrderByIdDesc(6);
+            case "all" -> rows = appFormRepo.findAllByOrderByIdDesc();
+            default -> rows = appFormRepo.findByStatusidOrderByIdDesc(4); // to_be_approved
+        }
+
+        Map<Integer, StatusMaster> statusMap = statusRepo.findAll().stream()
+                .filter(s -> s.getIsActive() != null && s.getIsActive() == 1)
+                .collect(Collectors.toMap(StatusMaster::getStatusId, s -> s, (a, b) -> a));
+
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (ApplicationForm f : rows) {
+            StatusMaster sm = f.getStatusid() != null ? statusMap.get(f.getStatusid()) : null;
 
         Map<String, Object> m = new HashMap<>();
         m.put("id", CryptoUtil.enc(String.valueOf(f.getId())));
@@ -1556,118 +1589,120 @@ public Map<String, Object> approverApplications(@RequestParam(defaultValue = "to
         out.add(m);
     }
 
-    res.put("success", true);
-    res.put("rows", out);
-    res.put("counts", approverTabCounts());
-    return res;
-}
-
-private Map<String, Object> approverTabCounts() {
-    Map<String, Object> c = new HashMap<>();
-    c.put("to_be_approved",   appFormRepo.findByStatusidOrderByIdDesc(4).size());
-    c.put("approved",         appFormRepo.findByStatusidOrderByIdDesc(5).size());
-    c.put("recommend_reject", appFormRepo.findByStatusidOrderByIdDesc(7).size());
-    c.put("sent_back",        appFormRepo.findByStatusidOrderByIdDesc(9).size());
-    c.put("rejected",         appFormRepo.findByStatusidOrderByIdDesc(6).size());
-    c.put("all",              appFormRepo.findAllByOrderByIdDesc().size());
-    return c;
-}
-
-// -------- Bulk / single decision (approve / reject) --------
-@LoginRequired
-@ResponseBody
-@PostMapping("/api/approver/applications/decision")
-@Transactional
-public Map<String, Object> approverDecision(@RequestBody Map<String, Object> body,
-                                            HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    Integer approverId = (Integer) session.getAttribute("userId");
-    if (roleId == null || roleId != 4) {
-        res.put("success", false);
-        res.put("message", "Not authorised.");
-        return res;
-    }
-
-    try {
-        String action = String.valueOf(body.getOrDefault("action", "")); // approve | reject
-        int newStatus;
-        if ("approve".equals(action)) {
-            newStatus = 5; // Approved
-        } else if ("reject".equals(action)) {
-            newStatus = 6; // Rejected
-        } else {
-            throw new RuntimeException("Invalid action.");
-        }
-
-        Object idsObj = body.get("ids");
-        if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
-            throw new RuntimeException("No applications selected.");
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        int updated = 0;
-
-        for (Object idObj : idList) {
-            Integer appId = decId(String.valueOf(idObj));
-            ApplicationForm f = appFormRepo.findById(appId).orElse(null);
-            if (f == null) continue;
-
-            f.setStatusid(newStatus);
-            f.setUpdatedby(approverId);
-            f.setUpdatedAt(now);
-
-            if (newStatus == 5) {
-                f.setApprovedby(approverId);
-                f.setApproveddate(now);
-            }
-            appFormRepo.save(f);
-            updated++;
-        }
-
         res.put("success", true);
-        res.put("message", updated + " application(s) updated.");
-        res.put("updated", updated);
-    } catch (Exception e) {
-        res.put("success", false);
-        res.put("message", e.getMessage());
-    }
-    return res;
-}
-
-// -------- Disbursal (bulk) --------
-@LoginRequired
-@ResponseBody
-@PostMapping("/api/approver/applications/disburse")
-@Transactional
-public Map<String, Object> approverDisburse(@RequestBody Map<String, Object> body,
-                                            HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    Integer approverId = (Integer) session.getAttribute("userId");
-    String approverName = (String) session.getAttribute("fullName");
-    if (roleId == null || roleId != 4) {
-        res.put("success", false);
-        res.put("message", "Not authorised.");
+        res.put("rows", out);
+        res.put("counts", approverTabCounts());
         return res;
     }
 
-    try {
-        Object idsObj = body.get("ids");
-        if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
-            throw new RuntimeException("No applications selected.");
+    private Map<String, Object> approverTabCounts() {
+        Map<String, Object> c = new HashMap<>();
+        c.put("to_be_approved", appFormRepo.findByStatusidOrderByIdDesc(4).size());
+        c.put("approved", appFormRepo.findByStatusidOrderByIdDesc(5).size());
+        c.put("recommend_reject", appFormRepo.findByStatusidOrderByIdDesc(7).size());
+        c.put("sent_back", appFormRepo.findByStatusidOrderByIdDesc(9).size());
+        c.put("rejected", appFormRepo.findByStatusidOrderByIdDesc(6).size());
+        c.put("all", appFormRepo.findAllByOrderByIdDesc().size());
+        return c;
+    }
+
+    // -------- Bulk / single decision (approve / reject) --------
+    @LoginRequired
+    @ResponseBody
+    @PostMapping("/api/approver/applications/decision")
+    @Transactional
+    public Map<String, Object> approverDecision(@RequestBody Map<String, Object> body,
+            HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        Integer approverId = (Integer) session.getAttribute("userId");
+        if (roleId == null || roleId != 4) {
+            res.put("success", false);
+            res.put("message", "Not authorised.");
+            return res;
         }
 
-        LocalDateTime now = LocalDateTime.now();
-        LocalDate today = LocalDate.now();
-        int updated = 0;
+        try {
+            String action = String.valueOf(body.getOrDefault("action", "")); // approve | reject
+            int newStatus;
+            if ("approve".equals(action)) {
+                newStatus = 5; // Approved
+            } else if ("reject".equals(action)) {
+                newStatus = 6; // Rejected
+            } else {
+                throw new RuntimeException("Invalid action.");
+            }
 
-        for (Object idObj : idList) {
-            Integer appId = decId(String.valueOf(idObj));
-            ApplicationForm f = appFormRepo.findById(appId).orElse(null);
-            if (f == null) continue;
+            Object idsObj = body.get("ids");
+            if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
+                throw new RuntimeException("No applications selected.");
+            }
+
+            LocalDateTime now = LocalDateTime.now();
+            int updated = 0;
+
+            for (Object idObj : idList) {
+                Integer appId = decId(String.valueOf(idObj));
+                ApplicationForm f = appFormRepo.findById(appId).orElse(null);
+                if (f == null)
+                    continue;
+
+                f.setStatusid(newStatus);
+                f.setUpdatedby(approverId);
+                f.setUpdatedAt(now);
+
+                if (newStatus == 5) {
+                    f.setApprovedby(approverId);
+                    f.setApproveddate(now);
+                }
+                appFormRepo.save(f);
+                updated++;
+            }
+
+            res.put("success", true);
+            res.put("message", updated + " application(s) updated.");
+            res.put("updated", updated);
+        } catch (Exception e) {
+            res.put("success", false);
+            res.put("message", e.getMessage());
+        }
+        return res;
+    }
+
+    // -------- Disbursal (bulk) --------
+    @LoginRequired
+    @ResponseBody
+    @PostMapping("/api/approver/applications/disburse")
+    @Transactional
+    public Map<String, Object> approverDisburse(@RequestBody Map<String, Object> body,
+            HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        Integer approverId = (Integer) session.getAttribute("userId");
+        String approverName = (String) session.getAttribute("fullName");
+        if (roleId == null || roleId != 4) {
+            res.put("success", false);
+            res.put("message", "Not authorised.");
+            return res;
+        }
+
+        try {
+            Object idsObj = body.get("ids");
+            if (!(idsObj instanceof List<?> idList) || idList.isEmpty()) {
+                throw new RuntimeException("No applications selected.");
+            }
+
+            LocalDateTime now = LocalDateTime.now();
+            LocalDate today = LocalDate.now();
+            int updated = 0;
+
+            for (Object idObj : idList) {
+                Integer appId = decId(String.valueOf(idObj));
+                ApplicationForm f = appFormRepo.findById(appId).orElse(null);
+                if (f == null)
+                    continue;
 
             f.setStatusid(8); // Disbursed
             f.setDisbursaldate(today);
@@ -1677,35 +1712,34 @@ public Map<String, Object> approverDisburse(@RequestBody Map<String, Object> bod
             updated++;
         }
 
-        // Insert a disbursal record
-        Disbursal d = new Disbursal();
-        d.setDisbursalDate(today);
-        d.setDisbursalCount(updated);
-        d.setCreatedAt(now);
-        d.setCreatedBy(approverName != null ? approverName : "approver");
-        disbursalRepo.save(d);
+            // Insert a disbursal record
+            Disbursal d = new Disbursal();
+            d.setDisbursalDate(today);
+            d.setDisbursalCount(updated);
+            d.setCreatedAt(now);
+            d.setCreatedBy(approverName != null ? approverName : "approver");
+            disbursalRepo.save(d);
 
-        res.put("success", true);
-        res.put("message", updated + " application(s) marked as disbursed.");
-        res.put("updated", updated);
-        res.put("disbursalCount", updated);
-    } catch (Exception e) {
-        res.put("success", false);
-        res.put("message", e.getMessage());
+            res.put("success", true);
+            res.put("message", updated + " application(s) marked as disbursed.");
+            res.put("updated", updated);
+            res.put("disbursalCount", updated);
+        } catch (Exception e) {
+            res.put("success", false);
+            res.put("message", e.getMessage());
+        }
+        return res;
     }
-    return res;
-}
 
+    // -------- Approver page route: single approve page --------
 
-// -------- Approver page route: single approve page --------
+    @LoginRequired
+    @GetMapping("/approver/approve/{id}")
+    public String approverApprovePage(@PathVariable String id) {
+        return "forward:/Workflow/Approver/approver_approve.html";
+    }
 
-@LoginRequired
-@GetMapping("/approver/approve/{id}")
-public String approverApprovePage(@PathVariable String id) {
-    return "forward:/Workflow/Approver/approver_approve.html";
-}
-
-// -------- API: load one application (approver view) --------
+    // -------- API: load one application (approver view) --------
     @LoginRequired
     @ResponseBody
     @GetMapping("/api/approver/application/{id}")
@@ -1729,10 +1763,11 @@ public String approverApprovePage(@PathVariable String id) {
         }
 
         StatusMaster sm = f.getStatusid() != null
-                ? statusRepo.findById(f.getStatusid()).orElse(null) : null;
+                ? statusRepo.findById(f.getStatusid()).orElse(null)
+                : null;
 
         Map<String, Object> form = new HashMap<>();
-        form.put("id", f.getId());                       // plain — not a URL id
+        form.put("id", f.getId()); // plain — not a URL id
         form.put("appNo", f.getAppNo());
         form.put("year", f.getYear());
         form.put("firstName", f.getFirstName());
@@ -1781,12 +1816,14 @@ public String approverApprovePage(@PathVariable String id) {
             List<DocumentDetails> userDocs = docDetailRepo.findByUser_Id(appUserId);
             for (DocumentDetails d : userDocs) {
                 DocumentMaster dm = d.getDocumentMaster();
-                if (dm == null) continue;
+                if (dm == null)
+                    continue;
                 Integer dmId = dm.getId();
-                if (dmId == null || (dmId != 1 && dmId != 2)) continue;
+                if (dmId == null || (dmId != 1 && dmId != 2))
+                    continue;
 
                 Map<String, Object> m = new HashMap<>();
-                m.put("id", CryptoUtil.enc(String.valueOf(d.getId())));   // <-- encrypt doc row id
+                m.put("id", CryptoUtil.enc(String.valueOf(d.getId()))); // <-- encrypt doc row id
                 m.put("docId", dmId);
                 m.put("docName", dm.getDocName());
                 m.put("filename", d.getFilename());
@@ -1797,14 +1834,14 @@ public String approverApprovePage(@PathVariable String id) {
             }
         }
 
-        List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(realId);   // <-- realId
+        List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(realId); // <-- realId
         for (DocumentDetails d : docs) {
             DocumentMaster dm = d.getDocumentMaster();
             if (dm != null && dm.getId() != null && (dm.getId() == 1 || dm.getId() == 2)) {
                 continue;
             }
             Map<String, Object> m = new HashMap<>();
-            m.put("id", CryptoUtil.enc(String.valueOf(d.getId())));       // <-- encrypt doc row id
+            m.put("id", CryptoUtil.enc(String.valueOf(d.getId()))); // <-- encrypt doc row id
             m.put("docId", dm != null ? dm.getId() : null);
             m.put("docName", dm != null ? dm.getDocName() : "-");
             m.put("filename", d.getFilename());
@@ -1819,14 +1856,14 @@ public String approverApprovePage(@PathVariable String id) {
         return res;
     }
 
-// -------- API: approver decision (approve / reject / sent_back) --------
+    // -------- API: approver decision (approve / reject / sent_back) --------
     @LoginRequired
     @ResponseBody
     @PostMapping("/api/approver/application/{id}/decision")
     @Transactional
     public Map<String, Object> approverDecisionSingle(@PathVariable String id,
-                                                    @RequestBody Map<String, Object> body,
-                                                    HttpSession session) {
+            @RequestBody Map<String, Object> body,
+            HttpSession session) {
         Map<String, Object> res = new HashMap<>();
 
         Integer roleId = (Integer) session.getAttribute("roleId");
@@ -1845,8 +1882,8 @@ public String approverApprovePage(@PathVariable String id) {
 
             int newStatus;
             switch (action) {
-                case "approve"   -> newStatus = 5;
-                case "reject"    -> newStatus = 6;
+                case "approve" -> newStatus = 5;
+                case "reject" -> newStatus = 6;
                 case "sent_back" -> newStatus = 9;
                 default -> throw new RuntimeException("Invalid action.");
             }
@@ -1862,21 +1899,26 @@ public String approverApprovePage(@PathVariable String id) {
             if (dsObj instanceof List<?> list) {
                 List<DocumentDetails> docs = docDetailRepo.findByApplication_Id(realId);
                 Map<Integer, DocumentDetails> docById = new HashMap<>();
-                for (DocumentDetails d : docs) docById.put(d.getId(), d);
+                for (DocumentDetails d : docs)
+                    docById.put(d.getId(), d);
 
                 for (Object o : list) {
-                    if (!(o instanceof Map<?, ?> row)) continue;
+                    if (!(o instanceof Map<?, ?> row))
+                        continue;
                     Object idObj = row.get("id");
                     Object vObj = row.get("verified");
-                    if (idObj == null || vObj == null) continue;
-                    Integer docRowId = decId(String.valueOf(idObj));       // <-- decrypt doc row id
+                    if (idObj == null || vObj == null)
+                        continue;
+                    Integer docRowId = decId(String.valueOf(idObj)); // <-- decrypt doc row id
                     Integer verifiedVal = Integer.valueOf(String.valueOf(vObj));
                     DocumentDetails d = docById.get(docRowId);
-                    if (d == null) continue;
+                    if (d == null)
+                        continue;
                     d.setDocumentVerified(verifiedVal == 1 ? 1 : 0);
                     d.setUpdatedAt(LocalDateTime.now());
                     d.setUpdatedBy(session.getAttribute("fullName") != null
-                            ? String.valueOf(session.getAttribute("fullName")) : "approver");
+                            ? String.valueOf(session.getAttribute("fullName"))
+                            : "approver");
                     docDetailRepo.save(d);
                 }
             }
@@ -1901,102 +1943,101 @@ public String approverApprovePage(@PathVariable String id) {
         return res;
     }
 
-// -------- API: approver existing remarks (dropdown) --------
-@LoginRequired
-@ResponseBody
-@GetMapping("/api/approver/remarks")
-public Map<String, Object> approverRemarks(HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    if (roleId == null || roleId != 4) {
-        res.put("success", false);
-        res.put("remarks", Collections.emptyList());
-        return res;
-    }
-    res.put("success", true);
-    res.put("remarks", appFormRepo.findDistinctRemarks());
-    return res;
-}
-
-// -------- API: approver history (by name & aadhar) --------
-@LoginRequired
-@ResponseBody
-@GetMapping("/api/approver/application/{id}/history")
-public Map<String, Object> approverApplicationHistory(@PathVariable String id, HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    if (roleId == null || roleId != 4) {
-        res.put("success", false);
-        res.put("message", "Not authorised.");
-        return res;
-    }
-    Integer realId = decId(id);
-    ApplicationForm current = appFormRepo.findById(realId).orElse(null);
-    if (current == null) {
-        res.put("success", false);
-        res.put("message", "Application not found.");
-        return res;
-    }
-
-    Map<Integer, String> statusNames = new HashMap<>();
-    for (StatusMaster s : statusRepo.findAll()) {
-        if (s.getIsActive() != null && s.getIsActive() == 1) {
-            statusNames.put(s.getStatusId(), s.getStatus());
+    // -------- API: approver existing remarks (dropdown) --------
+    @LoginRequired
+    @ResponseBody
+    @GetMapping("/api/approver/remarks")
+    public Map<String, Object> approverRemarks(HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 4) {
+            res.put("success", false);
+            res.put("remarks", Collections.emptyList());
+            return res;
         }
-    }
-
-    List<ApplicationForm> byName = (current.getFullName() != null && !current.getFullName().isBlank())
-            ? appFormRepo.findByFullNameIgnoreCaseOrderByIdDesc(current.getFullName().trim())
-            : Collections.emptyList();
-
-    List<ApplicationForm> byAadhar = (current.getAadhar() != null && !current.getAadhar().isBlank())
-            ? appFormRepo.findByAadharOrderByIdDesc(current.getAadhar().trim())
-            : Collections.emptyList();
-
-    res.put("success", true);
-    res.put("searchName", current.getFullName());
-    res.put("searchAadhar", current.getAadhar());
-    res.put("byName", toHistoryRows(byName, current.getId(), statusNames));
-    res.put("byAadhar", toHistoryRows(byAadhar, current.getId(), statusNames));
-    return res;
-}
-
-@LoginRequired
-@GetMapping("/approver/view/{id}")
-public String approverViewPage(@PathVariable String id) {
-    return "forward:/Workflow/Approver/approver_view.html";
-}
-
-@LoginRequired
-@ResponseBody
-@GetMapping("/api/approver/dashboard")
-public Map<String, Object> approverDashboardData(@RequestParam(defaultValue = "") String year,
-                                                 HttpSession session) {
-    Map<String, Object> res = new HashMap<>();
-    List<Map<String, Object>> rows = new ArrayList<>();
-    res.put("years", Collections.emptyList());
-    res.put("sports", Collections.emptyList());
-    res.put("rows", rows);
-
-    Integer roleId = (Integer) session.getAttribute("roleId");
-    if (roleId == null || roleId != 4) {
+        res.put("success", true);
+        res.put("remarks", appFormRepo.findDistinctRemarks());
         return res;
     }
 
-    for (Object[] r : appFormRepo.dashboardCounts(year)) {
-        Map<String, Object> m = new HashMap<>();
-        m.put("sport", r[0]);
-        m.put("statusId", r[1]);
-        m.put("count", r[2]);
-        rows.add(m);
+    // -------- API: approver history (by name & aadhar) --------
+    @LoginRequired
+    @ResponseBody
+    @GetMapping("/api/approver/application/{id}/history")
+    public Map<String, Object> approverApplicationHistory(@PathVariable String id, HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 4) {
+            res.put("success", false);
+            res.put("message", "Not authorised.");
+            return res;
+        }
+        Integer realId = decId(id);
+        ApplicationForm current = appFormRepo.findById(realId).orElse(null);
+        if (current == null) {
+            res.put("success", false);
+            res.put("message", "Application not found.");
+            return res;
+        }
+
+        Map<Integer, String> statusNames = new HashMap<>();
+        for (StatusMaster s : statusRepo.findAll()) {
+            if (s.getIsActive() != null && s.getIsActive() == 1) {
+                statusNames.put(s.getStatusId(), s.getStatus());
+            }
+        }
+
+        List<ApplicationForm> byName = (current.getFullName() != null && !current.getFullName().isBlank())
+                ? appFormRepo.findByFullNameIgnoreCaseOrderByIdDesc(current.getFullName().trim())
+                : Collections.emptyList();
+
+        List<ApplicationForm> byAadhar = (current.getAadhar() != null && !current.getAadhar().isBlank())
+                ? appFormRepo.findByAadharOrderByIdDesc(current.getAadhar().trim())
+                : Collections.emptyList();
+
+        res.put("success", true);
+        res.put("searchName", current.getFullName());
+        res.put("searchAadhar", current.getAadhar());
+        res.put("byName", toHistoryRows(byName, current.getId(), statusNames));
+        res.put("byAadhar", toHistoryRows(byAadhar, current.getId(), statusNames));
+        return res;
     }
-    res.put("years", paramRepo.findActiveValues("Year"));
-    res.put("sports", paramRepo.findActiveValues("Game"));
-    return res;
-}
 
-// -------------------  APPROVER REGION END -------------------------------
+    @LoginRequired
+    @GetMapping("/approver/view/{id}")
+    public String approverViewPage(@PathVariable String id) {
+        return "forward:/Workflow/Approver/approver_view.html";
+    }
 
+    @LoginRequired
+    @ResponseBody
+    @GetMapping("/api/approver/dashboard")
+    public Map<String, Object> approverDashboardData(@RequestParam(defaultValue = "") String year,
+            HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        res.put("years", Collections.emptyList());
+        res.put("sports", Collections.emptyList());
+        res.put("rows", rows);
+
+        Integer roleId = (Integer) session.getAttribute("roleId");
+        if (roleId == null || roleId != 4) {
+            return res;
+        }
+
+        for (Object[] r : appFormRepo.dashboardCounts(year)) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("sport", r[0]);
+            m.put("statusId", r[1]);
+            m.put("count", r[2]);
+            rows.add(m);
+        }
+        res.put("years", paramRepo.findActiveValues("Year"));
+        res.put("sports", paramRepo.findActiveValues("Game"));
+        return res;
+    }
+
+    // ------------------- APPROVER REGION END -------------------------------
 
 }
