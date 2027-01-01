@@ -1670,7 +1670,7 @@ public Map<String, Object> approverDisburse(@RequestBody Map<String, Object> bod
             if (f == null) continue;
 
             f.setStatusid(8); // Disbursed
-            f.setDisbursaldate(now);
+            f.setDisbursaldate(today);
             f.setUpdatedby(approverId);
             f.setUpdatedAt(now);
             appFormRepo.save(f);

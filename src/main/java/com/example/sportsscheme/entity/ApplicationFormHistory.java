@@ -123,7 +123,7 @@ public class ApplicationFormHistory {
     private Integer approvedby;
 
     @Column(name = "disbursaldate")
-    private LocalDateTime disbursaldate;
+    private LocalDate disbursaldate;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -287,8 +287,13 @@ public class ApplicationFormHistory {
     public Integer getApprovedby() { return approvedby; }
     public void setApprovedby(Integer approvedby) { this.approvedby = approvedby; }
 
-    public LocalDateTime getDisbursaldate() { return disbursaldate; }
-    public void setDisbursaldate(LocalDateTime disbursaldate) { this.disbursaldate = disbursaldate; }
+    public LocalDate getDisbursaldate() {
+        return disbursaldate;
+    }
+
+    public void setDisbursaldate(LocalDate disbursaldate) {
+        this.disbursaldate = disbursaldate;
+    }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

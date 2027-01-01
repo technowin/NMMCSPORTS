@@ -85,7 +85,7 @@ public class ApplicationForm {
     private Integer approvedby;
 
     @Column(name = "disbursaldate")
-    private LocalDateTime disbursaldate;
+    private LocalDate disbursaldate;
     @Column(name = "created_at") private LocalDateTime createdAt;
     @Column(name = "updated_at") private LocalDateTime updatedAt;
 
@@ -192,8 +192,13 @@ public class ApplicationForm {
     public Integer getApprovedby() { return approvedby; }
     public void setApprovedby(Integer approvedby) { this.approvedby = approvedby; }
 
-    public LocalDateTime getDisbursaldate() { return disbursaldate; }
-    public void setDisbursaldate(LocalDateTime disbursaldate) { this.disbursaldate = disbursaldate; }    
+    public LocalDate getDisbursaldate() {
+        return disbursaldate;
+    }
+
+    public void setDisbursaldate(LocalDate disbursaldate) {
+        this.disbursaldate = disbursaldate;
+    }   
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
